@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 4 · The Factory Pattern</title>
+<meta name="claude:search" content="A study guide for Chapter 4 of Head First Design Patterns, covering Simple Factory, the Factory Method Pattern and the Abstract Factory Pattern through a pizza franchise. It is a dark lesson page with a sidebar, two animated pattern walkthroughs, code in five languages, the Dependency Inversion Principle and quizzes. It includes a pizza lab where you order from New York or Chicago stores and watch which creator and ingredient factory build it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sidebar-w:280px;
+  --void:#05060a;--bg:#0a0c12;--panel:#11141c;--panel-solid:#141822;
+  --ink:#f5f6f8;--body:#b4bac8;--muted:#7a8294;
+  --accent:#ff6a3d;--accent-2:#f5c15a;--accent-soft:rgba(255,106,61,.12);
+  --line:rgba(255,255,255,.075);--line-strong:rgba(255,255,255,.12);
+  --sidebar-bg:#080a10;--sidebar-text:#9aa3b5;
+  --code-bg:#0a0d14;--success:#3dd68c;--danger:#ff5d6a;--warning:#f5c15a;--info:#6cb6ff;
+  --behavioral:#3dd68c;
+  --display:'Syne',sans-serif;--main:'DM Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+  --radius:14px;--radius-sm:10px;
+  --shadow:0 0 0 1px rgba(255,255,255,.04),0 12px 40px rgba(0,0,0,.45);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --strong:#fff;--analogy-strong:#ffe7b0;
+  --k-kw:#ff8f6b;--k-cls:#7dd3fc;--k-fn:#86efac;--k-str:#fde68a;--k-cm:#6b7280;--k-num:#c4b5fd;--k-var:#e8e4dc;
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --void:#f4f2ee;--bg:#f4f2ee;--panel:#ffffff;--panel-solid:#ffffff;
+  --ink:#14161c;--body:#3b4150;--muted:#6a7180;
+  --accent:#d9481c;--accent-2:#b7791f;--accent-soft:rgba(217,72,28,.09);
+  --line:rgba(15,23,42,.09);--line-strong:rgba(15,23,42,.16);
+  --sidebar-bg:#ffffff;--sidebar-text:#4b5262;
+  --code-bg:#f7f6f3;--success:#15803d;--danger:#c81e2c;--warning:#b45309;--info:#0369a1;
+  --behavioral:#15803d;
+  --shadow:0 0 0 1px rgba(15,23,42,.06),0 10px 30px rgba(15,23,42,.07);
+  --strong:#14161c;--analogy-strong:#9a3412;
+  --k-kw:#c2410c;--k-cls:#0369a1;--k-fn:#15803d;--k-str:#a16207;--k-cm:#8a909c;--k-num:#7c3aed;--k-var:#1f2430;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:var(--main);background:var(--void);color:var(--ink);line-height:1.7;overflow-x:clip;font-size:16px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.86em;background:var(--accent-soft);color:var(--k-kw);padding:.08em .38em;border-radius:5px;overflow-wrap:anywhere}
+#space{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 55% at 15% -10%,rgba(255,106,61,.10),transparent 50%),
+  radial-gradient(ellipse 60% 45% at 90% 10%,rgba(108,182,255,.07),transparent 45%),
+  radial-gradient(ellipse 70% 50% at 50% 100%,rgba(61,214,140,.05),transparent 50%)}
+:root[data-theme=light] #space{opacity:.5}
+
+/* Sidebar */
+#sidebar{width:var(--sidebar-w);background:var(--sidebar-bg);color:var(--sidebar-text);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;display:flex;flex-direction:column;border-right:1px solid var(--line);transition:transform .35s var(--ease)}
+#sidebar::-webkit-scrollbar{width:3px}#sidebar::-webkit-scrollbar-thumb{background:rgba(128,128,128,.35)}
+.sb-head{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid var(--line)}
+.sb-kicker{font-size:.7rem;font-weight:700;color:var(--accent);margin-bottom:.35rem}
+.sb-title{font-family:var(--display);font-size:1.35rem;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
+.sb-sub{font-size:.8rem;color:var(--muted);margin-top:.25rem}
+.sb-tools{display:flex;gap:.4rem;margin-top:.9rem}
+.theme-btn{flex:1;font:600 .78rem var(--main);padding:.45rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--sidebar-text);cursor:pointer;min-height:36px}
+.theme-btn[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.progress{padding:.85rem 1.25rem;border-bottom:1px solid var(--line)}
+.progress-label{font-size:.72rem;color:var(--muted);margin-bottom:.4rem;display:flex;justify-content:space-between}
+.progress-track{background:var(--line-strong);border-radius:4px;height:3px;overflow:hidden}
+.progress-fill{background:linear-gradient(90deg,var(--accent),var(--accent-2));height:100%;width:0;transition:width .5s var(--ease)}
+#sidebar nav{padding:.4rem 0 2rem;flex:1}
+.nav-section{padding:.7rem 1.25rem .25rem;font-size:.72rem;font-weight:700;color:var(--muted);opacity:.75;margin-top:.55rem}
+.nav-link{display:flex;align-items:center;gap:.55rem;margin:1px .65rem;padding:.48rem .7rem;font-size:.84rem;color:var(--sidebar-text);text-decoration:none;border-radius:8px;line-height:1.35;transition:background .15s,color .15s}
+.nav-link:hover{background:var(--accent-soft);color:var(--ink)}
+.nav-link.active{color:var(--ink);background:linear-gradient(90deg,rgba(255,106,61,.16),rgba(255,106,61,.05));box-shadow:inset 2px 0 0 var(--accent)}
+.nav-dot{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;flex-shrink:0;opacity:.55}
+.nav-dot.visited{background:var(--accent);border-color:var(--accent);opacity:1}
+.nav-badge{margin-left:auto;font-size:.62rem;padding:1px 6px;border-radius:4px;font-weight:700}
+.b-bh{background:rgba(61,214,140,.16);color:var(--behavioral)}
+.b-st{background:rgba(108,182,255,.16);color:var(--info)}
+.b-ex{background:rgba(245,193,90,.16);color:var(--accent-2)}
+.b-qz{background:rgba(255,106,61,.16);color:var(--accent)}
+#menu{display:none;position:fixed;top:12px;left:12px;z-index:120;font:700 .9rem var(--main);padding:.6rem 1rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:44px;cursor:pointer;box-shadow:var(--shadow)}
+
+/* Main */
+#main{margin-left:var(--sidebar-w);position:relative;z-index:1;padding-bottom:5rem}
+.wrap{max-width:980px;padding:0 3rem}
+.hero{min-height:min(92vh,860px);display:flex;flex-direction:column;justify-content:center;padding:3rem 3rem 3.5rem;max-width:980px}
+.hero-kicker{font-size:.85rem;font-weight:700;color:var(--accent);margin-bottom:.85rem}
+.hero-chip{display:inline-flex;align-self:flex-start;margin-bottom:1rem;font:.74rem var(--mono);color:var(--body);padding:.42rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--accent-soft)}
+.hero-brand{font-family:var(--display);font-size:clamp(2.4rem,6.4vw,5.2rem);font-weight:800;letter-spacing:-.045em;line-height:.92;color:var(--strong);margin-bottom:1.2rem}
+.hero-brand span{background:linear-gradient(105deg,var(--strong) 15%,#ffb195 55%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-lead{font-size:clamp(1.02rem,1.5vw,1.18rem);color:var(--body);max-width:34rem;margin-bottom:1.9rem;line-height:1.6}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.85rem}
+.btn{font:700 .92rem var(--main);padding:.82rem 1.35rem;border-radius:999px;border:1px solid transparent;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;transition:transform .25s var(--ease),background .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--accent);color:#1a0b06}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+.btn-ghost:hover{border-color:var(--accent);background:var(--accent-soft)}
+.hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-top:3rem;max-width:720px}
+.hero-stats div{border-top:1px solid var(--line-strong);padding-top:.7rem}
+.hero-stats b{display:block;font-family:var(--display);font-size:1.6rem;color:var(--strong);line-height:1.1}
+.hero-stats span{font-size:.82rem;color:var(--muted)}
+@keyframes heroIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero>*{animation:heroIn .7s var(--ease) both}.hero>*:nth-child(2){animation-delay:.06s}.hero>*:nth-child(3){animation-delay:.12s}.hero>*:nth-child(4){animation-delay:.22s}.hero>*:nth-child(5){animation-delay:.32s}
+
+.guide-section,.pattern-section{margin-bottom:3.5rem;scroll-margin-top:24px}
+.section-eyebrow{font-size:.8rem;font-weight:700;color:var(--accent);margin-bottom:.4rem}
+.section-title{font-family:var(--display);font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:700;letter-spacing:-.03em;line-height:1.08;color:var(--strong);margin-bottom:.35rem}
+.section-rule{height:2px;width:64px;background:linear-gradient(90deg,var(--accent),transparent);margin:.8rem 0 1.4rem;border-radius:2px}
+.guide-section p,.pattern-body p{color:var(--body);margin-bottom:.9rem;max-width:70ch}
+.guide-section h3{font-family:var(--display);font-size:1.25rem;color:var(--strong);margin:1.8rem 0 .6rem;letter-spacing:-.01em}
+.guide-section ul{margin:0 0 1rem 1.2rem;color:var(--body)}
+.guide-section li{margin-bottom:.35rem}
+strong{color:var(--strong)}
+
+.card,.pattern-section,.anim-widget,.quiz-card,.remote-lab{background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card{padding:1.3rem 1.4rem;margin:1rem 0}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+
+/* Pattern section */
+.pattern-section{padding:0;overflow:hidden}
+.pattern-header{display:flex;gap:1.2rem;align-items:flex-start;padding:1.8rem 1.8rem 1.4rem;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(61,214,140,.06),transparent)}
+.pattern-icon{width:58px;height:58px;flex-shrink:0;border-radius:14px;display:grid;place-items:center;font:800 1.3rem var(--display);background:rgba(61,214,140,.14);color:var(--behavioral);border:1px solid rgba(61,214,140,.35)}
+.pattern-number{font-size:.8rem;font-weight:600;color:var(--muted)}
+.pattern-name{font-family:var(--display);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;letter-spacing:-.03em;color:var(--strong);line-height:1.1}
+.pattern-tagline{color:var(--body);margin-top:.3rem}
+.chip{display:inline-block;font-size:.74rem;font-weight:700;padding:.18rem .6rem;border-radius:999px;margin-right:.35rem}
+.badge-int{background:rgba(245,193,90,.14);color:var(--accent-2)}
+.badge-bh{background:rgba(61,214,140,.14);color:var(--behavioral)}
+.badge-ch{background:var(--accent-soft);color:var(--accent)}
+.pattern-body{padding:1.6rem 1.8rem .6rem}
+.pattern-step{margin-bottom:2rem}
+.step-label{display:flex;align-items:center;gap:.75rem;font-family:var(--display);font-size:1.12rem;font-weight:700;color:var(--strong);margin-bottom:.8rem}
+.step-label::after{content:'';flex:1;height:1px;background:var(--line)}
+
+.analogy{background:linear-gradient(135deg,rgba(245,193,90,.09),rgba(255,106,61,.05));border:1px solid rgba(245,193,90,.22);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:1rem;color:var(--body);font-style:italic}
+.analogy strong{font-style:normal;color:var(--analogy-strong)}
+.definition{font-family:var(--display);font-size:clamp(1.15rem,2vw,1.4rem);line-height:1.4;color:var(--strong);border-left:3px solid var(--accent);padding:.4rem 0 .4rem 1.1rem;margin:1rem 0 1.2rem;max-width:44rem}
+.callout{padding:1rem 1.2rem;border-radius:var(--radius-sm);margin:1rem 0;font-size:.93rem;max-width:72ch}
+.callout.info{background:rgba(108,182,255,.1);border-left:3px solid var(--info);color:var(--body)}
+.callout.warning{background:rgba(245,193,90,.1);border-left:3px solid var(--warning);color:var(--body)}
+.callout.danger{background:rgba(255,93,106,.09);border-left:3px solid var(--danger);color:var(--body)}
+.callout.success{background:rgba(61,214,140,.09);border-left:3px solid var(--success);color:var(--body)}
+.callout b{color:var(--strong)}
+
+.uml-diagram{font-family:var(--mono);font-size:.8rem;line-height:1.45;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-cls)}
+
+/* Code */
+.code-wrap{position:relative;margin:.6rem 0 1rem}
+.code-lang-bar{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.55rem}
+.cl-label{font-size:.78rem;color:var(--muted);margin-right:.3rem}
+.lang-tab{font:600 .8rem var(--main);padding:.4rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:36px}
+.lang-tab:hover{border-color:var(--accent)}
+.lang-tab.active{background:var(--accent);border-color:var(--accent);color:#1a0b06}
+.code-block{font-family:var(--mono);font-size:.82rem;line-height:1.6;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-var);tab-size:4}
+.code-block .kw{color:var(--k-kw)}.code-block .cls{color:var(--k-cls)}.code-block .fn{color:var(--k-fn)}
+.code-block .str{color:var(--k-str)}.code-block .cm{color:var(--k-cm);font-style:italic}.code-block .num{color:var(--k-num)}
+.code-title{font:600 .78rem var(--mono);color:var(--muted);margin-bottom:.35rem}
+.copy-btn{position:absolute;top:.5rem;right:.5rem;font:600 .74rem var(--main);padding:.3rem .7rem;border-radius:7px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--body);cursor:pointer;opacity:.85}
+.copy-btn:hover{color:var(--accent);border-color:var(--accent)}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.compare h4{font-size:.88rem;margin-bottom:.4rem}
+.bad h4{color:var(--danger)}.good h4{color:var(--success)}
+
+/* Tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:.75rem 0}
+th{padding:.6rem 1rem;text-align:left;font-weight:700;font-size:.8rem;border-bottom:2px solid var(--line-strong);color:var(--muted)}
+td{padding:.7rem 1rem;border-bottom:1px solid var(--line);vertical-align:top;color:var(--body)}
+tr:last-child td{border-bottom:none}
+.col-benefit{color:var(--success)!important}.col-cost{color:var(--warning)!important}.col-hurt{color:var(--danger)!important}
+td code{white-space:nowrap}
+.checklist{list-style:none;margin:0!important}
+.checklist li{position:relative;padding-left:1.7rem;margin-bottom:.55rem;color:var(--body)}
+.checklist li::before{content:'✓';position:absolute;left:0;top:0;color:var(--success);font-weight:700}
+
+/* Industry */
+.industry-box{border:1px solid rgba(108,182,255,.25);background:rgba(108,182,255,.06);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:.8rem}
+.industry-box .co{font-weight:700;color:var(--info);margin-bottom:.35rem}
+.industry-box p{margin:0}
+
+/* Flow rows */
+.flow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:stretch;margin:1rem 0}
+.flow-step{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem .95rem;position:relative}
+.flow-step .n{font:700 .8rem var(--mono);color:var(--accent)}
+.flow-step b{display:block;color:var(--strong);font-size:.95rem;line-height:1.3;margin:.15rem 0 .3rem}
+.flow-step span{font-size:.84rem;color:var(--body);line-height:1.45;display:block}
+.flow-step .role{margin-top:.5rem;font:600 .74rem var(--mono);color:var(--behavioral)}
+
+/* Vendor classes */
+.vendors{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;margin:1rem 0}
+.vendor{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:.65rem .75rem;font:.76rem/1.5 var(--mono);color:var(--body)}
+.vendor b{display:block;color:var(--k-cls);font-size:.84rem;border-bottom:1px solid var(--line);padding-bottom:.3rem;margin-bottom:.3rem}
+
+/* Animation */
+.anim-widget{padding:1.2rem 1.2rem .4rem;margin:.75rem 0;background:var(--panel)}
+.anim-mode-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem}
+.anim-mode-label{font-size:.8rem;color:var(--muted)}
+.anim-mode-select{font:600 1rem var(--main);padding:.45rem .7rem;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:40px}
+.anim-svg{width:100%;height:auto;display:block;user-select:none}
+.anim-box{fill:var(--panel-solid);stroke:var(--line-strong);stroke-width:1.5;transition:stroke .25s,fill .25s,opacity .25s}
+.anim-box.active{stroke:var(--accent);stroke-width:2.5;filter:drop-shadow(0 0 8px rgba(255,106,61,.45))}
+.anim-box.made{fill:rgba(61,214,140,.12);stroke:var(--success)}
+.anim-label{font:700 13px var(--main);fill:var(--ink)}
+.anim-sub{font:11px var(--main);fill:var(--muted)}
+.anim-role{font:600 10.5px var(--mono);fill:var(--behavioral)}
+.anim-edge{stroke:var(--line-strong);stroke-width:2;fill:none;stroke-linecap:round;transition:stroke .25s}
+.anim-edge.flash{stroke:var(--accent);stroke-width:2.8}
+.anim-packet{opacity:0;transition:opacity .2s}
+.anim-packet circle{fill:var(--accent)}
+.anim-packet text{font:700 11px var(--mono);fill:var(--accent-2)}
+.anim-teach{border-top:1px solid var(--line);padding:.85rem 0 .4rem;margin-top:.4rem;min-height:120px}
+.anim-teach-meta{display:flex;gap:.6rem;align-items:center;font-size:.76rem}
+.anim-phase{font-weight:700;padding:.12rem .55rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.anim-step-num{color:var(--muted)}
+.anim-teach-title{font-family:var(--display);font-weight:700;color:var(--strong);font-size:1.05rem;margin:.35rem 0 .15rem}
+.anim-caption{color:var(--body);font-size:.93rem}
+.anim-code-hint{font:.8rem var(--mono);color:var(--k-fn);margin-top:.35rem;min-height:1.2em}
+.anim-controls{display:flex;align-items:center;gap:.6rem;padding:.4rem 0 .9rem;flex-wrap:wrap}
+.anim-controls button{font:700 .85rem var(--main);padding:.55rem 1rem;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#1a0b06;cursor:pointer;min-height:40px}
+.anim-controls button.secondary{background:transparent;color:var(--accent)}
+.anim-step-dots{display:flex;gap:5px;margin-left:.25rem}
+.anim-step-dots span{width:7px;height:7px;border-radius:50%;background:var(--line-strong)}
+.anim-step-dots span.on{background:var(--accent)}
+
+/* Remote lab */
+.remote-lab{display:grid;grid-template-columns:280px minmax(0,1fr);gap:1.4rem;padding:1.3rem;margin:1rem 0}
+.remote{background:linear-gradient(180deg,#1c212d,#10131a);border:1px solid rgba(255,255,255,.1);border-radius:28px;padding:1.1rem .9rem 1.2rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 40px rgba(0,0,0,.4);color:#e8ebf2}
+.remote-top{display:flex;justify-content:space-between;align-items:center;font:600 .7rem var(--mono);color:#8b93a5;margin:0 .3rem .8rem}
+.remote-led{width:9px;height:9px;border-radius:50%;background:#2a2f3a;transition:background .1s,box-shadow .1s}
+.remote-led.on{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.slot{display:grid;grid-template-columns:22px minmax(0,1fr) 48px 48px;gap:.4rem;align-items:center;padding:.28rem .25rem;border-bottom:1px dashed rgba(255,255,255,.07)}
+.slot .num{font:700 .72rem var(--mono);color:#6b7385}
+.slot .lbl{font-size:.74rem;line-height:1.2;color:#c9cfdb;overflow:hidden;text-overflow:ellipsis}
+.slot .lbl.empty{color:#5d6475;font-style:italic}
+.rbtn{height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.12);font:700 .72rem var(--main);cursor:pointer;color:#fff;transition:transform .08s}
+.rbtn:active{transform:scale(.94)}
+.rbtn.on{background:#1f6b48}.rbtn.off{background:#7a2a30}
+.rbtn.undo{width:100%;margin-top:.9rem;background:#3a2a10;color:var(--accent-2);border-color:rgba(245,193,90,.35);font-size:.85rem}
+.undo-readout{font:.7rem var(--mono);color:#8b93a5;text-align:center;margin-top:.45rem}
+.house{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;align-content:start}
+.device{border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem;background:var(--panel);transition:border-color .3s,background .3s,box-shadow .3s}
+.device.live{border-color:rgba(61,214,140,.45);background:rgba(61,214,140,.07)}
+.device.flash{box-shadow:0 0 0 2px var(--accent)}
+.device .dn{font-weight:700;color:var(--strong);font-size:.9rem;line-height:1.25}
+.device .dc{font:.72rem var(--mono);color:var(--muted)}
+.device .ds{font-size:.85rem;color:var(--body);margin-top:.3rem;display:flex;align-items:center;gap:.4rem}
+.device .ds i{width:9px;height:9px;border-radius:50%;background:var(--line-strong);flex-shrink:0}
+.device.live .ds i{background:var(--success);box-shadow:0 0 8px var(--success)}
+.console{margin-top:.9rem;background:#07090e;color:#b9f5d0;font:.78rem/1.55 var(--mono);border-radius:10px;border:1px solid rgba(255,255,255,.08);padding:.7rem .9rem;height:170px;overflow-y:auto}
+.console .u{color:#f5c15a}.console .m{color:#7dd3fc}
+.lab-tools{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.lab-tools button{font:600 .8rem var(--main);padding:.45rem .85rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:40px}
+.lab-tools button:hover{border-color:var(--accent);color:var(--accent)}
+.lab-note{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+
+/* Queue */
+.queue{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1rem}
+.job{font:600 .76rem var(--mono);padding:.4rem .65rem;border-radius:8px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(255,106,61,.3)}
+.arrow{color:var(--muted);font-weight:700}
+.thread{font:600 .76rem var(--mono);padding:.4rem .65rem;border-radius:8px;background:rgba(61,214,140,.1);color:var(--behavioral);border:1px solid rgba(61,214,140,.3)}
+
+/* Quiz */
+.quiz-card{padding:1.35rem;margin-top:1rem;background:var(--panel)}
+.quiz-q{font-weight:600;font-size:1rem;color:var(--strong);margin-bottom:1rem}
+.quiz-options{display:flex;flex-direction:column;gap:.5rem}
+.quiz-option{text-align:left;font:500 .92rem var(--main);padding:.7rem 1rem;border-radius:var(--radius-sm);border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:44px;transition:border-color .15s,background .15s}
+.quiz-option:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft);color:var(--strong)}
+.quiz-option.correct{background:rgba(61,214,140,.12);border-color:var(--success);color:var(--success)}
+.quiz-option.wrong{background:rgba(255,93,106,.1);border-color:var(--danger);color:var(--danger)}
+.quiz-option:disabled{cursor:default}
+.quiz-explanation{margin-top:.75rem;padding:.75rem 1rem;background:var(--accent-soft);border-radius:var(--radius-sm);font-size:.88rem;color:var(--body);display:none}
+.quiz-score{font-family:var(--display);font-size:1.3rem;color:var(--strong);margin-top:1rem}
+
+.bullets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;list-style:none;margin:1rem 0!important}
+.bullets li{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem 1rem;font-size:.92rem;color:var(--body);margin:0}
+.toolbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.toolbox .card{margin:0}
+.toolbox h4{font-family:var(--display);color:var(--strong);margin-bottom:.4rem}
+.toolbox ul{margin:0 0 0 1.1rem;font-size:.9rem}
+footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padding-top:1.2rem;margin-top:3rem}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:1100px){.remote-lab{grid-template-columns:minmax(0,1fr)}.remote{max-width:360px;width:100%;margin:0 auto}}
+@media (max-width:900px){
+  #sidebar{transform:translateX(-100%);box-shadow:var(--shadow)}
+  body.nav-open #sidebar{transform:none}
+  #menu{display:block}
+  #main{margin-left:0}
+  .wrap{padding:0 1.1rem}
+  .hero{padding:5rem 1.1rem 2.5rem;min-height:auto}
+  .pattern-header,.pattern-body{padding-left:1.1rem;padding-right:1.1rem}
+  .grid-2,.grid-3,.compare,.bullets,.toolbox{grid-template-columns:minmax(0,1fr)}
+  .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--muted)}.stack td:empty{display:none}.pattern-header{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+.pizza-lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:1.3rem;padding:1.3rem;margin:1rem 0;background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.counter{position:relative;border-radius:14px;height:320px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#2a1d14,#120c08);border:1px solid var(--line);display:grid;place-items:center}
+:root[data-theme=light] .counter{background:radial-gradient(circle at 50% 45%,#f3e3cf,#e2c9a8)}
+#pizzaSvg{width:min(260px,80%);height:auto;transition:transform .6s var(--ease),opacity .4s}
+#pizzaSvg.baking{filter:drop-shadow(0 0 22px rgba(255,120,40,.75))}
+.box{position:absolute;inset:auto 0 0 0;height:0;background:linear-gradient(180deg,#d9c3a0,#b89a6e);transition:height .6s var(--ease);display:grid;place-items:center;font:800 1rem var(--display);color:#5a3d1c;overflow:hidden}
+.box.closed{height:100%}
+.counter-tag{position:absolute;left:12px;top:10px;font:600 .74rem var(--mono);color:#f3e3cf;background:rgba(0,0,0,.4);padding:.25rem .55rem;border-radius:6px;z-index:2}
+.stage-row{display:flex;gap:.35rem;flex-wrap:wrap;margin:.7rem 0}
+.stage-row span{font:600 .76rem var(--mono);padding:.3rem .6rem;border-radius:999px;border:1px solid var(--line-strong);color:var(--muted)}
+.stage-row span.on{background:var(--accent);border-color:var(--accent);color:#1a0b06}
+.stage-row span.done{border-color:var(--success);color:var(--success)}
+.seg{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.7rem}
+.seg button{font:600 .86rem var(--main);padding:.5rem .9rem;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#1a0b06}
+.seg-label{font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:.3rem}
+.chain{font:.8rem/1.75 var(--mono);background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:.75rem .9rem;color:var(--body)}
+.chain b{color:var(--k-cls);font-weight:500}.chain i{color:var(--k-fn);font-style:normal}.chain em{color:var(--muted);font-style:normal}
+.ingr{display:flex;flex-wrap:wrap;gap:.35rem;margin:.6rem 0}
+.ingr span{font:500 .76rem var(--mono);padding:.25rem .55rem;border-radius:7px;background:rgba(61,214,140,.1);color:var(--behavioral);border:1px solid rgba(61,214,140,.28)}
+.order-btn{font:700 .95rem var(--main);padding:.7rem 1.3rem;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#1a0b06;cursor:pointer;min-height:44px;margin:.3rem 0 .6rem}
+.order-btn:disabled{opacity:.5;cursor:default}
+.deps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.dep-col{background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem}
+.dep-col h4{font-family:var(--display);color:var(--strong);margin-bottom:.6rem}
+.dep-top{font:600 .8rem var(--mono);text-align:center;padding:.5rem;border-radius:8px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(255,106,61,.3)}
+.dep-mid{font:600 .8rem var(--mono);text-align:center;padding:.5rem;border-radius:8px;background:rgba(61,214,140,.1);color:var(--behavioral);border:1px solid rgba(61,214,140,.3)}
+.dep-arrow{text-align:center;color:var(--muted);font-size:.8rem;margin:.3rem 0}
+.dep-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem}
+.dep-grid span{font:500 .68rem var(--mono);text-align:center;padding:.35rem .2rem;border-radius:6px;background:var(--code-bg);border:1px solid var(--line);color:var(--k-cls);overflow-wrap:anywhere}
+@media (max-width:1000px){.pizza-lab{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.deps{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div id="space"></div>
+<button id="menu" aria-controls="sidebar" aria-expanded="false">☰ Sections</button>
+
+<aside id="sidebar">
+  <div class="sb-head">
+    <a href="index.html" style="display:inline-block;font-size:.8rem;font-weight:600;color:var(--muted);text-decoration:none;margin-bottom:.7rem">← All lessons</a>
+    <div class="sb-kicker">Head First Design Patterns</div>
+    <div class="sb-title">Chapter 4 · Factory</div>
+    <div class="sb-sub">Baking with OO goodness · one lesson, one page</div>
+    <div class="sb-tools">
+      <button class="theme-btn" data-t="dark" aria-pressed="false">Dark</button>
+      <button class="theme-btn" data-t="light" aria-pressed="false">Light</button>
+    </div>
+  </div>
+  <div class="progress">
+    <div class="progress-label"><span>Progress</span><span id="prog-txt">0%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+  </div>
+  <nav id="nav"></nav>
+</aside>
+
+<main id="main">
+  <header class="hero" id="top">
+    <div class="hero-kicker">Head First Design Patterns · Chapter 4</div>
+    <div class="hero-chip">createPizza() · PizzaIngredientFactory · depend on abstractions</div>
+    <h1 class="hero-brand">Baking with <span>OO Goodness</span></h1>
+    <p class="hero-lead">Every <code>new</code> ties your code to a concrete class. This chapter moves object creation somewhere it can change safely, first with a simple factory, then with Factory Method, and finally with Abstract Factory for whole families of objects.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#s1">Start learning</a>
+      <a class="btn btn-ghost" href="#s4">Try the pizza lab</a>
+    </div>
+    <div class="hero-stats">
+      <div><b>2</b><span>GoF patterns: Factory Method and Abstract Factory</span></div>
+      <div><b>1</b><span>idiom: Simple Factory</span></div>
+      <div><b>1</b><span>new principle: Dependency Inversion</span></div>
+      <div><b>2</b><span>regional stores: New York and Chicago</span></div>
+    </div>
+  </header>
+
+  <div class="wrap">
+
+  <!-- S1 -->
+  <section class="guide-section" id="s1">
+    <div class="section-eyebrow">Section 1 · Identifying what varies</div>
+    <h2 class="section-title">The trouble with <code style="font-size:.8em">new</code></h2>
+    <div class="section-rule"></div>
+    <p>Writing <code>new MallardDuck()</code> is programming to an implementation. When the set of concrete classes depends on runtime conditions, you end up with a block of <code>if</code> statements that chooses which one to build, and that block has to be edited whenever the set changes.</p>
+    <p>The chapter's example is a pizza shop. <code>orderPizza()</code> picks a pizza class based on the type the customer asks for, then prepares, bakes, cuts and boxes it.</p>
+    <div class="compare">
+      <div class="bad"><h4>✗ Creation mixed into the ordering code</h4>
+        <div class="code-wrap"><div class="code-block" data-code="orderIf" data-lang="java"></div></div>
+      </div>
+      <div><h4 style="color:var(--strong)">What changes, and what doesn't</h4>
+        <ul class="checklist" style="margin-top:.4rem">
+          <li>The menu changes: the clam pizza is dropped, veggie is added, competitors force new styles</li>
+          <li>The preparation steps (prepare, bake, cut, box) have stayed the same for years</li>
+          <li>So the <code>if</code> block is the part that varies, and it shouldn't live in <code>orderPizza()</code></li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout warning"><b>Not closed for modification:</b> every menu change means opening <code>orderPizza()</code> again. By the Chapter 1 principle, the varying creation code should be pulled out and encapsulated.</div>
+  </section>
+
+  <!-- S2 -->
+  <section class="guide-section" id="s2">
+    <div class="section-eyebrow">Section 2 · The Simple Factory</div>
+    <h2 class="section-title">Move creation into one object</h2>
+    <div class="section-rule"></div>
+    <p>The creation code moves into a <code>SimplePizzaFactory</code>. <code>PizzaStore</code> holds a reference to it and asks it for a pizza. The store now works only with the abstract <code>Pizza</code> type.</p>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">SimplePizzaFactory.java</div><div class="code-block" data-code="simpleFactory" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">PizzaStore.java</div><div class="code-block" data-code="simpleStore" data-lang="java"></div></div>
+    </div>
+    <p>Did that just move the problem somewhere else? Partly. But the factory can now serve many clients (a menu, a home delivery service, a price list), and the one place that knows the concrete classes is easy to find and change.</p>
+    <div class="callout info"><b>Simple Factory is an idiom, not a pattern.</b> The book gives it an "honorable mention": it is widely used and useful, but it isn't one of the GoF patterns. Making the creation method <code>static</code> is common too, with the trade-off that you can't subclass it to change its behavior.</div>
+  </section>
+
+  <!-- S3 -->
+  <section class="guide-section" id="s3">
+    <div class="section-eyebrow">Section 3 · Franchising the pizza store</div>
+    <h2 class="section-title">Same process, regional pizzas</h2>
+    <div class="section-rule"></div>
+    <p>The store becomes a franchise. New York wants thin crust and a lighter sauce, Chicago wants deep dish, California wants something else again. A first attempt gives each region its own simple factory, but then franchises start improvising: different baking, forgotten cutting, third-party boxes.</p>
+    <p>The goal is a framework that ties the store and pizza creation together, keeps the ordering process the same everywhere, and still lets each region decide its own style. The answer: put <code>createPizza()</code> back into <code>PizzaStore</code> as an <strong>abstract method</strong>, and make one subclass per region.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="abstractStore">Copy</button><div class="code-block" data-code="abstractStore" data-lang="java"></div></div>
+    <div class="flow">
+      <div class="flow-step"><span class="n">1</span><b>Customer picks a store</b><span>A <code>NYPizzaStore</code> or a <code>ChicagoPizzaStore</code> object.</span><div class="role">choose the creator</div></div>
+      <div class="flow-step"><span class="n">2</span><b>orderPizza("cheese")</b><span>Runs the fixed steps defined once in the <code>PizzaStore</code> superclass.</span><div class="role">shared framework</div></div>
+      <div class="flow-step"><span class="n">3</span><b>createPizza("cheese")</b><span>The subclass decides which concrete pizza to make.</span><div class="role">factory method</div></div>
+      <div class="flow-step"><span class="n">4</span><b>prepare → bake → cut → box</b><span><code>orderPizza()</code> never learns which concrete pizza it is handling.</span><div class="role">works on Pizza only</div></div>
+    </div>
+    <div class="callout success"><b>"Deciding" is a matter of which subclass you instantiate.</b> The subclasses don't decide anything at runtime. The choice of store made by the customer determines the kind of pizza that comes out.</div>
+  </section>
+
+  <!-- PATTERN 1 -->
+  <section class="pattern-section" id="p-factory-method">
+    <div class="pattern-header">
+      <div class="pattern-icon" style="background:var(--accent-soft);color:var(--accent);border-color:rgba(255,106,61,.35)">FM</div>
+      <div>
+        <div class="pattern-number">Creational Pattern · Chapter 4 · 1 of 2</div>
+        <h2 class="pattern-name">Factory Method Pattern</h2>
+        <div class="pattern-tagline">Let subclasses decide which concrete class to create, while the superclass codes against the product's interface.</div>
+        <div style="margin-top:.55rem">
+          <span class="chip badge-int">Intermediate</span><span class="chip badge-ch">Creational</span><span class="chip" style="background:rgba(108,182,255,.14);color:var(--info)">Also known as Virtual Constructor</span>
+        </div>
+      </div>
+    </div>
+    <div class="pattern-body">
+      <div class="pattern-step">
+        <div class="step-label">① What Is It?</div>
+        <div class="analogy"><strong>A franchise kitchen manual.</strong> Head office writes the manual: take the order, prepare, bake, cut, box. One line says "make the base pizza the local way". Each franchise fills in that one line for its region, and the rest of the manual stays exactly the same.</div>
+        <div class="definition">The Factory Method Pattern defines an interface for creating an object, but lets subclasses decide which class to instantiate. Factory Method lets a class defer instantiation to subclasses.</div>
+        <p>The factory method is an abstract method in the creator class, like <code>createPizza(type)</code>. It returns a product type (<code>Pizza</code>), and other methods in the creator use what it returns without knowing the concrete class.</p>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">② The Problem It Solves</div>
+        <p>Code that both creates objects and works with them is coupled to every concrete class it creates. You want a fixed process (ordering) that works for many product variations (regional pizzas), and you want new variations without touching the process.</p>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">③ The Solution</div>
+        <p>Split the classes into two parallel hierarchies: <strong>creators</strong> (<code>PizzaStore</code> and its regional subclasses) and <strong>products</strong> (<code>Pizza</code> and its regional subclasses). The abstract creator implements the process and calls an abstract factory method. Each concrete creator overrides that method to return its own concrete product.</p>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">④ Structure</div>
+<div class="uml-diagram">        Creator side                                   Product side
++----------------------------+               +-----------------------+
+|   PizzaStore  {abstract}   |   creates     |    Pizza  {abstract}  |
+|----------------------------|- - - - - - - >|-----------------------|
+| orderPizza(type)           |               | prepare() bake()      |
+| createPizza(type) {abstr.} |               | cut()     box()       |
++-------------+--------------+               +-----------+-----------+
+              ^ extends                                  ^ extends
+     +--------+---------+                    +-----------+-------------+
+     |                  |                    |                         |
++----+-----------+ +----+-------------+ +----+-----------------+ +-----+-------------------+
+| NYPizzaStore   | | ChicagoPizzaStore| | NYStyleCheesePizza   | | ChicagoStyleCheesePizza |
+| createPizza()  | | createPizza()    | | NYStyleClamPizza ... | | ChicagoStyleClamPizza ..|
++----------------+ +------------------+ +----------------------+ +-------------------------+
+   each concrete creator makes the concrete products of its own region</div>
+        <div class="scroll"><table class="stack" style="margin-top:1rem">
+          <thead><tr><th>Participant</th><th>Responsibility</th><th>In the book</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Creator</strong></td><td>Implements the methods that use products, and declares the abstract factory method</td><td><code>PizzaStore</code></td></tr>
+            <tr><td><strong>ConcreteCreator</strong></td><td>Overrides the factory method to produce concrete products</td><td><code>NYPizzaStore</code></td></tr>
+            <tr><td><strong>Product</strong></td><td>The common interface every product implements</td><td><code>Pizza</code></td></tr>
+            <tr><td><strong>ConcreteProduct</strong></td><td>What the factory method actually returns</td><td><code>NYStyleCheesePizza</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">▶ See It In Action</div>
+        <div class="anim-widget" id="fmAnim"></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑤ Code</div>
+        <div class="code-lang-bar" id="fmLang"><span class="cl-label">Language:</span></div>
+        <div class="code-wrap"><button class="copy-btn" data-copy="fm">Copy</button><div class="code-block" id="fmCode"></div></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑥ Real Industry Example</div>
+        <div class="industry-box"><div class="co">Java collections: iterator()</div>
+          <p><code>Collection.iterator()</code> is a factory method. <code>ArrayList</code> returns one iterator class and <code>HashSet</code> another; the code looping over them only knows <code>Iterator</code>.</p></div>
+        <div class="industry-box"><div class="co">Frameworks with overridable hooks</div>
+          <p>UI frameworks let a subclass override a <code>createDialog()</code> or <code>createButton()</code> method. Test frameworks let you override a method that creates the object under test. The surrounding framework code calls it and stays unchanged.</p></div>
+        <div class="industry-box"><div class="co">Logging and parsers</div>
+          <p><code>LoggerFactory.getLogger()</code> and <code>DocumentBuilderFactory.newDocumentBuilder()</code> hand back an object typed by an interface, chosen by the implementation on the classpath.</p></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑦ Trade-offs</div>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th class="col-benefit">✓ Benefit</th><th class="col-cost">⚠ Cost</th><th class="col-hurt">When it hurts</th></tr></thead>
+          <tbody>
+            <tr><td>Process code depends only on the product interface</td><td>A new creator subclass for each variation</td><td>Only one product type that never changes</td></tr>
+            <tr><td>Add a region by adding classes, not editing <code>orderPizza()</code></td><td>Two parallel hierarchies to keep in step</td><td>Deep hierarchies created just to pick a class</td></tr>
+            <tr><td>Creation logic lives in one place per variation</td><td>Uses inheritance, so the choice is fixed per subclass</td><td>You need to switch the product family at runtime (prefer composition)</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑧ When to Use It</div>
+        <ul class="checklist">
+          <li>A class can't know in advance which concrete objects it must create</li>
+          <li>You want subclasses to choose the objects while the superclass keeps the workflow</li>
+          <li>You're writing a framework and want users to plug in their own products</li>
+        </ul>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑨ Quick Quiz</div>
+        <div id="fmQuiz"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S4 LAB -->
+  <section class="guide-section" id="s4" style="margin-top:3.5rem">
+    <div class="section-eyebrow">Section 4 · Pizza franchise lab</div>
+    <h2 class="section-title">Order a pizza, watch who builds it</h2>
+    <div class="section-rule"></div>
+    <p>Pick a store and a pizza, then call <code>orderPizza()</code>. The chain shows which concrete creator, product and ingredient factory end up doing the work. The ordering steps are identical for every store; only the objects plugged in change.</p>
+    <div class="pizza-lab">
+      <div>
+        <div class="counter" aria-label="Pizza counter">
+          <div class="counter-tag" id="counterTag">NYPizzaStore</div>
+          <svg id="pizzaSvg" viewBox="0 0 200 200" aria-hidden="true"></svg>
+          <div class="box" id="pizzaBox">Objectville Pizza</div>
+        </div>
+        <div class="stage-row" id="stages"></div>
+      </div>
+      <div>
+        <div class="seg-label">Store (the concrete creator)</div>
+        <div class="seg" id="storeSeg"></div>
+        <div class="seg-label">Pizza type</div>
+        <div class="seg" id="typeSeg"></div>
+        <button class="order-btn" id="orderBtn">store.orderPizza()</button>
+        <div class="chain" id="chain"></div>
+        <div class="ingr" id="ingr"></div>
+        <div class="console" id="console" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S5 DIP -->
+  <section class="guide-section" id="s5">
+    <div class="section-eyebrow">Section 5 · Dependency Inversion</div>
+    <h2 class="section-title">Depend on abstractions</h2>
+    <div class="section-rule"></div>
+    <p>Imagine a <code>PizzaStore</code> that creates every pizza itself, with no factory at all. It depends on all eight concrete pizza classes for New York and Chicago, and every new class adds another dependency.</p>
+    <div class="deps">
+      <div class="dep-col"><h4>Before: a very dependent store</h4>
+        <div class="dep-top">DependentPizzaStore</div>
+        <div class="dep-arrow">depends directly on ↓ every one of these</div>
+        <div class="dep-grid"><span>NYStyleCheese</span><span>NYStyleVeggie</span><span>NYStyleClam</span><span>NYStylePepperoni</span><span>ChicagoCheese</span><span>ChicagoVeggie</span><span>ChicagoClam</span><span>ChicagoPepperoni</span><span>…more to come</span></div>
+      </div>
+      <div class="dep-col"><h4>After: dependencies inverted</h4>
+        <div class="dep-top">PizzaStore</div>
+        <div class="dep-arrow">depends on ↓</div>
+        <div class="dep-mid">Pizza (abstraction)</div>
+        <div class="dep-arrow">↑ also depended on by</div>
+        <div class="dep-grid"><span>NYStyleCheese</span><span>NYStyleVeggie</span><span>NYStyleClam</span><span>ChicagoCheese</span><span>ChicagoVeggie</span><span>ChicagoClam</span></div>
+      </div>
+    </div>
+    <div class="principle" style="display:grid;grid-template-columns:56px minmax(0,1fr);gap:1rem;background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem 1.3rem;margin:1.2rem 0;box-shadow:var(--shadow)">
+      <div style="width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font:800 1.2rem var(--display);background:var(--accent-soft);color:var(--accent);border:1px solid rgba(255,106,61,.3)">DIP</div>
+      <div><h4 style="font-family:var(--display);font-size:1.2rem;color:var(--strong);margin-bottom:.3rem">Depend upon abstractions. Do not depend upon concrete classes.</h4>
+      <p style="margin:0">This goes further than "program to an interface". High-level components (the store) and low-level components (the pizzas) should <strong>both</strong> depend on an abstraction. It's called "inversion" because the low-level classes now point up at the abstraction, instead of the high-level class pointing down at them.</p></div>
+    </div>
+    <h3>Guidelines to help you follow it</h3>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Guideline</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td><strong>No variable should hold a reference to a concrete class.</strong></td><td>Using <code>new</code> stores a concrete reference; get the object from a factory instead.</td></tr>
+        <tr><td><strong>No class should derive from a concrete class.</strong></td><td>Deriving from a concrete class makes you depend on it; derive from an abstraction.</td></tr>
+        <tr><td><strong>No method should override an implemented method of its base classes.</strong></td><td>If you override it, the base wasn't really an abstraction; implemented methods are meant to be shared.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout info"><b>These are guidelines, not laws.</b> Nearly every program breaks them somewhere, for example <code>new String()</code> is fine because <code>String</code> is unlikely to change. Keep them in mind so you know when you're breaking one and have a good reason.</div>
+  </section>
+
+  <!-- S6 -->
+  <section class="guide-section" id="s6">
+    <div class="section-eyebrow">Section 6 · Families of ingredients</div>
+    <h2 class="section-title">Same pizzas, regional ingredients</h2>
+    <div class="section-rule"></div>
+    <p>Some franchises cut costs with cheaper ingredients. To keep quality consistent, head office will make the ingredients and ship them. But "red sauce" in New York isn't red sauce in Chicago, so each region needs its own <strong>family</strong> of ingredients: dough, sauce, cheese, veggies, pepperoni and clams.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Ingredient</th><th>New York family</th><th>Chicago family</th></tr></thead>
+      <tbody id="familyRows"></tbody>
+    </table></div>
+    <p style="margin-top:1rem">With an ingredient factory, the regional pizza subclasses collapse. There's one <code>CheesePizza</code> class, and it gets its ingredients from whatever factory it's given. That's the Abstract Factory Pattern.</p>
+  </section>
+
+  <!-- PATTERN 2 -->
+  <section class="pattern-section" id="p-abstract-factory">
+    <div class="pattern-header">
+      <div class="pattern-icon" style="background:var(--accent-soft);color:var(--accent);border-color:rgba(255,106,61,.35)">AF</div>
+      <div>
+        <div class="pattern-number">Creational Pattern · Chapter 4 · 2 of 2</div>
+        <h2 class="pattern-name">Abstract Factory Pattern</h2>
+        <div class="pattern-tagline">One interface for creating a whole family of related objects, so the objects always match each other.</div>
+        <div style="margin-top:.55rem">
+          <span class="chip badge-int">Intermediate</span><span class="chip badge-ch">Creational</span><span class="chip" style="background:rgba(108,182,255,.14);color:var(--info)">Also known as Kit</span>
+        </div>
+      </div>
+    </div>
+    <div class="pattern-body">
+      <div class="pattern-step">
+        <div class="step-label">① What Is It?</div>
+        <div class="analogy"><strong>A regional supply crate.</strong> The kitchen asks the crate for "dough", "sauce" and "cheese" without naming brands. The New York crate always contains the New York set and the Chicago crate the Chicago set, so a pizza can never end up with a mix of the two.</div>
+        <div class="definition">The Abstract Factory Pattern provides an interface for creating families of related or dependent objects without specifying their concrete classes.</div>
+        <p>The client (a pizza) is composed with a factory object at runtime. It calls <code>createDough()</code>, <code>createSauce()</code> and the rest, and receives products typed by their interfaces.</p>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">② The Problem It Solves</div>
+        <p>You need several kinds of objects that must belong together (all New York ingredients, or all widgets from one UI theme). Creating each with <code>new</code> scatters the family choice everywhere and makes it easy to mix incompatible products.</p>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">③ The Solution</div>
+        <p>Define an abstract factory interface with one creation method per product kind. Write one concrete factory per family. Give the client a factory, and let it create everything through that one object. Switching families means switching one factory.</p>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">④ Structure</div>
+<div class="uml-diagram">                         +---------------------------------+
+   Client                |  &lt;&lt;interface&gt;&gt;                  |
+ +--------------+  uses  |  PizzaIngredientFactory         |
+ | CheesePizza  |------->|---------------------------------|
+ | (composed    |        | createDough()   createSauce()   |
+ |  with a      |        | createCheese()  createVeggies() |
+ |  factory)    |        | createPepperoni() createClam()  |
+ +--------------+        +----------------+----------------+
+        |                                 ^ implements
+        |              +------------------+-------------------+
+        |              |                                      |
+        |  +-----------+-------------+          +-------------+---------------+
+        |  | NYPizzaIngredientFactory|          | ChicagoPizzaIngredientFactory|
+        |  +-----------+-------------+          +-------------+---------------+
+        |              | creates                              | creates
+        v              v                                      v
+   &lt;&lt;interface&gt;&gt;  ThinCrustDough, MarinaraSauce,    ThickCrustDough, PlumTomatoSauce,
+   Dough, Sauce,  ReggianoCheese, FreshClams        MozzarellaCheese, FrozenClams
+   Cheese, Clams</div>
+        <div class="scroll"><table class="stack" style="margin-top:1rem">
+          <thead><tr><th>Participant</th><th>Responsibility</th><th>In the book</th></tr></thead>
+          <tbody>
+            <tr><td><strong>AbstractFactory</strong></td><td>Declares one creation method per product in the family</td><td><code>PizzaIngredientFactory</code></td></tr>
+            <tr><td><strong>ConcreteFactory</strong></td><td>Creates the products of one family</td><td><code>NYPizzaIngredientFactory</code></td></tr>
+            <tr><td><strong>AbstractProduct</strong></td><td>Interface for one kind of product</td><td><code>Dough</code>, <code>Sauce</code>, <code>Cheese</code></td></tr>
+            <tr><td><strong>ConcreteProduct</strong></td><td>One family's version of a product</td><td><code>ThinCrustDough</code></td></tr>
+            <tr><td><strong>Client</strong></td><td>Uses only the abstract factory and abstract products</td><td><code>CheesePizza</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">▶ See It In Action</div>
+        <div class="anim-widget" id="afAnim"></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑤ Code</div>
+        <div class="code-lang-bar" id="afLang"><span class="cl-label">Language:</span></div>
+        <div class="code-wrap"><button class="copy-btn" data-copy="af">Copy</button><div class="code-block" id="afCode"></div></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑥ Real Industry Example</div>
+        <div class="industry-box"><div class="co">UI toolkits and themes</div>
+          <p>A look-and-feel factory creates buttons, scroll bars and menus that all match one theme. Swap the factory and every widget switches style together.</p></div>
+        <div class="industry-box"><div class="co">Database drivers</div>
+          <p>A JDBC driver acts as a family factory: the <code>Connection</code> it returns creates matching <code>Statement</code> and <code>PreparedStatement</code> objects for the same database vendor.</p></div>
+        <div class="industry-box"><div class="co">Cloud SDKs</div>
+          <p>Multi-cloud libraries offer one factory per provider that creates storage, queue and compute clients for that provider, so code never mixes AWS and Azure objects.</p></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑦ Trade-offs</div>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th class="col-benefit">✓ Benefit</th><th class="col-cost">⚠ Cost</th><th class="col-hurt">When it hurts</th></tr></thead>
+          <tbody>
+            <tr><td>Products from one family always match</td><td>Many classes: one per product per family</td><td>Families with only one product</td></tr>
+            <tr><td>Swap a whole family by swapping one object</td><td>Adding a new product kind means changing the interface and every factory</td><td>The product list changes often</td></tr>
+            <tr><td>Clients never see concrete product classes</td><td>More indirection to trace</td><td>Simple apps where one family is all you'll ever have</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑧ When to Use It</div>
+        <ul class="checklist">
+          <li>The system must work with one of several families of related products</li>
+          <li>Products from a family are designed to be used together, and mixing must be prevented</li>
+          <li>You want to expose product interfaces, not their implementations</li>
+        </ul>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑨ Quick Quiz</div>
+        <div id="afQuiz"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S7 -->
+  <section class="guide-section" id="s7" style="margin-top:3.5rem">
+    <div class="section-eyebrow">Section 7 · Comparing the two</div>
+    <h2 class="section-title">Factory Method vs Abstract Factory</h2>
+    <div class="section-rule"></div>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Question</th><th>Factory Method</th><th>Abstract Factory</th></tr></thead>
+      <tbody>
+        <tr><td>How does it create?</td><td>Inheritance: a subclass overrides one method</td><td>Composition: the client is given a factory object</td></tr>
+        <tr><td>How much does it create?</td><td>One product</td><td>A family of related products</td></tr>
+        <tr><td>Where does the choice live?</td><td>In which creator subclass you instantiate</td><td>In which factory object you pass in</td></tr>
+        <tr><td>Adding a new product kind</td><td>Easy: it's one method</td><td>Harder: change the interface and every factory</td></tr>
+        <tr><td>In this chapter</td><td><code>PizzaStore.createPizza()</code></td><td><code>PizzaIngredientFactory</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout success"><b>They often work together.</b> The methods of an abstract factory are frequently implemented as factory methods. In the final design, <code>NYPizzaStore.createPizza()</code> (a factory method) creates a <code>CheesePizza</code> and hands it a <code>NYPizzaIngredientFactory</code> (an abstract factory).</div>
+  </section>
+
+  <!-- S8 -->
+  <section class="guide-section" id="s8">
+    <div class="section-eyebrow">Section 8 · Tools for your design toolbox</div>
+    <h2 class="section-title">Bullet points</h2>
+    <div class="section-rule"></div>
+    <ul class="bullets" id="bullets"></ul>
+    <h3>Your toolbox after Chapter 4</h3>
+    <div class="toolbox">
+      <div class="card"><h4>OO basics</h4><ul><li>Abstraction</li><li>Encapsulation</li><li>Polymorphism</li><li>Inheritance</li></ul></div>
+      <div class="card"><h4>OO principles</h4><ul><li>Encapsulate what varies</li><li>Favor composition over inheritance</li><li>Program to interfaces, not implementations</li><li>Strive for loosely coupled designs</li><li>Open for extension, closed for modification</li><li><b>Depend on abstractions, not concrete classes</b></li></ul></div>
+      <div class="card"><h4>OO patterns</h4><ul><li>Strategy</li><li>Observer</li><li>Decorator</li><li><b>Factory Method</b>: subclasses decide which class to instantiate</li><li><b>Abstract Factory</b>: create families of related objects without naming their classes</li></ul></div>
+    </div>
+  </section>
+
+  <!-- S9 -->
+  <section class="guide-section" id="s9">
+    <div class="section-eyebrow">Section 9 · Practice</div>
+    <h2 class="section-title">Chapter quiz</h2>
+    <div class="section-rule"></div>
+    <p>Eight questions covering the whole chapter. Your score updates as you answer.</p>
+    <div id="masterQuiz"></div>
+    <div class="quiz-score" id="score">Score: 0 / 8</div>
+    <footer>Study notes for Chapter 4 of <em>Head First Design Patterns</em>, 2nd edition, by Eric Freeman and Elisabeth Robson (O'Reilly, 2020). Java examples follow the book's design; the Python, C++ and JavaScript versions are translations.</footer>
+  </section>
+  </div>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'ch4';
+
+/* ---------- Theme ---------- */
+const root = document.documentElement;
+const setTheme = t => {
+  root.dataset.theme = t;
+  document.querySelectorAll('.theme-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+  try { localStorage.setItem(KEY + '-theme', t); } catch (e) {}
+};
+let saved = null; try { saved = localStorage.getItem(KEY + '-theme'); } catch (e) {}
+setTheme(saved || root.dataset.theme || 'dark');
+document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)));
+
+/* ---------- Nav ---------- */
+const NAV = [
+  ['Start', [['top','Overview','']]],
+  ['The story', [['s1','Identifying what varies','st'],['s2','The Simple Factory','st'],['s3','Franchising the store','st']]],
+  ['Pattern 1', [['p-factory-method','Factory Method','cr'],['s4','Pizza franchise lab','ex']]],
+  ['Principle', [['s5','Dependency Inversion','st']]],
+  ['Pattern 2', [['s6','Families of ingredients','st'],['p-abstract-factory','Abstract Factory','cr']]],
+  ['Wrap-up', [['s7','FM vs AF','st'],['s8','Bullet points & toolbox','st'],['s9','Chapter quiz','qz']]]
+];
+const tag = {st:['b-st','HF'],cr:['b-qz','CR'],ex:['b-ex','LAB'],qz:['b-qz','QZ']};
+$('#nav').innerHTML = NAV.map(([g, items]) => `<div class="nav-section">${g}</div>` + items.map(([id, t, k]) =>
+  `<a class="nav-link" href="#${id}" data-id="${id}"><span class="nav-dot"></span>${t}${k ? `<span class="nav-badge ${tag[k][0]}">${tag[k][1]}</span>` : ''}</a>`).join('')).join('');
+const ids = NAV.flatMap(g => g[1].map(i => i[0]));
+let visited = new Set();
+try { visited = new Set(JSON.parse(localStorage.getItem(KEY + '-visited') || '[]')); } catch (e) {}
+const paint = () => {
+  document.querySelectorAll('.nav-link').forEach(a => a.querySelector('.nav-dot').classList.toggle('visited', visited.has(a.dataset.id)));
+  const pct = Math.round(100 * ids.filter(i => visited.has(i)).length / ids.length);
+  $('#prog').style.width = pct + '%'; $('#prog-txt').textContent = pct + '%';
+};
+const navObs = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const id = e.target.id;
+    document.querySelectorAll('.nav-link').forEach(a => a.classList.toggle('active', a.dataset.id === id));
+    visited.add(id);
+    try { localStorage.setItem(KEY + '-visited', JSON.stringify([...visited])); } catch (err) {}
+    paint();
+  });
+}, {rootMargin: '-35% 0px -55% 0px'});
+ids.forEach(i => { const el = document.getElementById(i); if (el) navObs.observe(el); });
+paint();
+const menu = $('#menu');
+menu.addEventListener('click', () => { const o = document.body.classList.toggle('nav-open'); menu.setAttribute('aria-expanded', o); });
+$('#nav').addEventListener('click', e => { if (e.target.closest('a')) { document.body.classList.remove('nav-open'); menu.setAttribute('aria-expanded', false); } });
+
+/* ---------- Highlighter ---------- */
+const KW = {
+  java: 'public private protected abstract class interface implements extends void new return if else for int static final null this import throws try catch while String',
+  pseudo: 'interface class implements extends abstract new return if else for each in',
+  python: 'from import class def return if else elif for in None self pass and not or lambda True False super',
+  cpp: 'include class public private protected virtual void override return if else for int new const auto std using struct nullptr default explicit',
+  js: 'class constructor return if else for of new const let this extends null super switch case default'
+};
+const kwSets = Object.fromEntries(Object.entries(KW).map(([k, v]) => [k, new Set(v.split(' '))]));
+const hl = (src, lang) => {
+  const kws = kwSets[lang] || kwSets.java;
+  const cm = lang === 'python' ? '#.*' : '\\/\\/.*';
+  const re = new RegExp(`(${cm})|("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')|(\\b\\d+\\b)|([A-Za-z_]\\w*)|([\\s\\S])`, 'g');
+  let out = '', m;
+  while ((m = re.exec(src))) {
+    if (m[1]) out += `<span class="cm">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="str">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="num">${m[3]}</span>`;
+    else if (m[4]) {
+      const w = m[4], next = src.slice(re.lastIndex).match(/^\s*\(/);
+      if (kws.has(w)) out += `<span class="kw">${w}</span>`;
+      else if (/^[A-Z]/.test(w)) out += `<span class="cls">${w}</span>`;
+      else if (next) out += `<span class="fn">${w}</span>`;
+      else out += w;
+    } else out += esc(m[5]);
+  }
+  return out;
+};
+
+/* ---------- Code samples ---------- */
+const CODE = {
+orderIf: `Pizza orderPizza(String type) {
+    Pizza pizza;
+
+    // this part varies as the menu changes
+    if (type.equals("cheese")) {
+        pizza = new CheesePizza();
+    } else if (type.equals("greek")) {      // dropped
+        pizza = new GreekPizza();
+    } else if (type.equals("pepperoni")) {
+        pizza = new PepperoniPizza();
+    } else if (type.equals("veggie")) {     // added
+        pizza = new VeggiePizza();
+    }
+
+    // this part stays the same
+    pizza.prepare();
+    pizza.bake();
+    pizza.cut();
+    pizza.box();
+    return pizza;
+}`,
+simpleFactory: `public class SimplePizzaFactory {
+
+    public Pizza createPizza(String type) {
+        Pizza pizza = null;
+
+        if (type.equals("cheese")) {
+            pizza = new CheesePizza();
+        } else if (type.equals("pepperoni")) {
+            pizza = new PepperoniPizza();
+        } else if (type.equals("clam")) {
+            pizza = new ClamPizza();
+        } else if (type.equals("veggie")) {
+            pizza = new VeggiePizza();
+        }
+        return pizza;
+    }
+}`,
+simpleStore: `public class PizzaStore {
+    SimplePizzaFactory factory;
+
+    public PizzaStore(SimplePizzaFactory factory) {
+        this.factory = factory;
+    }
+
+    public Pizza orderPizza(String type) {
+        Pizza pizza = factory.createPizza(type);   // no new here
+
+        pizza.prepare();
+        pizza.bake();
+        pizza.cut();
+        pizza.box();
+        return pizza;
+    }
+}`,
+abstractStore: `public abstract class PizzaStore {
+
+    public Pizza orderPizza(String type) {
+        Pizza pizza = createPizza(type);   // subclass decides
+
+        pizza.prepare();
+        pizza.bake();
+        pizza.cut();
+        pizza.box();
+        return pizza;
+    }
+
+    // the factory method
+    protected abstract Pizza createPizza(String type);
+}
+
+public class NYPizzaStore extends PizzaStore {
+    protected Pizza createPizza(String item) {
+        if (item.equals("cheese"))    return new NYStyleCheesePizza();
+        if (item.equals("veggie"))    return new NYStyleVeggiePizza();
+        if (item.equals("clam"))      return new NYStyleClamPizza();
+        if (item.equals("pepperoni")) return new NYStylePepperoniPizza();
+        return null;
+    }
+}`
+};
+
+const FM = {
+pseudo: `abstract class Pizza {                       // Product
+  name, dough, sauce, toppings[]
+  prepare() { print "Preparing " + name }
+  bake()    { print "Bake for 25 minutes at 350" }
+  cut()     { print "Cutting the pizza into diagonal slices" }
+  box()     { print "Place pizza in official PizzaStore box" }
+}
+
+class NYStyleCheesePizza extends Pizza {
+  name = "NY Style Sauce and Cheese Pizza"
+  dough = "Thin Crust Dough"; sauce = "Marinara Sauce"
+}
+class ChicagoStyleCheesePizza extends Pizza {
+  name = "Chicago Style Deep Dish Cheese Pizza"
+  dough = "Extra Thick Crust Dough"; sauce = "Plum Tomato Sauce"
+  cut() { print "Cutting the pizza into square slices" }
+}
+
+abstract class PizzaStore {                  // Creator
+  orderPizza(type) {
+    pizza = createPizza(type)                // factory method
+    pizza.prepare(); pizza.bake(); pizza.cut(); pizza.box()
+    return pizza
+  }
+  abstract createPizza(type)
+}
+
+class NYPizzaStore extends PizzaStore {      // ConcreteCreator
+  createPizza(type) { if type == "cheese" return new NYStyleCheesePizza() }
+}
+class ChicagoPizzaStore extends PizzaStore {
+  createPizza(type) { if type == "cheese" return new ChicagoStyleCheesePizza() }
+}
+
+// Client
+new NYPizzaStore().orderPizza("cheese")
+new ChicagoPizzaStore().orderPizza("cheese")`,
+java: `public abstract class Pizza {                          // Product
+    String name;
+    String dough;
+    String sauce;
+    List<String> toppings = new ArrayList<String>();
+
+    void prepare() {
+        System.out.println("Preparing " + name);
+        System.out.println("Tossing dough...");
+        System.out.println("Adding sauce...");
+        System.out.println("Adding toppings: ");
+        for (String topping : toppings) {
+            System.out.println("   " + topping);
+        }
+    }
+    void bake() { System.out.println("Bake for 25 minutes at 350"); }
+    void cut()  { System.out.println("Cutting the pizza into diagonal slices"); }
+    void box()  { System.out.println("Place pizza in official PizzaStore box"); }
+    public String getName() { return name; }
+}
+
+public class NYStyleCheesePizza extends Pizza {
+    public NYStyleCheesePizza() {
+        name = "NY Style Sauce and Cheese Pizza";
+        dough = "Thin Crust Dough";
+        sauce = "Marinara Sauce";
+        toppings.add("Grated Reggiano Cheese");
+    }
+}
+
+public class ChicagoStyleCheesePizza extends Pizza {
+    public ChicagoStyleCheesePizza() {
+        name = "Chicago Style Deep Dish Cheese Pizza";
+        dough = "Extra Thick Crust Dough";
+        sauce = "Plum Tomato Sauce";
+        toppings.add("Shredded Mozzarella Cheese");
+    }
+    void cut() { System.out.println("Cutting the pizza into square slices"); }
+}
+
+public abstract class PizzaStore {                     // Creator
+    public Pizza orderPizza(String type) {
+        Pizza pizza = createPizza(type);
+        pizza.prepare();
+        pizza.bake();
+        pizza.cut();
+        pizza.box();
+        return pizza;
+    }
+    protected abstract Pizza createPizza(String type);  // factory method
+}
+
+public class ChicagoPizzaStore extends PizzaStore {    // ConcreteCreator
+    protected Pizza createPizza(String item) {
+        if (item.equals("cheese")) return new ChicagoStyleCheesePizza();
+        // veggie, clam, pepperoni ...
+        return null;
+    }
+}
+
+public class PizzaTestDrive {
+    public static void main(String[] args) {
+        PizzaStore nyStore = new NYPizzaStore();
+        PizzaStore chicagoStore = new ChicagoPizzaStore();
+
+        Pizza pizza = nyStore.orderPizza("cheese");
+        System.out.println("Ethan ordered a " + pizza.getName());
+        pizza = chicagoStore.orderPizza("cheese");
+        System.out.println("Joel ordered a " + pizza.getName());
+    }
+}`,
+python: `from abc import ABC, abstractmethod
+
+class Pizza:                                       # Product
+    name = dough = sauce = ""
+    def __init__(self):
+        self.toppings = []
+    def prepare(self):
+        print(f"Preparing {self.name}")
+        for t in self.toppings:
+            print(f"   {t}")
+    def bake(self): print("Bake for 25 minutes at 350")
+    def cut(self):  print("Cutting the pizza into diagonal slices")
+    def box(self):  print("Place pizza in official PizzaStore box")
+
+class NYStyleCheesePizza(Pizza):
+    def __init__(self):
+        super().__init__()
+        self.name = "NY Style Sauce and Cheese Pizza"
+        self.toppings.append("Grated Reggiano Cheese")
+
+class ChicagoStyleCheesePizza(Pizza):
+    def __init__(self):
+        super().__init__()
+        self.name = "Chicago Style Deep Dish Cheese Pizza"
+        self.toppings.append("Shredded Mozzarella Cheese")
+    def cut(self): print("Cutting the pizza into square slices")
+
+class PizzaStore(ABC):                             # Creator
+    def order_pizza(self, kind):
+        pizza = self.create_pizza(kind)            # factory method
+        pizza.prepare(); pizza.bake(); pizza.cut(); pizza.box()
+        return pizza
+
+    @abstractmethod
+    def create_pizza(self, kind): ...
+
+class NYPizzaStore(PizzaStore):                    # ConcreteCreator
+    def create_pizza(self, kind):
+        return {"cheese": NYStyleCheesePizza}[kind]()
+
+class ChicagoPizzaStore(PizzaStore):
+    def create_pizza(self, kind):
+        return {"cheese": ChicagoStyleCheesePizza}[kind]()
+
+pizza = NYPizzaStore().order_pizza("cheese")
+print(f"Ethan ordered a {pizza.name}")
+pizza = ChicagoPizzaStore().order_pizza("cheese")
+print(f"Joel ordered a {pizza.name}")`,
+cpp: `#include <iostream>
+#include <memory>
+#include <string>
+
+class Pizza {                                        // Product
+public:
+    virtual ~Pizza() = default;
+    void prepare() const { std::cout << "Preparing " << name << "\\n"; }
+    void bake() const { std::cout << "Bake for 25 minutes at 350\\n"; }
+    virtual void cut() const { std::cout << "Cutting the pizza into diagonal slices\\n"; }
+    void box() const { std::cout << "Place pizza in official PizzaStore box\\n"; }
+    std::string name;
+};
+
+struct NYStyleCheesePizza : Pizza {
+    NYStyleCheesePizza() { name = "NY Style Sauce and Cheese Pizza"; }
+};
+struct ChicagoStyleCheesePizza : Pizza {
+    ChicagoStyleCheesePizza() { name = "Chicago Style Deep Dish Cheese Pizza"; }
+    void cut() const override { std::cout << "Cutting the pizza into square slices\\n"; }
+};
+
+class PizzaStore {                                   // Creator
+public:
+    virtual ~PizzaStore() = default;
+    std::unique_ptr<Pizza> orderPizza(const std::string& type) {
+        auto pizza = createPizza(type);              // factory method
+        pizza->prepare(); pizza->bake(); pizza->cut(); pizza->box();
+        return pizza;
+    }
+protected:
+    virtual std::unique_ptr<Pizza> createPizza(const std::string& type) = 0;
+};
+
+class NYPizzaStore : public PizzaStore {             // ConcreteCreator
+protected:
+    std::unique_ptr<Pizza> createPizza(const std::string&) override {
+        return std::make_unique<NYStyleCheesePizza>();
+    }
+};
+class ChicagoPizzaStore : public PizzaStore {
+protected:
+    std::unique_ptr<Pizza> createPizza(const std::string&) override {
+        return std::make_unique<ChicagoStyleCheesePizza>();
+    }
+};
+
+int main() {
+    NYPizzaStore ny; ChicagoPizzaStore chicago;
+    std::cout << "Ethan ordered a " << ny.orderPizza("cheese")->name << "\\n";
+    std::cout << "Joel ordered a " << chicago.orderPizza("cheese")->name << "\\n";
+}`,
+js: `// Product
+class Pizza {
+  constructor() { this.toppings = []; }
+  prepare() { console.log("Preparing " + this.name); }
+  bake()    { console.log("Bake for 25 minutes at 350"); }
+  cut()     { console.log("Cutting the pizza into diagonal slices"); }
+  box()     { console.log("Place pizza in official PizzaStore box"); }
+}
+class NYStyleCheesePizza extends Pizza {
+  constructor() { super(); this.name = "NY Style Sauce and Cheese Pizza"; }
+}
+class ChicagoStyleCheesePizza extends Pizza {
+  constructor() { super(); this.name = "Chicago Style Deep Dish Cheese Pizza"; }
+  cut() { console.log("Cutting the pizza into square slices"); }
+}
+
+// Creator
+class PizzaStore {
+  orderPizza(type) {
+    const pizza = this.createPizza(type);   // factory method
+    pizza.prepare(); pizza.bake(); pizza.cut(); pizza.box();
+    return pizza;
+  }
+  createPizza(type) { throw new Error("subclass must implement"); }
+}
+
+// ConcreteCreators
+class NYPizzaStore extends PizzaStore {
+  createPizza(type) { if (type === "cheese") return new NYStyleCheesePizza(); }
+}
+class ChicagoPizzaStore extends PizzaStore {
+  createPizza(type) { if (type === "cheese") return new ChicagoStyleCheesePizza(); }
+}
+
+console.log("Ethan ordered a " + new NYPizzaStore().orderPizza("cheese").name);
+console.log("Joel ordered a " + new ChicagoPizzaStore().orderPizza("cheese").name);`
+};
+
+const AF = {
+pseudo: `interface PizzaIngredientFactory {          // AbstractFactory
+  createDough(); createSauce(); createCheese()
+  createVeggies(); createPepperoni(); createClam()
+}
+
+class NYPizzaIngredientFactory implements PizzaIngredientFactory {
+  createDough()  { return new ThinCrustDough() }
+  createSauce()  { return new MarinaraSauce() }
+  createCheese() { return new ReggianoCheese() }
+  createClam()   { return new FreshClams() }
+}
+class ChicagoPizzaIngredientFactory implements PizzaIngredientFactory {
+  createDough()  { return new ThickCrustDough() }
+  createSauce()  { return new PlumTomatoSauce() }
+  createCheese() { return new MozzarellaCheese() }
+  createClam()   { return new FrozenClams() }
+}
+
+class CheesePizza extends Pizza {            // Client
+  ingredientFactory
+  prepare() {
+    dough  = ingredientFactory.createDough()
+    sauce  = ingredientFactory.createSauce()
+    cheese = ingredientFactory.createCheese()
+  }
+}
+
+class NYPizzaStore extends PizzaStore {
+  createPizza(type) {
+    factory = new NYPizzaIngredientFactory()
+    if type == "cheese" return new CheesePizza(factory)
+  }
+}`,
+java: `public interface PizzaIngredientFactory {               // AbstractFactory
+    public Dough createDough();
+    public Sauce createSauce();
+    public Cheese createCheese();
+    public Veggies[] createVeggies();
+    public Pepperoni createPepperoni();
+    public Clams createClam();
+}
+
+public class NYPizzaIngredientFactory implements PizzaIngredientFactory {
+    public Dough createDough()   { return new ThinCrustDough(); }
+    public Sauce createSauce()   { return new MarinaraSauce(); }
+    public Cheese createCheese() { return new ReggianoCheese(); }
+    public Veggies[] createVeggies() {
+        return new Veggies[] { new Garlic(), new Onion(), new Mushroom(), new RedPepper() };
+    }
+    public Pepperoni createPepperoni() { return new SlicedPepperoni(); }
+    public Clams createClam()          { return new FreshClams(); }
+}
+
+public abstract class Pizza {
+    String name;
+    Dough dough;
+    Sauce sauce;
+    Cheese cheese;
+    Clams clam;
+    abstract void prepare();      // now gathers ingredients from a factory
+    // bake(), cut(), box() unchanged
+}
+
+public class CheesePizza extends Pizza {                 // Client
+    PizzaIngredientFactory ingredientFactory;
+
+    public CheesePizza(PizzaIngredientFactory ingredientFactory) {
+        this.ingredientFactory = ingredientFactory;
+    }
+    void prepare() {
+        System.out.println("Preparing " + name);
+        dough = ingredientFactory.createDough();
+        sauce = ingredientFactory.createSauce();
+        cheese = ingredientFactory.createCheese();
+    }
+}
+
+public class NYPizzaStore extends PizzaStore {
+    protected Pizza createPizza(String item) {
+        Pizza pizza = null;
+        PizzaIngredientFactory ingredientFactory = new NYPizzaIngredientFactory();
+
+        if (item.equals("cheese")) {
+            pizza = new CheesePizza(ingredientFactory);
+            pizza.setName("New York Style Cheese Pizza");
+        } else if (item.equals("clam")) {
+            pizza = new ClamPizza(ingredientFactory);
+            pizza.setName("New York Style Clam Pizza");
+        }
+        return pizza;
+    }
+}`,
+python: `from abc import ABC, abstractmethod
+
+class PizzaIngredientFactory(ABC):                 # AbstractFactory
+    @abstractmethod
+    def create_dough(self): ...
+    @abstractmethod
+    def create_sauce(self): ...
+    @abstractmethod
+    def create_cheese(self): ...
+
+class NYPizzaIngredientFactory(PizzaIngredientFactory):
+    def create_dough(self):  return "Thin Crust Dough"
+    def create_sauce(self):  return "Marinara Sauce"
+    def create_cheese(self): return "Reggiano Cheese"
+
+class ChicagoPizzaIngredientFactory(PizzaIngredientFactory):
+    def create_dough(self):  return "Thick Crust Dough"
+    def create_sauce(self):  return "Plum Tomato Sauce"
+    def create_cheese(self): return "Mozzarella Cheese"
+
+class CheesePizza:                                 # Client
+    def __init__(self, factory, name):
+        self.factory, self.name = factory, name
+    def prepare(self):
+        print(f"Preparing {self.name}")
+        self.dough = self.factory.create_dough()
+        self.sauce = self.factory.create_sauce()
+        self.cheese = self.factory.create_cheese()
+        print(f"   {self.dough}, {self.sauce}, {self.cheese}")
+
+class NYPizzaStore:
+    def create_pizza(self, kind):
+        factory = NYPizzaIngredientFactory()
+        if kind == "cheese":
+            return CheesePizza(factory, "New York Style Cheese Pizza")
+
+NYPizzaStore().create_pizza("cheese").prepare()`,
+cpp: `#include <iostream>
+#include <memory>
+#include <string>
+
+struct Dough  { virtual std::string name() const = 0; virtual ~Dough() = default; };
+struct Sauce  { virtual std::string name() const = 0; virtual ~Sauce() = default; };
+struct ThinCrustDough  : Dough { std::string name() const override { return "Thin Crust Dough"; } };
+struct ThickCrustDough : Dough { std::string name() const override { return "Thick Crust Dough"; } };
+struct MarinaraSauce   : Sauce { std::string name() const override { return "Marinara Sauce"; } };
+struct PlumTomatoSauce : Sauce { std::string name() const override { return "Plum Tomato Sauce"; } };
+
+struct PizzaIngredientFactory {                      // AbstractFactory
+    virtual std::unique_ptr<Dough> createDough() const = 0;
+    virtual std::unique_ptr<Sauce> createSauce() const = 0;
+    virtual ~PizzaIngredientFactory() = default;
+};
+struct NYPizzaIngredientFactory : PizzaIngredientFactory {
+    std::unique_ptr<Dough> createDough() const override { return std::make_unique<ThinCrustDough>(); }
+    std::unique_ptr<Sauce> createSauce() const override { return std::make_unique<MarinaraSauce>(); }
+};
+struct ChicagoPizzaIngredientFactory : PizzaIngredientFactory {
+    std::unique_ptr<Dough> createDough() const override { return std::make_unique<ThickCrustDough>(); }
+    std::unique_ptr<Sauce> createSauce() const override { return std::make_unique<PlumTomatoSauce>(); }
+};
+
+class CheesePizza {                                  // Client
+    const PizzaIngredientFactory& factory;
+public:
+    explicit CheesePizza(const PizzaIngredientFactory& f) : factory(f) {}
+    void prepare() const {
+        std::cout << factory.createDough()->name() << ", "
+                  << factory.createSauce()->name() << "\\n";
+    }
+};
+
+int main() {
+    NYPizzaIngredientFactory ny;
+    ChicagoPizzaIngredientFactory chicago;
+    CheesePizza(ny).prepare();        // Thin Crust Dough, Marinara Sauce
+    CheesePizza(chicago).prepare();   // Thick Crust Dough, Plum Tomato Sauce
+}`,
+js: `// Concrete factories: one per family
+class NYPizzaIngredientFactory {
+  createDough()  { return "Thin Crust Dough"; }
+  createSauce()  { return "Marinara Sauce"; }
+  createCheese() { return "Reggiano Cheese"; }
+  createClam()   { return "Fresh Clams"; }
+}
+class ChicagoPizzaIngredientFactory {
+  createDough()  { return "Thick Crust Dough"; }
+  createSauce()  { return "Plum Tomato Sauce"; }
+  createCheese() { return "Mozzarella Cheese"; }
+  createClam()   { return "Frozen Clams"; }
+}
+
+// Client: knows only the factory's methods
+class CheesePizza {
+  constructor(ingredientFactory, name) {
+    this.factory = ingredientFactory;
+    this.name = name;
+  }
+  prepare() {
+    console.log("Preparing " + this.name);
+    this.dough = this.factory.createDough();
+    this.sauce = this.factory.createSauce();
+    this.cheese = this.factory.createCheese();
+  }
+}
+
+const ny = new CheesePizza(new NYPizzaIngredientFactory(), "New York Style Cheese Pizza");
+const chi = new CheesePizza(new ChicagoPizzaIngredientFactory(), "Chicago Style Cheese Pizza");
+ny.prepare();    // Thin Crust Dough, Marinara Sauce, Reggiano Cheese
+chi.prepare();   // Thick Crust Dough, Plum Tomato Sauce, Mozzarella Cheese`
+};
+
+document.querySelectorAll('.code-block[data-code]').forEach(el => { el.innerHTML = hl(CODE[el.dataset.code], el.dataset.lang); });
+
+const LANGS = [['pseudo','Pseudocode'],['java','Java'],['python','Python'],['cpp','C++'],['js','JavaScript']];
+const cur = {};
+const makeLang = (barSel, codeSel, SRC, id) => {
+  const bar = $(barSel);
+  bar.insertAdjacentHTML('beforeend', LANGS.map(([k, n]) => `<button class="lang-tab" data-lang="${k}">${n}</button>`).join(''));
+  const show = k => {
+    cur[id] = k;
+    $(codeSel).innerHTML = hl(SRC[k], k);
+    bar.querySelectorAll('.lang-tab').forEach(b => b.classList.toggle('active', b.dataset.lang === k));
+  };
+  bar.addEventListener('click', e => { const b = e.target.closest('.lang-tab'); if (b) show(b.dataset.lang); });
+  show('java');
+};
+makeLang('#fmLang', '#fmCode', FM, 'fm');
+makeLang('#afLang', '#afCode', AF, 'af');
+
+document.querySelectorAll('.copy-btn').forEach(b => b.addEventListener('click', async () => {
+  const k = b.dataset.copy;
+  const txt = k === 'fm' ? FM[cur.fm] : k === 'af' ? AF[cur.af] : CODE[k];
+  try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; }
+  catch (e) { b.textContent = 'Copy blocked'; }
+  setTimeout(() => b.textContent = 'Copy', 1400);
+}));
+
+/* ---------- Ingredient data ---------- */
+const FAMILY = {
+  ny: {factory:'NYPizzaIngredientFactory', dough:'ThinCrustDough', sauce:'MarinaraSauce', cheese:'ReggianoCheese', veggies:['Garlic','Onion','Mushroom','RedPepper'], pepperoni:'SlicedPepperoni', clam:'FreshClams'},
+  chi: {factory:'ChicagoPizzaIngredientFactory', dough:'ThickCrustDough', sauce:'PlumTomatoSauce', cheese:'MozzarellaCheese', veggies:['BlackOlives','Spinach','Eggplant'], pepperoni:'SlicedPepperoni', clam:'FrozenClams'}
+};
+$('#familyRows').innerHTML = [['Dough','dough'],['Sauce','sauce'],['Cheese','cheese'],['Veggies','veggies'],['Pepperoni','pepperoni'],['Clams','clam']].map(([n, k]) =>
+  `<tr><td><strong>${n}</strong></td><td><code>${[].concat(FAMILY.ny[k]).join(', ')}</code></td><td><code>${[].concat(FAMILY.chi[k]).join(', ')}</code></td></tr>`).join('');
+
+const BULLETS = [
+  'All factories encapsulate object creation.',
+  'Simple Factory, while not a bona fide design pattern, is a simple way to decouple your clients from concrete classes.',
+  'Factory Method relies on inheritance: object creation is delegated to subclasses, which implement the factory method to create objects.',
+  'Abstract Factory relies on object composition: object creation is implemented in methods exposed in the factory interface.',
+  'All factory patterns promote loose coupling by reducing the dependency of your application on concrete classes.',
+  'The intent of Factory Method is to allow a class to defer instantiation to its subclasses.',
+  'The intent of Abstract Factory is to create families of related objects without having to depend on their concrete classes.',
+  'The Dependency Inversion Principle guides us to avoid dependencies on concrete types and to strive for abstractions.',
+  'Factories are a powerful technique for coding to abstractions, not concrete classes.'
+];
+$('#bullets').innerHTML = BULLETS.map(b => `<li>${esc(b)}</li>`).join('');
+
+/* ---------- Quizzes ---------- */
+const mkQuiz = (q, i, prefix, num) => `<div class="quiz-card" data-q="${prefix}${i}"><div class="quiz-q">${num ? (i + 1) + '. ' : ''}${q.q}</div><div class="quiz-options">${
+  q.o.map((o, j) => `<button class="quiz-option" data-j="${j}">${'ABCD'[j]}) ${o}</button>`).join('')}</div><div class="quiz-explanation"></div></div>`;
+const Q = {
+  f: [{q:'In Factory Method, who decides which concrete pizza gets created?', o:['orderPizza()','The Pizza class','The PizzaStore subclass you instantiated','The customer passes the class name'], a:2, e:['orderPizza() only knows the Pizza interface.','Pizza is the product, not the creator.','Correct! NYPizzaStore and ChicagoPizzaStore each implement createPizza().','The customer only passes a type like "cheese".']}],
+  a: [{q:'What does an abstract factory create?', o:['One product via inheritance','A family of related products','A single shared instance','Decorated wrappers'], a:1, e:['That describes Factory Method.','Correct! Dough, sauce, cheese and more, all from one region.','That is Singleton.','That is Decorator.']}],
+  m: [
+    {q:'Why move the if/else creation block out of orderPizza()?', o:['It runs slowly','It is the part that varies as the menu changes','Java forbids new in methods','To make pizzas smaller'], a:1, e:['Speed is not the issue.','Correct! Encapsulate what varies; the preparation steps stay the same.','Not a Java rule.','Not related.']},
+    {q:'How does the book classify Simple Factory?', o:['A GoF pattern','An idiom, not a true pattern','An anti-pattern','A kind of Singleton'], a:1, e:['It is not one of the GoF patterns.','Correct! It gets an "honorable mention".','It is widely used and useful.','Unrelated.']},
+    {q:'In Factory Method, the factory method is…', o:['A static method on Pizza','An abstract method in the creator that subclasses implement','A constructor','A method on the ingredient factory'], a:1, e:['Static methods cannot be overridden by subclasses.','Correct! createPizza() in PizzaStore.','Constructors cannot choose a different class.','That is the Abstract Factory side.']},
+    {q:'Why does ChicagoStyleCheesePizza override cut()?', o:['To bake longer','To cut square slices instead of diagonal ones','To change the box','It must override every method'], a:1, e:['Baking is unchanged.','Correct! A product subclass can tweak one step.','Boxing is unchanged.','It only overrides what differs.']},
+    {q:'The Dependency Inversion Principle says…', o:['High-level classes should depend on low-level classes','Depend on abstractions, not concrete classes','Never use new','Every class needs an interface'], a:1, e:['That is the dependency it inverts.','Correct! Both high- and low-level components depend on the abstraction.','It is a guideline; new is sometimes fine.','Too strong; it is about dependencies.']},
+    {q:'Which guideline is part of following DIP?', o:['No variable should hold a reference to a concrete class','Every method should be static','Avoid interfaces','Subclass concrete classes freely'], a:0, e:['Correct! Use a factory to get the object instead.','Not a guideline.','The opposite.','The guideline says to derive from abstractions.']},
+    {q:'Abstract Factory creates objects using…', o:['Inheritance only','Composition: the client is given a factory object','Reflection','Cloning'], a:1, e:['That is Factory Method.','Correct! CheesePizza is composed with an ingredient factory.','Not used here.','That is Prototype.']},
+    {q:'What is the downside of adding a new kind of ingredient to an abstract factory?', o:['None','The interface and every concrete factory must change','Pizzas get slower','Only Chicago changes'], a:1, e:['There is a cost.','Correct! A new create method ripples through all factories.','Not a performance issue.','Every region implements the interface.']}
+  ]
+};
+$('#fmQuiz').innerHTML = mkQuiz(Q.f[0], 0, 'f', false);
+$('#afQuiz').innerHTML = mkQuiz(Q.a[0], 0, 'a', false);
+$('#masterQuiz').innerHTML = Q.m.map((q, i) => mkQuiz(q, i, 'm', true)).join('');
+let score = 0, answered = 0;
+document.addEventListener('click', e => {
+  const b = e.target.closest('.quiz-option'); if (!b || b.disabled) return;
+  const card = b.closest('.quiz-card'), id = card.dataset.q, isM = id[0] === 'm';
+  const q = Q[id[0]][+id.slice(1)], j = +b.dataset.j;
+  card.querySelectorAll('.quiz-option').forEach(o => { o.disabled = true; if (+o.dataset.j === q.a) o.classList.add('correct'); });
+  if (j !== q.a) b.classList.add('wrong');
+  const ex = card.querySelector('.quiz-explanation'); ex.textContent = q.e[j]; ex.style.display = 'block';
+  if (isM) { answered++; if (j === q.a) score++; $('#score').textContent = `Score: ${score} / ${Q.m.length}` + (answered === Q.m.length ? (score === Q.m.length ? ' · perfect!' : ' · review the sections you missed') : ''); }
+});
+
+/* ---------- Animation (reusable) ---------- */
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const makeAnim = (host, cfg) => {
+  const P = host.id;
+  host.innerHTML = `<div class="anim-mode-bar"><label class="anim-mode-label" for="${P}-mode">Animation</label>
+    <select class="anim-mode-select" id="${P}-mode">${Object.entries(cfg.modes).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
+    <svg class="anim-svg" viewBox="0 0 720 140" role="img" aria-label="${cfg.aria}"></svg>
+    <div class="anim-teach"><div class="anim-teach-meta"><span class="anim-phase">Ready</span><span class="anim-step-num"></span></div>
+    <div class="anim-teach-title">See it in action</div><div class="anim-caption"></div><div class="anim-code-hint"></div></div>
+    <div class="anim-controls"><button class="a-play">▶ Play animation</button><button class="secondary a-pause" style="display:none">❚❚ Pause</button>
+    <button class="secondary a-replay" style="display:none">↻ Replay</button><div class="anim-step-dots"></div></div>`;
+  const q = s => host.querySelector(s);
+  const svg = q('svg'), keys = Object.keys(cfg.roles);
+  const W = 155, H = 74, X = [20, 195, 370, 545], Y = 40, mid = Y + H / 2;
+  const cx = i => X[i] + W / 2;
+  const EDGES = {
+    e01: `M${X[0] + W} ${mid} L${X[1]} ${mid}`,
+    e12: `M${X[1] + W} ${mid} L${X[2]} ${mid}`,
+    e23: `M${X[2] + W} ${mid} L${X[3]} ${mid}`,
+    e13: `M${cx(1)} ${Y} C ${cx(1)} -10, ${cx(3)} -10, ${cx(3)} ${Y}`
+  };
+  svg.innerHTML = `<defs><marker id="${P}-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--muted)"/></marker></defs>` +
+    Object.entries(EDGES).map(([k, d]) => `<path class="anim-edge" data-e="${k}" d="${d}" marker-end="url(#${P}-ah)"/>`).join('') +
+    keys.map((k, i) => `<g><rect class="anim-box" data-b="${k}" x="${X[i]}" y="${Y}" width="${W}" height="${H}" rx="12"/>
+      <text class="anim-role" x="${X[i] + 12}" y="${Y + 19}">${cfg.roles[k]}</text>
+      <text class="anim-label" data-l="${k}" x="${X[i] + 12}" y="${Y + 42}"></text>
+      <text class="anim-sub" data-s="${k}" x="${X[i] + 12}" y="${Y + 60}"></text></g>`).join('') +
+    `<g class="anim-packet"><circle r="7"/><text y="-12" text-anchor="middle"></text></g>`;
+  const pkt = q('.anim-packet');
+  let mode = Object.keys(cfg.modes)[0], step = -1, timer = null, playing = false, over = {};
+  const steps = () => cfg.steps[mode];
+  const setLabels = () => keys.forEach(k => { const v = over[k] || cfg.labels[mode][k]; q(`[data-l="${k}"]`).textContent = v[0]; q(`[data-s="${k}"]`).textContent = v[1]; });
+  const dots = () => { q('.anim-step-dots').innerHTML = steps().map((_, i) => `<span class="${i <= step ? 'on' : ''}"></span>`).join(''); };
+  const move = (edge, label) => {
+    const p = q(`[data-e="${edge}"]`), len = p.getTotalLength();
+    pkt.querySelector('text').textContent = label; pkt.style.opacity = 1;
+    const t0 = performance.now(), dur = reduce ? 1 : 900;
+    const tick = now => {
+      const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+      const pt = p.getPointAtLength(len * e);
+      pkt.setAttribute('transform', `translate(${pt.x},${pt.y})`);
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  const clear = () => { host.querySelectorAll('.anim-box').forEach(b => b.classList.remove('active', 'made')); host.querySelectorAll('.anim-edge').forEach(e => e.classList.remove('flash')); };
+  const render = () => {
+    const s = steps()[step];
+    clear();
+    if (s.swap) Object.assign(over, s.swap);
+    setLabels();
+    (s.made || []).forEach(m => q(`[data-b="${m}"]`).classList.add('made'));
+    s.box.forEach(b => q(`[data-b="${b}"]`).classList.add('active'));
+    q(`[data-e="${s.edge}"]`).classList.add('flash');
+    move(s.edge, s.pkt);
+    q('.anim-phase').textContent = s.phase;
+    q('.anim-step-num').textContent = `Step ${step + 1} of ${steps().length}`;
+    q('.anim-teach-title').textContent = s.title;
+    q('.anim-caption').textContent = s.cap;
+    q('.anim-code-hint').textContent = 'In code: ' + s.code;
+    dots();
+  };
+  const show = (pl, pa, re) => { q('.a-play').style.display = pl ? '' : 'none'; q('.a-pause').style.display = pa ? '' : 'none'; q('.a-replay').style.display = re ? '' : 'none'; };
+  const reset = () => {
+    clearInterval(timer); playing = false; step = -1; over = {}; pkt.style.opacity = 0; clear();
+    q('.anim-phase').textContent = 'Ready'; q('.anim-step-num').textContent = '';
+    q('.anim-teach-title').textContent = 'See it in action';
+    q('.anim-caption').textContent = 'Press Play. Watch the highlighted box, read the role labels, then the "In code" line.';
+    q('.anim-code-hint').textContent = '';
+    show(1, 0, 0); setLabels(); dots();
+  };
+  const finish = () => { clearInterval(timer); playing = false; show(0, 0, 1); };
+  const advance = () => { if (step >= steps().length - 1) return finish(); step++; render(); if (step === steps().length - 1) finish(); };
+  const play = () => { playing = true; show(0, 1, 0); q('.a-pause').textContent = '❚❚ Pause'; if (step < 0) advance(); clearInterval(timer); timer = setInterval(advance, 2800); };
+  q('.a-play').addEventListener('click', play);
+  q('.a-pause').addEventListener('click', () => { if (playing) { clearInterval(timer); playing = false; q('.a-pause').textContent = '▶ Resume'; } else play(); });
+  q('.a-replay').addEventListener('click', () => { reset(); play(); });
+  q('select').addEventListener('change', e => { mode = e.target.value; reset(); });
+  reset();
+};
+
+makeAnim($('#fmAnim'), {
+  aria: 'Client, Creator, ConcreteCreator and Product boxes with messages between them',
+  modes: {story: 'Real-life problem & solution (the franchise manual)', structure: 'Structure walkthrough (the pizza stores)'},
+  roles: {client: 'Client', creator: 'Creator', concrete: 'ConcreteCreator', product: 'Product'},
+  labels: {
+    story: {client: ['Customer', 'orders a pizza'], creator: ['Head office manual', 'fixed steps'], concrete: ['NY franchise', 'local recipe'], product: ['Pizza', 'NY style']},
+    structure: {client: ['PizzaTestDrive', 'the client'], creator: ['PizzaStore', 'orderPizza()'], concrete: ['NYPizzaStore', 'createPizza()'], product: ['NYStyleCheesePizza', 'thin crust']}
+  },
+  steps: {
+    story: [
+      {box: ['client', 'creator'], edge: 'e01', pkt: 'order', phase: 'Ask', title: 'The customer orders at the New York shop', cap: 'The order goes into the shared process that every franchise follows.', code: 'nyStore.orderPizza("cheese");'},
+      {box: ['creator', 'concrete'], edge: 'e12', pkt: 'make base', phase: 'Defer', title: 'The manual says "make it the local way"', cap: 'Head office doesn\'t know the local recipe. That one step is left to the franchise.', code: 'Pizza pizza = createPizza(type);'},
+      {box: ['concrete', 'product'], edge: 'e23', pkt: 'new', made: ['product'], phase: 'Create', title: 'The franchise makes a New York pizza', cap: 'Thin crust, marinara, grated Reggiano: the region decides.', code: 'return new NYStyleCheesePizza();'},
+      {box: ['creator', 'product'], edge: 'e13', pkt: 'bake/cut/box', phase: 'Process', title: 'Back to the shared steps', cap: 'Prepare, bake, cut and box are the same for every franchise.', code: 'pizza.prepare(); pizza.bake(); pizza.cut(); pizza.box();'},
+      {box: ['concrete', 'product'], edge: 'e23', pkt: 'Chicago', made: ['product'], swap: {concrete: ['Chicago franchise', 'local recipe'], product: ['Pizza', 'deep dish']}, phase: 'Another store', title: 'Same manual in Chicago, different pizza', cap: 'Choose a different franchise and the same process produces a deep dish.', code: 'chicagoStore.orderPizza("cheese");'}
+    ],
+    structure: [
+      {box: ['client', 'creator'], edge: 'e01', pkt: 'orderPizza()', phase: 'Ask', title: 'Client calls orderPizza() on a PizzaStore', cap: 'The variable is typed PizzaStore; the object is a NYPizzaStore.', code: 'PizzaStore nyStore = new NYPizzaStore(); nyStore.orderPizza("cheese");'},
+      {box: ['creator', 'concrete'], edge: 'e12', pkt: 'createPizza()', phase: 'Defer', title: 'The superclass calls its abstract factory method', cap: 'orderPizza() lives in PizzaStore. The call to createPizza() lands in the subclass.', code: 'Pizza pizza = createPizza(type);'},
+      {box: ['concrete', 'product'], edge: 'e23', pkt: 'new', made: ['product'], phase: 'Create', title: 'NYPizzaStore instantiates the concrete product', cap: 'Only the concrete creator knows the concrete pizza class.', code: 'return new NYStyleCheesePizza();'},
+      {box: ['creator', 'product'], edge: 'e13', pkt: 'prepare()', phase: 'Process', title: 'The creator works with the Pizza interface', cap: 'orderPizza() calls prepare, bake, cut and box without knowing the subclass.', code: 'pizza.prepare(); pizza.bake(); pizza.cut(); pizza.box();'},
+      {box: ['concrete', 'product'], edge: 'e23', pkt: 'new', made: ['product'], swap: {concrete: ['ChicagoPizzaStore', 'createPizza()'], product: ['ChicagoStyleCheese…', 'deep dish']}, phase: 'Another store', title: 'Swap the creator, get a different product', cap: 'ChicagoPizzaStore returns a deep dish, which also cuts itself into squares.', code: 'chicagoStore.orderPizza("cheese");'}
+    ]
+  }
+});
+
+makeAnim($('#afAnim'), {
+  aria: 'Store, Client, AbstractFactory and ConcreteFactory boxes with messages between them',
+  modes: {story: 'Real-life problem & solution (the supply crate)', structure: 'Structure walkthrough (the ingredient factory)'},
+  roles: {store: 'Creator', client: 'Client', factory: 'AbstractFactory', concrete: 'ConcreteFactory'},
+  labels: {
+    story: {store: ['NY franchise', 'assembles pizza'], client: ['Kitchen', 'asks for parts'], factory: ['Supply crate', 'dough, sauce…'], concrete: ['NY crate', 'regional set']},
+    structure: {store: ['NYPizzaStore', 'createPizza()'], client: ['CheesePizza', 'prepare()'], factory: ['PizzaIngredientFactory', 'interface'], concrete: ['NYPizzaIngredient…', 'Factory']}
+  },
+  steps: {
+    story: [
+      {box: ['store', 'client'], edge: 'e01', pkt: 'crate', phase: 'Compose', title: 'The franchise hands the kitchen a crate', cap: 'The kitchen gets a New York crate, but it only knows it has "a crate".', code: 'new CheesePizza(new NYPizzaIngredientFactory());'},
+      {box: ['client', 'factory'], edge: 'e12', pkt: 'dough?', phase: 'Ask', title: 'The kitchen asks for dough', cap: 'It asks for a kind of ingredient, never a brand.', code: 'dough = ingredientFactory.createDough();'},
+      {box: ['factory', 'concrete'], edge: 'e23', pkt: 'thin', made: ['concrete'], phase: 'Supply', title: 'The NY crate supplies thin crust', cap: 'Then marinara and Reggiano, all from the same regional set.', code: '→ new ThinCrustDough(), new MarinaraSauce(), new ReggianoCheese()'},
+      {box: ['store', 'concrete'], edge: 'e13', pkt: 'swap', swap: {store: ['Chicago franchise', 'assembles pizza'], concrete: ['Chicago crate', 'regional set']}, phase: 'Swap family', title: 'Chicago uses the same kitchen with a different crate', cap: 'Change one object and every ingredient switches together. No mixing is possible.', code: 'new CheesePizza(new ChicagoPizzaIngredientFactory());'},
+      {box: ['client', 'factory', 'concrete'], edge: 'e23', pkt: 'thick', made: ['concrete'], phase: 'Supply', title: 'Same request, Chicago ingredients', cap: 'Thick crust, plum tomato sauce, mozzarella.', code: '→ new ThickCrustDough(), new PlumTomatoSauce(), new MozzarellaCheese()'}
+    ],
+    structure: [
+      {box: ['store', 'client'], edge: 'e01', pkt: 'factory', phase: 'Compose', title: 'NYPizzaStore composes the pizza with a factory', cap: 'The pizza class is now regional-neutral; the factory carries the region.', code: 'pizza = new CheesePizza(new NYPizzaIngredientFactory());'},
+      {box: ['client', 'factory'], edge: 'e12', pkt: 'createDough()', phase: 'Ask', title: 'prepare() calls the abstract factory', cap: 'CheesePizza only sees the PizzaIngredientFactory interface.', code: 'dough = ingredientFactory.createDough();'},
+      {box: ['factory', 'concrete'], edge: 'e23', pkt: 'ThinCrust', made: ['concrete'], phase: 'Create', title: 'The concrete factory returns the NY product', cap: 'Each create method returns one member of the New York family.', code: 'return new ThinCrustDough();'},
+      {box: ['store', 'concrete'], edge: 'e13', pkt: 'Chicago', swap: {store: ['ChicagoPizzaStore', 'createPizza()'], concrete: ['ChicagoPizzaIngr…', 'Factory']}, phase: 'Swap family', title: 'ChicagoPizzaStore passes a different factory', cap: 'The same CheesePizza class is reused for every region.', code: 'pizza = new CheesePizza(new ChicagoPizzaIngredientFactory());'},
+      {box: ['client', 'factory', 'concrete'], edge: 'e23', pkt: 'ThickCrust', made: ['concrete'], phase: 'Create', title: 'Same calls, Chicago family', cap: 'createDough(), createSauce() and createCheese() now return Chicago products.', code: 'return new ThickCrustDough();'}
+    ]
+  }
+});
+
+/* ---------- Pizza lab ---------- */
+const STORES = {ny: {cls: 'NYPizzaStore', label: 'New York', cut: 'diagonal'}, chi: {cls: 'ChicagoPizzaStore', label: 'Chicago', cut: 'square'}};
+const TYPES = {cheese: 'Cheese', veggie: 'Veggie', clam: 'Clam', pepperoni: 'Pepperoni'};
+const lab = {store: 'ny', type: 'cheese', busy: false};
+try { Object.assign(lab, JSON.parse(localStorage.getItem(KEY + '-lab') || '{}'), {busy: false}); } catch (e) {}
+const seg = (sel, data, key) => {
+  $(sel).innerHTML = Object.entries(data).map(([k, v]) => `<button data-k="${k}" aria-pressed="${lab[key] === k}">${typeof v === 'string' ? v : v.label}</button>`).join('');
+  $(sel).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || lab.busy) return;
+    lab[key] = b.dataset.k;
+    $(sel).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    try { localStorage.setItem(KEY + '-lab', JSON.stringify({store: lab.store, type: lab.type})); } catch (err) {}
+    resetCounter(); drawChain();
+  });
+};
+seg('#storeSeg', STORES, 'store'); seg('#typeSeg', TYPES, 'type');
+const pname = () => `${lab.store === 'ny' ? 'New York' : 'Chicago'} Style ${TYPES[lab.type]} Pizza`;
+const ingredients = () => {
+  const f = FAMILY[lab.store], list = [f.dough, f.sauce, f.cheese];
+  if (lab.type === 'veggie') list.push(...f.veggies);
+  if (lab.type === 'clam') list.push(f.clam);
+  if (lab.type === 'pepperoni') list.push(f.pepperoni);
+  return list;
+};
+const drawChain = () => {
+  const f = FAMILY[lab.store], P = TYPES[lab.type] + 'Pizza';
+  $('#counterTag').textContent = STORES[lab.store].cls;
+  $('#chain').innerHTML = `<b>PizzaStore</b> store = new <b>${STORES[lab.store].cls}</b>();<br>
+    store.<i>orderPizza</i>("${lab.type}") <em>// defined once in PizzaStore</em><br>
+    &nbsp;→ <i>createPizza</i>("${lab.type}") <em>// factory method in ${STORES[lab.store].cls}</em><br>
+    &nbsp;&nbsp;&nbsp;→ new <b>${P}</b>(new <b>${f.factory}</b>()) <em>// abstract factory</em>`;
+  $('#ingr').innerHTML = ingredients().map(i => `<span>${i}</span>`).join('');
+};
+const STAGES = ['createPizza', 'prepare', 'bake', 'cut', 'box'];
+const drawStages = (on, done) => { $('#stages').innerHTML = STAGES.map((s, i) => `<span class="${i === on ? 'on' : i < done ? 'done' : ''}">${s}()</span>`).join(''); };
+const pizzaSvg = $('#pizzaSvg');
+const drawPizza = (stage) => {
+  const chi = lab.store === 'chi', show = stage >= 1;
+  const crust = chi ? 14 : 7, sauce = chi ? '#8e1f1f' : '#c0392b', cheese = chi ? '#f4e3b1' : '#f7eccc';
+  let tops = '';
+  if (show) {
+    const pts = [[70, 70], [125, 65], [100, 100], [65, 125], [130, 130], [95, 145], [145, 98], [55, 98]];
+    const col = {cheese: null, veggie: chi ? '#2e5e2e' : '#3f8f3f', clam: '#d8d2c0', pepperoni: '#a3261f'}[lab.type];
+    if (col) tops = pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${lab.type === 'pepperoni' ? 11 : 7}" fill="${col}" opacity=".95"/>`).join('');
+    if (lab.type === 'cheese' && !chi) tops = pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#fffbe8"/>`).join('');
+  }
+  let cuts = '';
+  if (stage >= 3) cuts = STORES[lab.store].cut === 'diagonal'
+    ? [0, 45, 90, 135].map(a => `<line x1="100" y1="12" x2="100" y2="188" stroke="#3a2412" stroke-width="2" transform="rotate(${a} 100 100)"/>`).join('')
+    : [70, 100, 130].map(v => `<line x1="${v}" y1="14" x2="${v}" y2="186" stroke="#3a2412" stroke-width="2"/><line x1="14" y1="${v}" x2="186" y2="${v}" stroke="#3a2412" stroke-width="2"/>`).join('');
+  pizzaSvg.innerHTML = `<defs><clipPath id="pz"><circle cx="100" cy="100" r="88"/></clipPath></defs>
+    <circle cx="100" cy="100" r="90" fill="#d9a35b"/>
+    ${show ? `<circle cx="100" cy="100" r="${90 - crust}" fill="${sauce}"/><circle cx="100" cy="100" r="${84 - crust}" fill="${cheese}" opacity=".9"/>${tops}` : `<circle cx="100" cy="100" r="${90 - crust}" fill="#e8c48a"/>`}
+    <g clip-path="url(#pz)">${cuts}</g>`;
+  pizzaSvg.classList.toggle('baking', stage === 2);
+};
+const out = [];
+const log = (t, cls = '') => { out.push(`<div class="${cls}">${esc(t)}</div>`); if (out.length > 150) out.shift(); const c = $('#console'); c.innerHTML = out.join(''); c.scrollTop = c.scrollHeight; };
+const resetCounter = () => { $('#pizzaBox').classList.remove('closed'); pizzaSvg.style.opacity = 0.35; drawPizza(0); drawStages(-1, 0); };
+const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+$('#orderBtn').addEventListener('click', async () => {
+  if (lab.busy) return;
+  lab.busy = true; $('#orderBtn').disabled = true;
+  const f = FAMILY[lab.store], name = pname();
+  $('#pizzaBox').classList.remove('closed'); pizzaSvg.style.opacity = 1;
+  log(`> ${STORES[lab.store].cls}.orderPizza("${lab.type}")`, 'm');
+  drawStages(0, 0); drawPizza(0);
+  log(`  createPizza → new ${TYPES[lab.type]}Pizza(new ${f.factory}())`, 'u');
+  await wait(700);
+  drawStages(1, 1); drawPizza(1);
+  log(`Preparing ${name}`);
+  ingredients().forEach(i => log(`   ${i}`));
+  await wait(900);
+  drawStages(2, 2); drawPizza(2); log('Bake for 25 minutes at 350');
+  await wait(900);
+  drawStages(3, 3); drawPizza(3); log(`Cutting the pizza into ${STORES[lab.store].cut} slices`);
+  await wait(900);
+  drawStages(4, 4); $('#pizzaBox').classList.add('closed'); log('Place pizza in official PizzaStore box');
+  await wait(700);
+  drawStages(-1, 5); log(`Ordered a ${name}`, 'u');
+  lab.busy = false; $('#orderBtn').disabled = false;
+});
+drawChain(); resetCounter();
+log('Pick a store and a pizza, then press store.orderPizza().');
+
+addEventListener('claude:export', e => e.detail?.setRows?.('#masterQuiz', Q.m.map((q, i) => ({Question: `${i + 1}. ${q.q}`, Answer: q.o[q.a], Why: q.e[q.a]}))));
+}
+</script>
+</body>
+</html>
