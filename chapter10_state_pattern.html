@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 10 · The State Pattern</title>
+<meta name="claude:search" content="A study guide for Chapter 10 of Head First Design Patterns, the State Pattern, laid out as a dark lesson page with a sidebar of sections. The reader follows the Mighty Gumball machine from a state diagram and an if/else implementation, through the one-in-ten winner change request, to one class per state, State versus Strategy, where transitions live, shared state objects, refill and quizzes. It includes a working gumball machine with a live state diagram, a winner game and a toggle to the old if/else version.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sidebar-w:280px;
+  --void:#05060a;--bg:#0a0c12;--panel:#11141c;--panel-solid:#141822;
+  --ink:#f5f6f8;--body:#b4bac8;--muted:#7a8294;
+  --accent:#ff6a3d;--accent-2:#f5c15a;--accent-soft:rgba(255,106,61,.12);
+  --line:rgba(255,255,255,.075);--line-strong:rgba(255,255,255,.12);
+  --sidebar-bg:#080a10;--sidebar-text:#9aa3b5;
+  --code-bg:#0a0d14;--success:#3dd68c;--danger:#ff5d6a;--warning:#f5c15a;--info:#6cb6ff;
+  --behavioral:#3dd68c;
+  --display:'Syne',sans-serif;--main:'DM Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+  --radius:14px;--radius-sm:10px;
+  --shadow:0 0 0 1px rgba(255,255,255,.04),0 12px 40px rgba(0,0,0,.45);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --strong:#fff;--analogy-strong:#ffe7b0;
+  --k-kw:#ff8f6b;--k-cls:#7dd3fc;--k-fn:#86efac;--k-str:#fde68a;--k-cm:#6b7280;--k-num:#c4b5fd;--k-var:#e8e4dc;
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --void:#f4f2ee;--bg:#f4f2ee;--panel:#ffffff;--panel-solid:#ffffff;
+  --ink:#14161c;--body:#3b4150;--muted:#6a7180;
+  --accent:#d9481c;--accent-2:#b7791f;--accent-soft:rgba(217,72,28,.09);
+  --line:rgba(15,23,42,.09);--line-strong:rgba(15,23,42,.16);
+  --sidebar-bg:#ffffff;--sidebar-text:#4b5262;
+  --code-bg:#f7f6f3;--success:#15803d;--danger:#c81e2c;--warning:#b45309;--info:#0369a1;
+  --behavioral:#15803d;
+  --shadow:0 0 0 1px rgba(15,23,42,.06),0 10px 30px rgba(15,23,42,.07);
+  --strong:#14161c;--analogy-strong:#9a3412;
+  --k-kw:#c2410c;--k-cls:#0369a1;--k-fn:#15803d;--k-str:#a16207;--k-cm:#8a909c;--k-num:#7c3aed;--k-var:#1f2430;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:var(--main);background:var(--void);color:var(--ink);line-height:1.7;overflow-x:clip;font-size:16px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.86em;background:var(--accent-soft);color:var(--k-kw);padding:.08em .38em;border-radius:5px;overflow-wrap:anywhere}
+#space{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 55% at 15% -10%,rgba(255,106,61,.10),transparent 50%),
+  radial-gradient(ellipse 60% 45% at 90% 10%,rgba(108,182,255,.07),transparent 45%),
+  radial-gradient(ellipse 70% 50% at 50% 100%,rgba(61,214,140,.05),transparent 50%)}
+:root[data-theme=light] #space{opacity:.5}
+
+/* Sidebar */
+#sidebar{width:var(--sidebar-w);background:var(--sidebar-bg);color:var(--sidebar-text);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;display:flex;flex-direction:column;border-right:1px solid var(--line);transition:transform .35s var(--ease)}
+#sidebar::-webkit-scrollbar{width:3px}#sidebar::-webkit-scrollbar-thumb{background:rgba(128,128,128,.35)}
+.sb-head{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid var(--line)}
+.sb-kicker{font-size:.7rem;font-weight:700;color:var(--accent);margin-bottom:.35rem}
+.sb-title{font-family:var(--display);font-size:1.35rem;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
+.sb-sub{font-size:.8rem;color:var(--muted);margin-top:.25rem}
+.sb-tools{display:flex;gap:.4rem;margin-top:.9rem}
+.theme-btn{flex:1;font:600 .78rem var(--main);padding:.45rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--sidebar-text);cursor:pointer;min-height:36px}
+.theme-btn[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.progress{padding:.85rem 1.25rem;border-bottom:1px solid var(--line)}
+.progress-label{font-size:.72rem;color:var(--muted);margin-bottom:.4rem;display:flex;justify-content:space-between}
+.progress-track{background:var(--line-strong);border-radius:4px;height:3px;overflow:hidden}
+.progress-fill{background:linear-gradient(90deg,var(--accent),var(--accent-2));height:100%;width:0;transition:width .5s var(--ease)}
+#sidebar nav{padding:.4rem 0 2rem;flex:1}
+.nav-section{padding:.7rem 1.25rem .25rem;font-size:.72rem;font-weight:700;color:var(--muted);opacity:.75;margin-top:.55rem}
+.nav-link{display:flex;align-items:center;gap:.55rem;margin:1px .65rem;padding:.48rem .7rem;font-size:.84rem;color:var(--sidebar-text);text-decoration:none;border-radius:8px;line-height:1.35;transition:background .15s,color .15s}
+.nav-link:hover{background:var(--accent-soft);color:var(--ink)}
+.nav-link.active{color:var(--ink);background:linear-gradient(90deg,rgba(255,106,61,.16),rgba(255,106,61,.05));box-shadow:inset 2px 0 0 var(--accent)}
+.nav-dot{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;flex-shrink:0;opacity:.55}
+.nav-dot.visited{background:var(--accent);border-color:var(--accent);opacity:1}
+.nav-badge{margin-left:auto;font-size:.62rem;padding:1px 6px;border-radius:4px;font-weight:700}
+.b-bh{background:rgba(61,214,140,.16);color:var(--behavioral)}
+.b-st{background:rgba(108,182,255,.16);color:var(--info)}
+.b-ex{background:rgba(245,193,90,.16);color:var(--accent-2)}
+.b-qz{background:rgba(255,106,61,.16);color:var(--accent)}
+#menu{display:none;position:fixed;top:12px;left:12px;z-index:120;font:700 .9rem var(--main);padding:.6rem 1rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:44px;cursor:pointer;box-shadow:var(--shadow)}
+
+/* Main */
+#main{margin-left:var(--sidebar-w);position:relative;z-index:1;padding-bottom:5rem}
+.wrap{max-width:980px;padding:0 3rem}
+.hero{min-height:min(92vh,860px);display:flex;flex-direction:column;justify-content:center;padding:3rem 3rem 3.5rem;max-width:980px}
+.hero-kicker{font-size:.85rem;font-weight:700;color:var(--accent);margin-bottom:.85rem}
+.hero-chip{display:inline-flex;align-self:flex-start;margin-bottom:1rem;font:.74rem var(--mono);color:var(--body);padding:.42rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--accent-soft)}
+.hero-brand{font-family:var(--display);font-size:clamp(2.4rem,6.4vw,5.2rem);font-weight:800;letter-spacing:-.045em;line-height:.92;color:var(--strong);margin-bottom:1.2rem}
+.hero-brand span{background:linear-gradient(105deg,var(--strong) 15%,#ffb195 55%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-lead{font-size:clamp(1.02rem,1.5vw,1.18rem);color:var(--body);max-width:34rem;margin-bottom:1.9rem;line-height:1.6}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.85rem}
+.btn{font:700 .92rem var(--main);padding:.82rem 1.35rem;border-radius:999px;border:1px solid transparent;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;transition:transform .25s var(--ease),background .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--accent);color:#1a0b06}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+.btn-ghost:hover{border-color:var(--accent);background:var(--accent-soft)}
+.hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-top:3rem;max-width:720px}
+.hero-stats div{border-top:1px solid var(--line-strong);padding-top:.7rem}
+.hero-stats b{display:block;font-family:var(--display);font-size:1.6rem;color:var(--strong);line-height:1.1}
+.hero-stats span{font-size:.82rem;color:var(--muted)}
+@keyframes heroIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero>*{animation:heroIn .7s var(--ease) both}.hero>*:nth-child(2){animation-delay:.06s}.hero>*:nth-child(3){animation-delay:.12s}.hero>*:nth-child(4){animation-delay:.22s}.hero>*:nth-child(5){animation-delay:.32s}
+
+.guide-section,.pattern-section{margin-bottom:3.5rem;scroll-margin-top:24px}
+.section-eyebrow{font-size:.8rem;font-weight:700;color:var(--accent);margin-bottom:.4rem}
+.section-title{font-family:var(--display);font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:700;letter-spacing:-.03em;line-height:1.08;color:var(--strong);margin-bottom:.35rem}
+.section-rule{height:2px;width:64px;background:linear-gradient(90deg,var(--accent),transparent);margin:.8rem 0 1.4rem;border-radius:2px}
+.guide-section p,.pattern-body p{color:var(--body);margin-bottom:.9rem;max-width:70ch}
+.guide-section h3{font-family:var(--display);font-size:1.25rem;color:var(--strong);margin:1.8rem 0 .6rem;letter-spacing:-.01em}
+.guide-section ul{margin:0 0 1rem 1.2rem;color:var(--body)}
+.guide-section li{margin-bottom:.35rem}
+strong{color:var(--strong)}
+
+.card,.pattern-section,.anim-widget,.quiz-card,.gum-lab{background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card{padding:1.3rem 1.4rem;margin:1rem 0}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+
+/* Pattern section */
+.pattern-section{padding:0;overflow:hidden}
+.pattern-header{display:flex;gap:1.2rem;align-items:flex-start;padding:1.8rem 1.8rem 1.4rem;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(61,214,140,.06),transparent)}
+.pattern-icon{width:58px;height:58px;flex-shrink:0;border-radius:14px;display:grid;place-items:center;font:800 1.3rem var(--display);background:rgba(61,214,140,.14);color:var(--behavioral);border:1px solid rgba(61,214,140,.35)}
+.pattern-number{font-size:.8rem;font-weight:600;color:var(--muted)}
+.pattern-name{font-family:var(--display);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;letter-spacing:-.03em;color:var(--strong);line-height:1.1}
+.pattern-tagline{color:var(--body);margin-top:.3rem}
+.chip{display:inline-block;font-size:.74rem;font-weight:700;padding:.18rem .6rem;border-radius:999px;margin-right:.35rem}
+.badge-int{background:rgba(245,193,90,.14);color:var(--accent-2)}
+.badge-bh{background:rgba(61,214,140,.14);color:var(--behavioral)}
+.badge-ch{background:var(--accent-soft);color:var(--accent)}
+.pattern-body{padding:1.6rem 1.8rem .6rem}
+.pattern-step{margin-bottom:2rem}
+.step-label{display:flex;align-items:center;gap:.75rem;font-family:var(--display);font-size:1.12rem;font-weight:700;color:var(--strong);margin-bottom:.8rem}
+.step-label::after{content:'';flex:1;height:1px;background:var(--line)}
+
+.analogy{background:linear-gradient(135deg,rgba(245,193,90,.09),rgba(255,106,61,.05));border:1px solid rgba(245,193,90,.22);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:1rem;color:var(--body);font-style:italic}
+.analogy strong{font-style:normal;color:var(--analogy-strong)}
+.definition{font-family:var(--display);font-size:clamp(1.15rem,2vw,1.4rem);line-height:1.4;color:var(--strong);border-left:3px solid var(--accent);padding:.4rem 0 .4rem 1.1rem;margin:1rem 0 1.2rem;max-width:44rem}
+.callout{padding:1rem 1.2rem;border-radius:var(--radius-sm);margin:1rem 0;font-size:.93rem;max-width:72ch}
+.callout.info{background:rgba(108,182,255,.1);border-left:3px solid var(--info);color:var(--body)}
+.callout.warning{background:rgba(245,193,90,.1);border-left:3px solid var(--warning);color:var(--body)}
+.callout.danger{background:rgba(255,93,106,.09);border-left:3px solid var(--danger);color:var(--body)}
+.callout.success{background:rgba(61,214,140,.09);border-left:3px solid var(--success);color:var(--body)}
+.callout b{color:var(--strong)}
+
+.uml-diagram{font-family:var(--mono);font-size:.8rem;line-height:1.45;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-cls)}
+
+/* Code */
+.code-wrap{position:relative;margin:.6rem 0 1rem}
+.code-lang-bar{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.55rem}
+.cl-label{font-size:.78rem;color:var(--muted);margin-right:.3rem}
+.lang-tab{font:600 .8rem var(--main);padding:.4rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:36px}
+.lang-tab:hover{border-color:var(--accent)}
+.lang-tab.active{background:var(--accent);border-color:var(--accent);color:#1a0b06}
+.code-block{font-family:var(--mono);font-size:.82rem;line-height:1.6;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-var);tab-size:4}
+.code-block .kw{color:var(--k-kw)}.code-block .cls{color:var(--k-cls)}.code-block .fn{color:var(--k-fn)}
+.code-block .str{color:var(--k-str)}.code-block .cm{color:var(--k-cm);font-style:italic}.code-block .num{color:var(--k-num)}
+.code-title{font:600 .78rem var(--mono);color:var(--muted);margin-bottom:.35rem}
+.copy-btn{position:absolute;top:.5rem;right:.5rem;font:600 .74rem var(--main);padding:.3rem .7rem;border-radius:7px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--body);cursor:pointer;opacity:.85}
+.copy-btn:hover{color:var(--accent);border-color:var(--accent)}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.compare h4{font-size:.88rem;margin-bottom:.4rem}
+.bad h4{color:var(--danger)}.good h4{color:var(--success)}
+
+/* Tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:.75rem 0}
+th{padding:.6rem 1rem;text-align:left;font-weight:700;font-size:.8rem;border-bottom:2px solid var(--line-strong);color:var(--muted)}
+td{padding:.7rem 1rem;border-bottom:1px solid var(--line);vertical-align:top;color:var(--body)}
+tr:last-child td{border-bottom:none}
+.col-benefit{color:var(--success)!important}.col-cost{color:var(--warning)!important}.col-hurt{color:var(--danger)!important}
+td code{white-space:nowrap}
+.checklist{list-style:none;margin:0!important}
+.checklist li{position:relative;padding-left:1.7rem;margin-bottom:.55rem;color:var(--body)}
+.checklist li::before{content:'✓';position:absolute;left:0;top:0;color:var(--success);font-weight:700}
+
+/* Industry */
+.industry-box{border:1px solid rgba(108,182,255,.25);background:rgba(108,182,255,.06);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:.8rem}
+.industry-box .co{font-weight:700;color:var(--info);margin-bottom:.35rem}
+.industry-box p{margin:0}
+
+/* Flow rows */
+.flow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:stretch;margin:1rem 0}
+.flow-step{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem .95rem;position:relative}
+.flow-step .n{font:700 .8rem var(--mono);color:var(--accent)}
+.flow-step b{display:block;color:var(--strong);font-size:.95rem;line-height:1.3;margin:.15rem 0 .3rem}
+.flow-step span{font-size:.84rem;color:var(--body);line-height:1.45;display:block}
+.flow-step .role{margin-top:.5rem;font:600 .74rem var(--mono);color:var(--behavioral)}
+
+
+/* Animation */
+.anim-widget{padding:1.2rem 1.2rem .4rem;margin:.75rem 0;background:var(--panel)}
+.anim-mode-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem}
+.anim-mode-label{font-size:.8rem;color:var(--muted)}
+.anim-mode-select{font:600 1rem var(--main);padding:.45rem .7rem;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:40px}
+.anim-svg{width:100%;height:auto;display:block;user-select:none}
+.anim-box{fill:var(--panel-solid);stroke:var(--line-strong);stroke-width:1.5;transition:stroke .25s,fill .25s,opacity .25s}
+.anim-box.active{stroke:var(--accent);stroke-width:2.5;filter:drop-shadow(0 0 8px rgba(255,106,61,.45))}
+.anim-box.made{fill:rgba(61,214,140,.12);stroke:var(--success)}
+.anim-label{font:700 13px var(--main);fill:var(--ink)}
+.anim-sub{font:11px var(--main);fill:var(--muted)}
+.anim-role{font:600 10.5px var(--mono);fill:var(--behavioral)}
+.anim-edge{stroke:var(--line-strong);stroke-width:2;fill:none;stroke-linecap:round;transition:stroke .25s}
+.anim-edge.flash{stroke:var(--accent);stroke-width:2.8}
+.anim-packet{opacity:0;transition:opacity .2s}
+.anim-packet circle{fill:var(--accent)}
+.anim-packet text{font:700 11px var(--mono);fill:var(--accent-2)}
+.anim-teach{border-top:1px solid var(--line);padding:.85rem 0 .4rem;margin-top:.4rem;min-height:120px}
+.anim-teach-meta{display:flex;gap:.6rem;align-items:center;font-size:.76rem}
+.anim-phase{font-weight:700;padding:.12rem .55rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.anim-step-num{color:var(--muted)}
+.anim-teach-title{font-family:var(--display);font-weight:700;color:var(--strong);font-size:1.05rem;margin:.35rem 0 .15rem}
+.anim-caption{color:var(--body);font-size:.93rem}
+.anim-code-hint{font:.8rem var(--mono);color:var(--k-fn);margin-top:.35rem;min-height:1.2em}
+.anim-controls{display:flex;align-items:center;gap:.6rem;padding:.4rem 0 .9rem;flex-wrap:wrap}
+.anim-controls button{font:700 .85rem var(--main);padding:.55rem 1rem;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#1a0b06;cursor:pointer;min-height:40px}
+.anim-controls button.secondary{background:transparent;color:var(--accent)}
+.anim-step-dots{display:flex;gap:5px;margin-left:.25rem}
+.anim-step-dots span{width:7px;height:7px;border-radius:50%;background:var(--line-strong)}
+.anim-step-dots span.on{background:var(--accent)}
+
+.console{margin-top:.9rem;background:#07090e;color:#b9f5d0;font:.78rem/1.55 var(--mono);border-radius:10px;border:1px solid rgba(255,255,255,.08);padding:.7rem .9rem;height:170px;overflow-y:auto}
+.console .u{color:#f5c15a}.console .m{color:#7dd3fc}
+.lab-tools{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.lab-tools button{font:600 .8rem var(--main);padding:.45rem .85rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:40px}
+.lab-tools button:hover{border-color:var(--accent);color:var(--accent)}
+.lab-note{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+
+
+/* Quiz */
+.quiz-card{padding:1.35rem;margin-top:1rem;background:var(--panel)}
+.quiz-q{font-weight:600;font-size:1rem;color:var(--strong);margin-bottom:1rem}
+.quiz-options{display:flex;flex-direction:column;gap:.5rem}
+.quiz-option{text-align:left;font:500 .92rem var(--main);padding:.7rem 1rem;border-radius:var(--radius-sm);border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:44px;transition:border-color .15s,background .15s}
+.quiz-option:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft);color:var(--strong)}
+.quiz-option.correct{background:rgba(61,214,140,.12);border-color:var(--success);color:var(--success)}
+.quiz-option.wrong{background:rgba(255,93,106,.1);border-color:var(--danger);color:var(--danger)}
+.quiz-option:disabled{cursor:default}
+.quiz-explanation{margin-top:.75rem;padding:.75rem 1rem;background:var(--accent-soft);border-radius:var(--radius-sm);font-size:.88rem;color:var(--body);display:none}
+.quiz-score{font-family:var(--display);font-size:1.3rem;color:var(--strong);margin-top:1rem}
+
+.bullets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;list-style:none;margin:1rem 0!important}
+.bullets li{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem 1rem;font-size:.92rem;color:var(--body);margin:0}
+.toolbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.toolbox .card{margin:0}
+.toolbox h4{font-family:var(--display);color:var(--strong);margin-bottom:.4rem}
+.toolbox ul{margin:0 0 0 1.1rem;font-size:.9rem}
+footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padding-top:1.2rem;margin-top:3rem}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:1100px){.gum-lab{grid-template-columns:minmax(0,1fr)}.machine-wrap{max-width:340px;width:100%;margin:0 auto}}
+@media (max-width:900px){
+  #sidebar{transform:translateX(-100%);box-shadow:var(--shadow)}
+  body.nav-open #sidebar{transform:none}
+  #menu{display:block}
+  #main{margin-left:0}
+  .wrap{padding:0 1.1rem}
+  .hero{padding:5rem 1.1rem 2.5rem;min-height:auto}
+  .pattern-header,.pattern-body{padding-left:1.1rem;padding-right:1.1rem}
+  .grid-2,.grid-3,.compare,.bullets,.toolbox{grid-template-columns:minmax(0,1fr)}
+  .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--muted)}.stack td:empty{display:none}.pattern-header{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* State diagrams */
+.sd-svg{width:100%;height:auto;display:block;user-select:none}
+.sd-wrap{background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.6rem}
+.sd-node rect{fill:var(--panel-solid);stroke:var(--line-strong);stroke-width:1.5;transition:stroke .25s,fill .25s}
+.sd-node text{font:700 14px var(--main);fill:var(--ink);pointer-events:none}
+.sd-node .sd-cls{font:500 11px var(--mono);fill:var(--muted)}
+.sd-node.cur rect{stroke:var(--accent);stroke-width:2.6;fill:var(--accent-soft);filter:drop-shadow(0 0 8px rgba(255,106,61,.45))}
+.sd-node.win rect{stroke-dasharray:5 3}
+.sd-node.reject rect{stroke:var(--danger);animation:shake .45s}
+.sd-node.pick{cursor:pointer}
+.sd-node.pick:hover rect{stroke:var(--accent)}
+.sd-node.sel rect{stroke:var(--accent-2);stroke-width:2.4}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.sd-node{transform-box:fill-box}
+.sd-edge{stroke:var(--line-strong);stroke-width:2;fill:none;stroke-linecap:round;transition:stroke .25s,stroke-width .25s}
+.sd-edge.flash{stroke:var(--accent);stroke-width:3}
+.sd-elabel{font:500 12px var(--mono);fill:var(--muted);transition:fill .25s}
+.sd-elabel.flash{fill:var(--accent);font-weight:700}
+.sd-caption{font-size:.9rem;color:var(--body);padding:.7rem .4rem .2rem;min-height:3.2em}
+.sd-caption b{color:var(--strong)}
+
+/* Gumball lab */
+.gum-lab{display:grid;grid-template-columns:290px minmax(0,1fr);gap:1.4rem;padding:1.3rem;margin:1rem 0}
+.machine{background:linear-gradient(180deg,#c22f25,#86160f);border:1px solid rgba(0,0,0,.25);border-radius:30px 30px 16px 16px;padding:1rem .9rem 1.1rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 20px 40px rgba(0,0,0,.35);color:#fff}
+.machine-top{display:flex;justify-content:space-between;align-items:center;font:700 .7rem var(--mono);color:#ffd9d4;margin:0 .3rem .7rem;letter-spacing:.04em}
+.coin-led{width:10px;height:10px;border-radius:50%;background:#5a1410;transition:background .2s,box-shadow .2s}
+.coin-led.on{background:var(--accent-2);box-shadow:0 0 10px var(--accent-2)}
+.globe{position:relative;width:200px;height:200px;margin:0 auto;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.65),rgba(255,255,255,.12) 30%,rgba(200,230,255,.16) 70%);border:3px solid rgba(255,255,255,.45)}
+.gb{position:absolute;width:22px;height:22px;border-radius:50%;box-shadow:inset -3px -4px 0 rgba(0,0,0,.22),inset 2px 2px 0 rgba(255,255,255,.35);transition:opacity .3s}
+.globe-empty{position:absolute;inset:0;display:grid;place-items:center;font:700 .85rem var(--mono);color:#7a1d16;opacity:0;transition:opacity .3s}
+.globe-empty.show{opacity:1}
+.m-plate{margin:.8rem auto 0;background:rgba(0,0,0,.25);border-radius:12px;padding:.55rem .7rem;font:.74rem/1.5 var(--mono);color:#ffe9e5}
+.m-plate b{color:#fff}
+.m-btns{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-top:.8rem}
+.mbtn{min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.22);color:#fff;font:700 .8rem var(--main);cursor:pointer;transition:transform .08s,background .15s}
+.mbtn:hover{background:rgba(0,0,0,.35)}
+.mbtn:active{transform:scale(.95)}
+.mbtn.crank{background:#f5c15a;color:#3a2006;border-color:#f5c15a}
+.tray{margin:.8rem auto 0;height:40px;border-radius:0 0 14px 14px;background:#2a0705;border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;gap:6px;position:relative}
+.tray::before{content:'tray';position:absolute;left:10px;font:600 .62rem var(--mono);color:#a8605a}
+.tray .gb{position:static;animation:drop .5s var(--ease)}
+@keyframes drop{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{font:600 .8rem var(--main);padding:.4rem .85rem;border-radius:999px;border:0;background:transparent;color:var(--body);cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#1a0b06}
+.lab-row{display:flex;flex-wrap:wrap;gap:.7rem 1rem;align-items:center;margin-bottom:.8rem}
+.lab-row label{font-size:.8rem;color:var(--muted)}
+.lab-select{font:600 .85rem var(--main);padding:.4rem .6rem;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:38px}
+.lab-select:disabled{opacity:.5}
+.stats{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr));gap:.5rem;margin:.8rem 0 0}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.5rem .65rem}
+.stats b{display:block;font:700 .98rem var(--mono);color:var(--strong);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stats span{font-size:.72rem;color:var(--muted)}
+.console .r{color:#ff8a94}.console .o{color:#e8ebf2}.console .t{color:#86efac}
+.impl-note{font-size:.8rem;color:var(--muted);min-height:1.3em}
+.matrix td:first-child{white-space:nowrap}
+.cell-move{color:var(--success)!important}
+@media (max-width:1100px){.gum-lab{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:first-child{grid-column:1/-1}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="space"></div>
+<button id="menu" aria-controls="sidebar" aria-expanded="false">☰ Sections</button>
+
+<aside id="sidebar">
+  <div class="sb-head">
+    <a href="index.html" style="display:inline-block;font-size:.8rem;font-weight:600;color:var(--muted);text-decoration:none;margin-bottom:.7rem">← All lessons</a>
+    <div class="sb-kicker">Head First Design Patterns</div>
+    <div class="sb-title">Chapter 10 · State</div>
+    <div class="sb-sub">The State of Things · one lesson, one page</div>
+    <div class="sb-tools">
+      <button class="theme-btn" data-t="dark" aria-pressed="false">Dark</button>
+      <button class="theme-btn" data-t="light" aria-pressed="false">Light</button>
+    </div>
+  </div>
+  <div class="progress">
+    <div class="progress-label"><span>Progress</span><span id="prog-txt">0%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+  </div>
+  <nav id="nav"></nav>
+</aside>
+
+<main id="main">
+  <header class="hero" id="top">
+    <div class="hero-kicker">Head First Design Patterns · Chapter 10</div>
+    <div class="hero-chip">insertQuarter() · ejectQuarter() · turnCrank() · dispense()</div>
+    <h1 class="hero-brand">The State <span>of Things</span></h1>
+    <p class="hero-lead">A gumball machine reacts differently to the same button depending on what has already happened. The State Pattern gives each of those situations its own class, so the machine stops asking "what state am I in?" and simply hands the request to the object that represents its current state.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#s1">Start learning</a>
+      <a class="btn btn-ghost" href="#s6">Try the gumball machine</a>
+    </div>
+    <div class="hero-stats">
+      <div><b>4 → 5</b><span>states, once the winner game arrives</span></div>
+      <div><b>4</b><span>actions a customer (or the machine) can trigger</span></div>
+      <div><b>1</b><span>field that changes: the current state object</span></div>
+      <div><b>0</b><span>if/else chains left in the machine</span></div>
+    </div>
+  </header>
+
+  <div class="wrap">
+
+  <!-- S1 STORY -->
+  <section class="guide-section" id="s1">
+    <div class="section-eyebrow">Section 1 · The story</div>
+    <h2 class="section-title">Mighty Gumball, Inc.</h2>
+    <div class="section-rule"></div>
+    <p>Mighty Gumball builds gumball machines and has decided that the controller inside them should be written in Java, so the machines can be updated and extended in software. Their engineers hand over a sketch of how the machine should behave. The sketch is a <strong>state diagram</strong>, and it is the whole specification.</p>
+    <p>A state diagram has three ingredients. <strong>States</strong> are the circles: situations the machine can be in, such as "waiting for a quarter". <strong>Actions</strong> are what someone can do to the machine: insert a quarter, ask for it back, turn the crank. <strong>Transitions</strong> are the arrows: an action taken in one state that moves the machine into another. Click a state below to see what it means.</p>
+    <div class="sd-wrap"><svg class="sd-svg" id="introDiagram" viewBox="0 0 720 370" role="img" aria-label="Gumball machine state diagram with four states: No Quarter, Has Quarter, Gumball Sold and Out of Gumballs"></svg>
+      <div class="sd-caption" id="introCap">Every state reacts to every action. The arrows show only the actions that move the machine somewhere new; any other action leaves the machine where it is, usually with a polite error message.</div>
+    </div>
+    <h3>Four states, four actions</h3>
+    <p>Look closely at the diagram and you can list everything the code has to handle. There are four states. There are three things a customer can do, plus one thing the machine does on its own: <code>dispense()</code>, which happens after a successful crank turn. Notice the fork after a sale. Whether the machine goes back to waiting or declares itself empty depends on a <strong>count</strong> of gumballs that the machine also has to track.</p>
+    <div class="flow" id="stateCards"></div>
+  </section>
+
+  <!-- S2 FIRST ATTEMPT -->
+  <section class="guide-section" id="s2">
+    <div class="section-eyebrow">Section 2 · The first implementation</div>
+    <h2 class="section-title">State constants and an if/else in every method</h2>
+    <div class="section-rule"></div>
+    <p>The obvious way to turn a diagram into code is to give each state a number, keep the current number in a field, and make every action method branch on that field. It works, and for four states it is even readable.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="oldMachine">Copy</button><div class="code-title">GumballMachine.java · version 1</div><div class="code-block" data-code="oldMachine" data-lang="java"></div></div>
+    <p>A good way to see the shape of this design is as a grid. Each action method is one column, and inside that method there is one branch for every row. Sixteen cells, and the logic for any single state is spread across all four methods.</p>
+    <div class="scroll"><table class="stack matrix">
+      <thead><tr><th>State ↓ / action →</th><th>insertQuarter()</th><th>ejectQuarter()</th><th>turnCrank()</th><th>dispense()</th></tr></thead>
+      <tbody id="matrixRows"></tbody>
+    </table></div>
+    <div class="callout info"><b>How to read the grid:</b> green cells move the machine to a new state. Everything else prints a message and leaves the state alone. To find out how "Has Quarter" behaves you have to read a branch in each of four different methods.</div>
+  </section>
+
+  <!-- S3 CHANGE REQUEST -->
+  <section class="guide-section" id="s3">
+    <div class="section-eyebrow">Section 3 · The change request</div>
+    <h2 class="section-title">"One in ten should be a winner"</h2>
+    <div class="section-rule"></div>
+    <p>The code ships, and Mighty Gumball immediately asks for more. To make buying gumballs feel like a game, <strong>ten percent of the time</strong> a crank turn should drop <strong>two gumballs instead of one</strong>. On the diagram this is a small change: one new state, "Winner", reached from "Has Quarter" instead of "Gumball Sold" when the customer gets lucky.</p>
+    <p>In the code it is not small at all. Here is what the change touches in version 1:</p>
+    <div class="code-wrap"><div class="code-title">GumballMachine.java · adding the winner game</div><div class="code-block" data-code="oldWinner" data-lang="java"></div></div>
+    <h3>What is wrong with this design?</h3>
+    <ul class="checklist">
+      <li><b>It is not closed for modification.</b> A new state means reopening every action method, including ones that have nothing to do with winning.</li>
+      <li><b>It is barely object-oriented.</b> The class is a bag of integers and a switchboard. Objects are not doing any of the work.</li>
+      <li><b>Transitions are hidden.</b> To find out where the machine can go from "Has Quarter", you read four methods and look for assignments buried inside conditionals.</li>
+      <li><b>Nothing that varies is encapsulated.</b> The thing that keeps changing is per-state behavior, and it is smeared across the whole class.</li>
+      <li><b>Each addition risks breaking working code.</b> Every edit to a shared method can change behavior for states that were already correct.</li>
+    </ul>
+    <div class="callout warning"><b>The real lesson:</b> the first version was not wrong, it was just organized by <em>action</em>. The change request arrived along a different axis, by <em>state</em>. When change keeps arriving along one axis, organize the code along that axis.</div>
+    <h3>The new plan</h3>
+    <div class="flow">
+      <div class="flow-step"><span class="n">1</span><b>One interface</b><span>Define a <code>State</code> interface with a method for every action the machine supports.</span></div>
+      <div class="flow-step"><span class="n">2</span><b>One class per state</b><span>Each state gets its own class that implements that interface and decides what each action means in that state.</span></div>
+      <div class="flow-step"><span class="n">3</span><b>Delegate</b><span>The machine drops its integer constants and its conditionals. It keeps a reference to a state object and forwards every action to it.</span></div>
+    </div>
+  </section>
+
+  <!-- PATTERN SECTION -->
+  <section class="pattern-section" id="p-state">
+    <div class="pattern-header">
+      <div class="pattern-icon">St</div>
+      <div>
+        <div class="pattern-number">Behavioral Pattern · Chapter 10</div>
+        <h2 class="pattern-name">State Pattern</h2>
+        <div class="pattern-tagline">Put each state's behavior in its own class, and let the object switch which one it delegates to.</div>
+        <div style="margin-top:.55rem">
+          <span class="chip badge-int">Intermediate</span><span class="chip badge-bh">Behavioral</span><span class="chip badge-ch">Also known as Objects for States</span>
+        </div>
+      </div>
+    </div>
+    <div class="pattern-body">
+      <div class="pattern-step">
+        <div class="step-label">① What Is It?</div>
+        <div class="analogy"><strong>A traffic light with one button.</strong> Press the pedestrian button while the light is green and it starts the countdown. Press it while the walk signal is already on and nothing happens. Press it during the night flashing mode and it does something else again. It is the same button every time; what changes is which "mode" is in charge of answering it.</div>
+        <div class="definition">The State Pattern allows an object to alter its behavior when its internal state changes. The object will appear to change its class.</div>
+        <p>The first half is about delegation. The machine forwards each request to the object for its current state, so when the state changes, the behavior changes with it. The second half is about how this looks from outside. A client calling <code>turnCrank()</code> sees behavior so different from one moment to the next that it seems to be talking to a different class. In fact it is the same object, composed with a different state object.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">② The Problem It Solves</div>
+        <p>An object whose behavior depends on a mode or status tends to grow large conditionals keyed on that status, repeated in every method. Adding a state means editing all of them. The rules for any single state are scattered, and the transitions between states are hard to see.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">③ The Solution</div>
+        <p>Turn each state into a class that implements a common <code>State</code> interface. The original object, now called the <strong>Context</strong>, holds one of these state objects and delegates every request to it. When something should change the state, the context (or the current state) swaps in a different state object. No conditionals on a status field remain.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">④ Structure</div>
+<div class="uml-diagram">+------------------------+         +------------------------+
+|        Context         |  state  |    &lt;&lt;interface&gt;&gt;      |
+|------------------------|-------->|         State          |
+| state : State          |         |------------------------|
+| request() {            |         | handle()               |
+|   state.handle()       |         +-----------+------------+
+| }                      |                     ^ implements
+| setState(s)            |         +-----------+------------+
++------------------------+         |                        |
+                          +--------+---------+    +---------+--------+
+                          | ConcreteStateA   |    | ConcreteStateB   |
+                          |------------------|    |------------------|
+                          | handle() {       |    | handle() {       |
+                          |   ...            |    |   ...            |
+                          |   ctx.setState(B)|    |   ctx.setState(A)|
+                          | }                |    | }                |
+                          +------------------+    +------------------+</div>
+        <div class="scroll"><table class="stack" style="margin-top:1rem">
+          <thead><tr><th>Participant</th><th>Responsibility</th><th>In the chapter</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Context</strong></td><td>The object clients talk to. Holds the current state and forwards each request to it.</td><td><code>GumballMachine</code></td></tr>
+            <tr><td><strong>State</strong></td><td>The interface every state implements, with one method per request the context supports.</td><td><code>State</code></td></tr>
+            <tr><td><strong>ConcreteState</strong></td><td>Implements the behavior for one state, and often decides which state comes next.</td><td><code>NoQuarterState</code>, <code>HasQuarterState</code>, <code>SoldState</code>, <code>SoldOutState</code>, <code>WinnerState</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">▶ See It In Action</div>
+        <div class="anim-widget" id="anim">
+          <div class="anim-mode-bar">
+            <label class="anim-mode-label" for="animMode">Animation</label>
+            <select class="anim-mode-select" id="animMode" aria-label="Choose animation type">
+              <option value="story">Real-life problem &amp; solution (the gumball machine)</option>
+              <option value="structure">Structure walkthrough (Context and State)</option>
+            </select>
+          </div>
+          <svg class="anim-svg" id="animSvg" viewBox="0 0 720 175" role="img" aria-label="Client, Context, current state and next state boxes with messages moving between them"></svg>
+          <div class="anim-teach">
+            <div class="anim-teach-meta"><span class="anim-phase" id="animPhase">Ready</span><span class="anim-step-num" id="animNum"></span></div>
+            <div class="anim-teach-title" id="animTitle">See it in action</div>
+            <div class="anim-caption" id="animCap">Press Play. Watch the highlighted box, read the role labels, then the "In code" line.</div>
+            <div class="anim-code-hint" id="animCode"></div>
+          </div>
+          <div class="anim-controls">
+            <button id="animPlay">▶ Play animation</button>
+            <button class="secondary" id="animPause" style="display:none" aria-pressed="false">❚❚ Pause</button>
+            <button class="secondary" id="animReplay" style="display:none">↻ Replay</button>
+            <div class="anim-step-dots" id="animDots"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑤ Code</div>
+        <div class="code-lang-bar" id="langBar">
+          <span class="cl-label">Language:</span>
+        </div>
+        <div class="code-wrap"><button class="copy-btn" data-copy="core">Copy</button><div class="code-block" id="coreCode"></div></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑥ Real Industry Example</div>
+        <div class="industry-box"><div class="co">Network connections</div>
+          <p>The classic textbook case is a TCP connection object. Calls like <code>open()</code>, <code>close()</code> and <code>acknowledge()</code> mean very different things when the connection is listening, established or closed, so each of those is a state class and the connection delegates to whichever one is current.</p></div>
+        <div class="industry-box"><div class="co">Order and document workflows</div>
+          <p>An e-commerce order moves from pending to paid to shipped to delivered; a document moves from draft to review to published. Actions like <code>cancel()</code> or <code>edit()</code> are allowed in some states and refused in others. Modelling each status as a class keeps those rules next to each other instead of spread across services.</p></div>
+        <div class="industry-box"><div class="co">Games and UI controls</div>
+          <p>A game character that is standing, running, jumping or ducking responds differently to the same button. A media player's play button starts, pauses or resumes. Both are commonly written as a set of state objects with the character or player as the context.</p></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑦ Trade-offs</div>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th class="col-benefit">✓ Benefit</th><th class="col-cost">⚠ Cost</th><th class="col-hurt">When it hurts</th></tr></thead>
+          <tbody>
+            <tr><td>All the behavior for one state lives in one class</td><td>One class per state, so more classes overall</td><td>Two or three states with trivial behavior; an enum and a switch are clearer</td></tr>
+            <tr><td>Adding a state mostly means adding a class, not editing conditionals</td><td>Existing states may still need edits to transition into the new one</td><td>When almost every state can go to almost every other state</td></tr>
+            <tr><td>Transitions are explicit: a call to <code>setState()</code></td><td>States that pick their successor depend on each other</td><td>When the transition rules change often and need to be in one place</td></tr>
+            <tr><td>No status flags to get out of sync</td><td>State objects need access to the context's data</td><td>Context data the states need has to be exposed through getters</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑧ When to Use It</div>
+        <ul class="checklist">
+          <li>An object's behavior depends on its state, and it must change that behavior at runtime</li>
+          <li>Several methods contain large conditionals that all branch on the same status field</li>
+          <li>You can draw the behavior as a state diagram, and the diagram keeps growing</li>
+          <li>You want each state's rules in one place so they can be read, tested and changed alone</li>
+          <li>You want transitions to be explicit rather than hidden in assignments inside branches</li>
+        </ul>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑨ Quick Quiz</div>
+        <div id="quickQuiz"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S4 REDESIGN -->
+  <section class="guide-section" id="s4" style="margin-top:3.5rem">
+    <div class="section-eyebrow">Section 4 · Reworking the machine</div>
+    <h2 class="section-title">One class per state</h2>
+    <div class="section-rule"></div>
+    <p>Here is the redesign one step at a time. We start with the original four states and leave the winner game until the structure is in place. Notice how each piece of code from the grid in Section 2 ends up in exactly one place.</p>
+    <h3>Step 1: The State interface</h3>
+    <p>Every action the machine supports becomes a method on the interface. <code>refill()</code> is included now so the interface does not have to change again later (Section 5 explains it).</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="stateIface">Copy</button><div class="code-block" data-code="stateIface" data-lang="java"></div></div>
+    <h3>Step 2: The context holds state objects and delegates</h3>
+    <p>The constants are gone. The machine creates one instance of each state, passing itself in so the states can call back. It starts in "No Quarter" if it has gumballs and "Sold Out" otherwise. Every public action is a single line that forwards to the current state.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="machine">Copy</button><div class="code-title">GumballMachine.java · version 2 (the Context)</div><div class="code-block" data-code="machine" data-lang="java"></div></div>
+    <div class="callout info"><b>Why <code>turnCrank()</code> calls two methods:</b> <code>dispense()</code> is an internal action, not a button. The machine calls it right after the crank so the current state can decide whether anything comes out. If the crank was turned with no quarter, the state that answers <code>dispense()</code> simply refuses.</div>
+    <h3>Step 3: The waiting states</h3>
+    <p>Each state class answers all four actions. Most answers are refusals. The interesting lines are the ones that call <code>setState()</code>, because those are the arrows on the diagram.</p>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">NoQuarterState.java</div><div class="code-block" data-code="noQuarter" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">HasQuarterState.java</div><div class="code-block" data-code="hasQuarter" data-lang="java"></div></div>
+    </div>
+    <h3>Step 4: Selling and running out</h3>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">SoldState.java</div><div class="code-block" data-code="sold" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">SoldOutState.java</div><div class="code-block" data-code="soldOut" data-lang="java"></div></div>
+    </div>
+    <div class="callout success"><b>What we gained:</b> each state's behavior is local to one class. The if/else chains are gone. Each state is closed for modification while the machine stays open to new state classes. And the code now reads like the diagram: one class per circle, one <code>setState()</code> per arrow.</div>
+  </section>
+
+  <!-- S5 WINNER & REFILL -->
+  <section class="guide-section" id="s5">
+    <div class="section-eyebrow">Section 5 · Finishing the game</div>
+    <h2 class="section-title">The Winner state and refill()</h2>
+    <div class="section-rule"></div>
+    <p>With the new structure, the change request that hurt so much in Section 3 becomes a new class plus one changed transition. <code>WinnerState</code> is like <code>SoldState</code>, except it tries to release two gumballs.</p>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">WinnerState.java</div><div class="code-block" data-code="winner" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">HasQuarterState.java · the only edited class</div><div class="code-block" data-code="hasQuarterWin" data-lang="java"></div></div>
+    </div>
+    <div class="callout warning"><b>Edge case worth noticing:</b> the random draw only counts if there are at least two gumballs left. A winner with one gumball would be promised two and receive one. <code>WinnerState</code> also checks the count between the two releases, so it can never hand out a ball that is not there.</div>
+    <h3>Why not just put the winner logic in SoldState?</h3>
+    <p>You could: have <code>SoldState</code> release a second gumball 10% of the time. But that gives one state class two jobs, and the day the promotion ends you would be editing a class that has nothing to do with promotions. A separate <code>WinnerState</code> keeps each class about one thing, and removing the game later means deleting a class and one transition.</p>
+    <h3>refill(): the missing transition</h3>
+    <p>The diagram had a hole. Once the machine is sold out, nothing could ever bring it back. Refilling adds gumballs to the count and then asks the current state what that means. Only <code>SoldOutState</code> cares: it moves the machine back to "No Quarter". In every other state the new gumballs are simply added and the state does not change.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="refill">Copy</button><div class="code-block" data-code="refill" data-lang="java"></div></div>
+  </section>
+
+  <!-- S6 LAB -->
+  <section class="guide-section" id="s6">
+    <div class="section-eyebrow">Section 6 · Run the machine</div>
+    <h2 class="section-title">Gumball machine lab</h2>
+    <div class="section-rule"></div>
+    <p>This is the finished machine with all five states. Press the buttons and watch three things at once: the highlighted state on the diagram, the arrow the machine travels along, and the console, which names the state class that answered each call. Switch to the <strong>old if/else version</strong> to send the same actions through version 1 instead and see every condition it tests along the way.</p>
+    <div class="gum-lab">
+      <div class="machine-wrap">
+        <div class="machine" aria-label="Gumball machine">
+          <div class="machine-top"><span>MIGHTY GUMBALL</span><span class="coin-led" id="coinLed" title="Quarter in slot"></span></div>
+          <div class="globe" id="globe"><div class="globe-empty" id="globeEmpty">SOLD OUT</div></div>
+          <div class="m-plate" id="plate"></div>
+          <div class="m-btns">
+            <button class="mbtn" id="bInsert">Insert quarter</button>
+            <button class="mbtn" id="bEject">Eject quarter</button>
+            <button class="mbtn crank" id="bCrank">Turn crank</button>
+            <button class="mbtn" id="bRefill">Refill +5</button>
+          </div>
+          <div class="tray" id="tray" aria-live="polite"></div>
+        </div>
+      </div>
+      <div>
+        <div class="lab-row">
+          <div class="seg" role="group" aria-label="Implementation">
+            <button data-impl="state" aria-pressed="true">State objects</button>
+            <button data-impl="ifelse" aria-pressed="false">Old if/else version</button>
+          </div>
+          <label for="winMode">Winner game</label>
+          <select class="lab-select" id="winMode">
+            <option value="seeded">10% chance (seeded random)</option>
+            <option value="force">Next crank wins</option>
+            <option value="off">Off</option>
+          </select>
+        </div>
+        <div class="impl-note" id="implNote"></div>
+        <div class="sd-wrap"><svg class="sd-svg" id="labDiagram" viewBox="0 0 720 370" role="img" aria-label="Live state diagram of the gumball machine with five states"></svg></div>
+        <div class="stats">
+          <div><b id="stState">NoQuarterState</b><span>current state</span></div>
+          <div><b id="stCount">5</b><span>gumballs left</span></div>
+          <div><b id="stSold">0</b><span>gumballs released</span></div>
+          <div><b id="stWins">0</b><span>winners</span></div>
+        </div>
+        <div class="console" id="console" aria-live="polite"></div>
+        <div class="lab-tools">
+          <button id="runTest">Run a test drive</button>
+          <button id="printMachine">Print machine (toString)</button>
+          <button id="reseed">New random seed</button>
+          <button id="resetLab">Reset (5 gumballs)</button>
+        </div>
+        <div class="lab-note" id="seedNote"></div>
+      </div>
+    </div>
+    <div class="callout info"><b>Things to try:</b> turn the crank with no quarter and notice that two state methods answer (<code>turnCrank()</code> then <code>dispense()</code>). Set the winner game to "Next crank wins" with two gumballs left, then with one left. Empty the machine, then refill it. Then repeat a few of these in the if/else version and count how many conditions it checks.</div>
+  </section>
+
+  <!-- S7 STATE VS STRATEGY -->
+  <section class="guide-section" id="s7">
+    <div class="section-eyebrow">Section 7 · Same diagram, different intent</div>
+    <h2 class="section-title">State vs Strategy</h2>
+    <div class="section-rule"></div>
+    <p>Put the State class diagram next to the Strategy diagram from Chapter 1 and they match box for box: a context holding a reference to an interface, with several interchangeable implementations behind it. The difference is not in the structure. It is in <strong>who swaps the object and why</strong>.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Question</th><th>Strategy</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Who picks the object?</strong></td><td>Usually the client, when it configures the context</td><td>The context or the states themselves, as things happen</td></tr>
+        <tr><td><strong>How often does it change?</strong></td><td>Rarely; often set once and left alone</td><td>Constantly, as part of normal operation</td></tr>
+        <tr><td><strong>Does the client know about it?</strong></td><td>Yes, it usually chooses the strategy</td><td>Usually not; state objects are an internal detail</td></tr>
+        <tr><td><strong>Do implementations know each other?</strong></td><td>No, strategies are independent</td><td>Often, because a state may name its successor</td></tr>
+        <tr><td><strong>What does it replace?</strong></td><td>Subclassing to vary an algorithm</td><td>Conditionals on a status field</td></tr>
+      </tbody>
+    </table></div>
+    <div class="compare">
+      <div class="good"><h4>Strategy: the client configures</h4><div class="code-wrap"><div class="code-block" data-code="strategySide" data-lang="java"></div></div></div>
+      <div class="good"><h4>State: the object reconfigures itself</h4><div class="code-wrap"><div class="code-block" data-code="stateSide" data-lang="java"></div></div></div>
+    </div>
+    <div class="callout success"><b>A one-line test:</b> if the swap happens because <em>someone outside</em> decided which algorithm to use, it is Strategy. If the swap happens because <em>something happened</em> to the object, it is State.</div>
+  </section>
+
+  <!-- S8 TRANSITIONS & SHARING -->
+  <section class="guide-section" id="s8">
+    <div class="section-eyebrow">Section 8 · Design decisions</div>
+    <h2 class="section-title">Who owns the transitions, and can states be shared?</h2>
+    <div class="section-rule"></div>
+    <h3>Option A: the states decide (what we built)</h3>
+    <p>Each concrete state calls <code>machine.setState(...)</code> itself. This suits transitions that depend on runtime conditions, like whether the last gumball just went out. The cost is that states now know about each other. The chapter reduces that coupling by having states ask the machine for their successors through getters such as <code>getSoldState()</code>, instead of constructing concrete classes.</p>
+    <h3>Option B: the context decides</h3>
+    <p>When the transitions are fixed and simple, they can live in the context as a table. States then only do the work for their state and report what happened; the context looks up where to go next. This keeps the whole state machine readable in one place, at the price of editing the context whenever a transition changes.</p>
+    <div class="code-wrap"><div class="code-title">Option B sketch: a transition table in the context</div><div class="code-block" data-code="ctxTransitions" data-lang="java"></div></div>
+    <div class="callout info"><b>The real decision:</b> choosing where transitions live is choosing which classes stay closed for modification as the machine evolves. Transitions in the states keep the context stable. Transitions in the context keep the states stable.</div>
+    <h3>Sharing state objects</h3>
+    <p>Our states keep a reference to their machine, so each machine owns its own set of five state objects. If you create thousands of machines, that adds up. Since the states hold no data of their own, they can be shared: make one instance of each state, and pass the machine into each method instead of storing it.</p>
+    <div class="code-wrap"><div class="code-title">Shared, stateless state objects</div><div class="code-block" data-code="shared" data-lang="java"></div></div>
+    <div class="callout warning"><b>Rule for sharing:</b> a state object can only be shared if it holds no per-context data. Anything that differs between machines (count, quarter, history) must live in the context.</div>
+    <h3>Doesn't this add a lot of classes?</h3>
+    <p>Yes. One class per state is the price of the flexibility. Two things soften it. What matters most is how many classes your clients see, and state classes can be hidden (package-private, or nested inside the context). And the alternative is not "fewer things to understand"; it is the same logic packed into one large class full of conditionals.</p>
+  </section>
+
+  <!-- S9 SANITY CHECKS -->
+  <section class="guide-section" id="s9">
+    <div class="section-eyebrow">Section 9 · Before shipping</div>
+    <h2 class="section-title">Sanity checks</h2>
+    <div class="section-rule"></div>
+    <p>The chapter ends by poking at the finished design. Here are those open questions, with one reasonable answer for each.</p>
+    <div class="grid-2">
+      <div class="card"><h4 style="color:var(--strong);margin-bottom:.4rem">Duplicate code in Sold and Winner</h4><p style="margin:0">Both states repeat the same refusals. Make <code>State</code> an abstract class with default "not now" behavior for every method, and let each state override only what it actually handles.</p></div>
+      <div class="card"><h4 style="color:var(--strong);margin-bottom:.4rem">dispense() always runs</h4><p style="margin:0">The machine calls <code>dispense()</code> even after a failed crank. It is harmless, since the state refuses, but noisy. Let <code>turnCrank()</code> return whether it succeeded, or throw, and only dispense on success.</p></div>
+      <div class="card"><h4 style="color:var(--strong);margin-bottom:.4rem">Transition logic in the states</h4><p style="margin:0">Spreading transitions across classes makes the overall flow harder to see and couples states together. Moving them to the context is the trade-off covered in Section 8.</p></div>
+      <div class="card"><h4 style="color:var(--strong);margin-bottom:.4rem">Many machines</h4><p style="margin:0">If you build lots of machines, share the state objects as static instances and pass the machine into each method, as shown in Section 8.</p></div>
+    </div>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">Abstract base state with defaults</div><div class="code-block" data-code="abstractState" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">Only dispense after a real crank</div><div class="code-block" data-code="crankBool" data-lang="java"></div></div>
+    </div>
+  </section>
+
+  <!-- S10 WRAP -->
+  <section class="guide-section" id="s10">
+    <div class="section-eyebrow">Section 10 · Tools for your design toolbox</div>
+    <h2 class="section-title">Bullet points</h2>
+    <div class="section-rule"></div>
+    <ul class="bullets" id="bullets"></ul>
+    <h3>Where State sits in your toolbox</h3>
+    <div class="toolbox">
+      <div class="card"><h4>OO basics</h4><ul><li>Abstraction</li><li>Encapsulation</li><li>Polymorphism</li><li>Inheritance</li></ul></div>
+      <div class="card"><h4>OO principles used here</h4><ul><li>Encapsulate what varies</li><li>Favor composition over inheritance</li><li>Program to interfaces, not implementations</li><li>Classes open for extension, closed for modification</li><li>A class should have only one reason to change</li></ul></div>
+      <div class="card"><h4>Related patterns</h4><ul><li><b>Strategy</b>: same structure, chosen by the client</li><li><b>Singleton / Flyweight</b>: ways to share state objects</li><li><b>Command</b>: wraps a request, not a mode</li><li><b>Template Method</b>: an abstract State can supply defaults</li></ul></div>
+    </div>
+  </section>
+
+  <!-- S11 QUIZ -->
+  <section class="guide-section" id="s11">
+    <div class="section-eyebrow">Section 11 · Practice</div>
+    <h2 class="section-title">Chapter quiz</h2>
+    <div class="section-rule"></div>
+    <p>Eight questions covering the whole chapter. Your score updates as you answer.</p>
+    <div id="masterQuiz"></div>
+    <div class="quiz-score" id="score">Score: 0 / 8</div>
+    <footer>Study notes for Chapter 10 of <em>Head First Design Patterns</em>, 2nd edition, by Eric Freeman and Elisabeth Robson (O'Reilly, 2020). The explanations and code are original and follow the chapter's gumball machine example; the Python, C++ and JavaScript versions are translations of the Java.</footer>
+  </section>
+  </div>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Theme ---------- */
+const root = document.documentElement;
+const setTheme = t => {
+  root.dataset.theme = t;
+  document.querySelectorAll('.theme-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+  try { localStorage.setItem('ch10-theme', t); } catch (e) {}
+};
+let saved = null; try { saved = localStorage.getItem('ch10-theme'); } catch (e) {}
+setTheme(saved || root.dataset.theme || 'dark');
+document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)));
+
+/* ---------- Nav ---------- */
+const NAV = [
+  ['Start', [['top','Overview','']]],
+  ['The story', [['s1','Mighty Gumball, Inc.','st'],['s2','Version 1: if/else','st'],['s3','The winner change request','st']]],
+  ['The pattern', [['p-state','State Pattern','bh']]],
+  ['Building it', [['s4','One class per state','bh'],['s5','Winner state & refill()','bh'],['s6','Gumball machine lab','ex']]],
+  ['Design choices', [['s7','State vs Strategy','bh'],['s8','Transitions & sharing','bh'],['s9','Sanity checks','st']]],
+  ['Wrap-up', [['s10','Bullet points & toolbox','st'],['s11','Chapter quiz','qz']]]
+];
+const tag = {st:['b-st','HF'],bh:['b-bh','BH'],ex:['b-ex','LAB'],qz:['b-qz','QZ']};
+$('#nav').innerHTML = NAV.map(([g, items]) => `<div class="nav-section">${g}</div>` + items.map(([id, t, k]) =>
+  `<a class="nav-link" href="#${id}" data-id="${id}"><span class="nav-dot"></span>${t}${k ? `<span class="nav-badge ${tag[k][0]}">${tag[k][1]}</span>` : ''}</a>`).join('')).join('');
+const ids = NAV.flatMap(g => g[1].map(i => i[0]));
+let visited = new Set();
+try { visited = new Set(JSON.parse(localStorage.getItem('ch10-visited') || '[]')); } catch (e) {}
+const paint = () => {
+  document.querySelectorAll('.nav-link').forEach(a => a.querySelector('.nav-dot').classList.toggle('visited', visited.has(a.dataset.id)));
+  const pct = Math.round(100 * ids.filter(i => visited.has(i)).length / ids.length);
+  $('#prog').style.width = pct + '%'; $('#prog-txt').textContent = pct + '%';
+};
+const navObs = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const id = e.target.id;
+    document.querySelectorAll('.nav-link').forEach(a => a.classList.toggle('active', a.dataset.id === id));
+    visited.add(id);
+    try { localStorage.setItem('ch10-visited', JSON.stringify([...visited])); } catch (err) {}
+    paint();
+  });
+}, {rootMargin: '-35% 0px -55% 0px'});
+ids.forEach(i => { const el = document.getElementById(i); if (el) navObs.observe(el); });
+paint();
+const menu = $('#menu');
+menu.addEventListener('click', () => { const o = document.body.classList.toggle('nav-open'); menu.setAttribute('aria-expanded', o); });
+$('#nav').addEventListener('click', e => { if (e.target.closest('a')) { document.body.classList.remove('nav-open'); menu.setAttribute('aria-expanded', false); } });
+
+/* ---------- Highlighter ---------- */
+const KW = {
+  java: 'public private protected class interface implements extends void new return if else for int static final null this import throws try catch while boolean enum abstract super',
+  pseudo: 'interface class implements new return if else for each in',
+  python: 'from import class def return if else elif for in None self pass and not or lambda True False super',
+  cpp: 'include class public private protected virtual void override return if else for int new const auto std using struct nullptr default explicit static_cast',
+  js: 'class constructor return if else for of new const let this extends null super'
+};
+const kwSets = Object.fromEntries(Object.entries(KW).map(([k, v]) => [k, new Set(v.split(' '))]));
+const hl = (src, lang) => {
+  const kws = kwSets[lang] || kwSets.java;
+  const cm = lang === 'python' ? '#.*' : '\\/\\/.*';
+  const re = new RegExp(`(${cm})|("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')|(\\b\\d+\\b)|([A-Za-z_]\\w*)|([\\s\\S])`, 'g');
+  let out = '', m;
+  while ((m = re.exec(src))) {
+    if (m[1]) out += `<span class="cm">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="str">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="num">${m[3]}</span>`;
+    else if (m[4]) {
+      const w = m[4], next = src.slice(re.lastIndex).match(/^\s*\(/);
+      if (kws.has(w)) out += `<span class="kw">${w}</span>`;
+      else if (/^[A-Z]/.test(w)) out += `<span class="cls">${w}</span>`;
+      else if (next) out += `<span class="fn">${w}</span>`;
+      else out += w;
+    } else out += esc(m[5]);
+  }
+  return out;
+};
+
+/* ---------- Code samples ---------- */
+const CODE = {
+oldMachine: `public class GumballMachine {
+    static final int SOLD_OUT    = 0;
+    static final int NO_QUARTER  = 1;
+    static final int HAS_QUARTER = 2;
+    static final int SOLD        = 3;
+
+    int state = SOLD_OUT;     // which circle we are in
+    int count = 0;            // gumballs left
+
+    public GumballMachine(int count) {
+        this.count = count;
+        if (count > 0) state = NO_QUARTER;
+    }
+
+    public void insertQuarter() {
+        if (state == HAS_QUARTER) {
+            System.out.println("A quarter is already in the slot");
+        } else if (state == NO_QUARTER) {
+            state = HAS_QUARTER;                       // transition
+            System.out.println("Quarter accepted");
+        } else if (state == SOLD_OUT) {
+            System.out.println("Sold out: quarter rejected");
+        } else if (state == SOLD) {
+            System.out.println("Please wait, a gumball is on its way");
+        }
+    }
+
+    public void turnCrank() {
+        if (state == SOLD) {
+            System.out.println("Turning twice won't give you a second gumball");
+        } else if (state == NO_QUARTER) {
+            System.out.println("Insert a quarter before turning");
+        } else if (state == SOLD_OUT) {
+            System.out.println("Nothing to dispense");
+        } else if (state == HAS_QUARTER) {
+            System.out.println("Crank turned...");
+            state = SOLD;                              // transition
+            dispense();
+        }
+    }
+
+    public void dispense() {
+        if (state == SOLD) {
+            System.out.println("A gumball rolls into the tray");
+            count = count - 1;
+            state = (count == 0) ? SOLD_OUT : NO_QUARTER;  // two transitions
+        } else if (state == NO_QUARTER) {
+            System.out.println("Pay first, then you get a gumball");
+        } else if (state == SOLD_OUT) {
+            System.out.println("No gumball dispensed");
+        } else if (state == HAS_QUARTER) {
+            System.out.println("Turn the crank first");
+        }
+    }
+
+    // ejectQuarter() has the same four-branch shape
+}`,
+oldWinner: `static final int WINNER = 4;                  // 1. a new constant
+
+public void insertQuarter() {
+    // ...existing four branches...
+    } else if (state == WINNER) {                 // 2. a new branch here
+        System.out.println("Please wait, a gumball is on its way");
+    }
+}
+
+public void ejectQuarter() {
+    // ...existing four branches...
+    } else if (state == WINNER) {                 // 3. ...and here
+        System.out.println("Too late, the crank was already turned");
+    }
+}
+
+public void turnCrank() {
+    // ...
+    } else if (state == HAS_QUARTER) {
+        System.out.println("Crank turned...");
+        boolean lucky = random.nextInt(10) == 0;  // 4. new logic in an old branch
+        state = (lucky && count > 1) ? WINNER : SOLD;
+        dispense();
+    } else if (state == WINNER) {                 // 5. ...and a new branch
+        System.out.println("Turning twice won't give you a second gumball");
+    }
+}
+
+public void dispense() {
+    // 6. one more branch, with its own count checks and transitions
+    // 7. ...and every future state repeats steps 1 to 6
+}`,
+stateIface: `public interface State {
+    void insertQuarter();
+    void ejectQuarter();
+    void turnCrank();
+    void dispense();     // internal: called by the machine, not a button
+    void refill();
+}`,
+machine: `public class GumballMachine {
+    private final State soldOutState;
+    private final State noQuarterState;
+    private final State hasQuarterState;
+    private final State soldState;
+
+    private State state;       // the current state object
+    private int count;
+
+    public GumballMachine(int numberGumballs) {
+        soldOutState    = new SoldOutState(this);
+        noQuarterState  = new NoQuarterState(this);
+        hasQuarterState = new HasQuarterState(this);
+        soldState       = new SoldState(this);
+
+        count = numberGumballs;
+        state = (count > 0) ? noQuarterState : soldOutState;
+    }
+
+    // Every action is pure delegation
+    public void insertQuarter() { state.insertQuarter(); }
+    public void ejectQuarter()  { state.ejectQuarter(); }
+    public void turnCrank() {
+        state.turnCrank();
+        state.dispense();        // whoever is current now decides
+    }
+
+    // Used by the state objects
+    void setState(State next) { state = next; }
+
+    void releaseBall() {
+        System.out.println("A gumball rolls into the tray");
+        if (count > 0) count--;
+    }
+
+    int getCount() { return count; }
+    State getSoldOutState()    { return soldOutState; }
+    State getNoQuarterState()  { return noQuarterState; }
+    State getHasQuarterState() { return hasQuarterState; }
+    State getSoldState()       { return soldState; }
+}`,
+noQuarter: `public class NoQuarterState implements State {
+    private final GumballMachine machine;
+
+    public NoQuarterState(GumballMachine machine) {
+        this.machine = machine;
+    }
+
+    public void insertQuarter() {
+        System.out.println("Quarter accepted");
+        machine.setState(machine.getHasQuarterState());
+    }
+    public void ejectQuarter() {
+        System.out.println("There is no quarter to return");
+    }
+    public void turnCrank() {
+        System.out.println("Insert a quarter before turning");
+    }
+    public void dispense() {
+        System.out.println("Pay first, then you get a gumball");
+    }
+    public void refill() { }
+}`,
+hasQuarter: `public class HasQuarterState implements State {
+    private final GumballMachine machine;
+
+    public HasQuarterState(GumballMachine machine) {
+        this.machine = machine;
+    }
+
+    public void insertQuarter() {
+        System.out.println("A quarter is already in the slot");
+    }
+    public void ejectQuarter() {
+        System.out.println("Quarter returned");
+        machine.setState(machine.getNoQuarterState());
+    }
+    public void turnCrank() {
+        System.out.println("Crank turned...");
+        machine.setState(machine.getSoldState());
+    }
+    public void dispense() {
+        System.out.println("Turn the crank first");
+    }
+    public void refill() { }
+}`,
+sold: `public class SoldState implements State {
+    private final GumballMachine machine;
+
+    public SoldState(GumballMachine machine) {
+        this.machine = machine;
+    }
+
+    public void insertQuarter() {
+        System.out.println("Please wait, a gumball is on its way");
+    }
+    public void ejectQuarter() {
+        System.out.println("Too late, the crank was already turned");
+    }
+    public void turnCrank() {
+        System.out.println("Turning twice won't give you a second gumball");
+    }
+    public void dispense() {
+        machine.releaseBall();
+        if (machine.getCount() > 0) {
+            machine.setState(machine.getNoQuarterState());
+        } else {
+            System.out.println("That was the last one: sold out");
+            machine.setState(machine.getSoldOutState());
+        }
+    }
+    public void refill() { }
+}`,
+soldOut: `public class SoldOutState implements State {
+    private final GumballMachine machine;
+
+    public SoldOutState(GumballMachine machine) {
+        this.machine = machine;
+    }
+
+    public void insertQuarter() {
+        System.out.println("Sold out: quarter rejected");
+    }
+    public void ejectQuarter() {
+        System.out.println("Nothing to return: no quarter was taken");
+    }
+    public void turnCrank() {
+        System.out.println("Nothing to dispense");
+    }
+    public void dispense() {
+        System.out.println("No gumball dispensed");
+    }
+    public void refill() {
+        machine.setState(machine.getNoQuarterState());
+    }
+}`,
+winner: `public class WinnerState implements State {
+    private final GumballMachine machine;
+
+    public WinnerState(GumballMachine machine) {
+        this.machine = machine;
+    }
+
+    // insertQuarter, ejectQuarter, turnCrank, refill:
+    // same refusals as SoldState
+
+    public void dispense() {
+        machine.releaseBall();
+        if (machine.getCount() == 0) {
+            machine.setState(machine.getSoldOutState());
+            return;
+        }
+        machine.releaseBall();                 // the bonus ball
+        System.out.println("Winner! Two gumballs for one quarter");
+        if (machine.getCount() > 0) {
+            machine.setState(machine.getNoQuarterState());
+        } else {
+            System.out.println("That was the last one: sold out");
+            machine.setState(machine.getSoldOutState());
+        }
+    }
+}`,
+hasQuarterWin: `public class HasQuarterState implements State {
+    private final Random random = new Random();
+    private final GumballMachine machine;
+    // ...constructor, insertQuarter, ejectQuarter as before...
+
+    public void turnCrank() {
+        System.out.println("Crank turned...");
+        boolean lucky = random.nextInt(10) == 0;     // 1 in 10
+        if (lucky && machine.getCount() > 1) {
+            machine.setState(machine.getWinnerState());
+        } else {
+            machine.setState(machine.getSoldState());
+        }
+    }
+}
+
+// GumballMachine: add one field, one line in the
+// constructor and one getter for WinnerState.
+// No other state class changes.`,
+refill: `// GumballMachine
+public void refill(int gumballs) {
+    count += gumballs;
+    System.out.println("Refilled: count is now " + count);
+    state.refill();                  // let the state react
+}
+
+// SoldOutState: the only state that changes on refill
+public void refill() {
+    machine.setState(machine.getNoQuarterState());
+}
+
+// NoQuarterState, HasQuarterState, SoldState, WinnerState
+public void refill() { }             // more gumballs, same state`,
+strategySide: `// The client chooses the behavior, once
+Duck decoy = new DecoyDuck();
+decoy.setFlyBehavior(new FlyNoWay());
+
+decoy.performFly();   // FlyNoWay
+decoy.performFly();   // still FlyNoWay
+// It only changes if a client calls
+// setFlyBehavior() again.`,
+stateSide: `// The client just uses the machine
+GumballMachine m = new GumballMachine(5);
+
+m.turnCrank();       // NoQuarterState refuses
+m.insertQuarter();   // machine switches itself
+m.turnCrank();       // HasQuarterState -> SoldState
+// The client never called setState().
+// It never even saw a State object.`,
+ctxTransitions: `enum Event { QUARTER_IN, QUARTER_OUT, CRANK, EMPTY, REFILL }
+
+public class GumballMachine {
+    // The whole diagram in one place
+    private final Map<State, Map<Event, State>> next = Map.of(
+        noQuarter,  Map.of(Event.QUARTER_IN, hasQuarter),
+        hasQuarter, Map.of(Event.QUARTER_OUT, noQuarter,
+                           Event.CRANK, sold),
+        sold,       Map.of(Event.EMPTY, soldOut),
+        soldOut,    Map.of(Event.REFILL, noQuarter));
+
+    void fire(Event e) {
+        State target = next.getOrDefault(state, Map.of()).get(e);
+        if (target != null) state = target;
+    }
+}
+
+// A state now reports what happened instead of choosing:
+public void insertQuarter() {
+    System.out.println("Quarter accepted");
+    machine.fire(Event.QUARTER_IN);
+}`,
+shared: `public interface State {
+    void insertQuarter(GumballMachine m);   // context passed in
+    void ejectQuarter(GumballMachine m);
+    void turnCrank(GumballMachine m);
+    void dispense(GumballMachine m);
+    void refill(GumballMachine m);
+}
+
+public final class States {
+    // one instance each, shared by every machine
+    public static final State NO_QUARTER  = new NoQuarterState();
+    public static final State HAS_QUARTER = new HasQuarterState();
+    public static final State SOLD        = new SoldState();
+    public static final State SOLD_OUT    = new SoldOutState();
+}
+
+public class NoQuarterState implements State {
+    // no fields: nothing here belongs to one machine
+    public void insertQuarter(GumballMachine m) {
+        System.out.println("Quarter accepted");
+        m.setState(States.HAS_QUARTER);
+    }
+    // ...
+}
+
+// in GumballMachine
+public void insertQuarter() { state.insertQuarter(this); }`,
+abstractState: `public abstract class BaseState implements State {
+    protected final GumballMachine machine;
+
+    protected BaseState(GumballMachine machine) {
+        this.machine = machine;
+    }
+
+    // Default: refuse politely. States override
+    // only the actions they really handle.
+    public void insertQuarter() { refuse("insert a quarter"); }
+    public void ejectQuarter()  { refuse("eject a quarter"); }
+    public void turnCrank()     { refuse("turn the crank"); }
+    public void dispense()      { refuse("dispense"); }
+    public void refill()        { }
+
+    private void refuse(String action) {
+        System.out.println("Can't " + action + " right now");
+    }
+}
+
+public class SoldState extends BaseState {
+    public SoldState(GumballMachine m) { super(m); }
+    @Override public void dispense() { /* release, then pick next */ }
+}`,
+crankBool: `// State.turnCrank() now reports success
+boolean turnCrank();
+
+// HasQuarterState
+public boolean turnCrank() {
+    System.out.println("Crank turned...");
+    machine.setState(machine.getSoldState());
+    return true;
+}
+
+// NoQuarterState (and the other refusals)
+public boolean turnCrank() {
+    System.out.println("Insert a quarter before turning");
+    return false;
+}
+
+// GumballMachine
+public void turnCrank() {
+    if (state.turnCrank()) {
+        state.dispense();     // only after a real sale
+    }
+}`
+};
+
+const CORE = {
+pseudo: `interface State {
+  insertQuarter(); ejectQuarter(); turnCrank(); dispense(); refill()
+}
+
+class GumballMachine {                       // Context
+  noQuarter  = new NoQuarterState(this)
+  hasQuarter = new HasQuarterState(this)
+  sold       = new SoldState(this)
+  soldOut    = new SoldOutState(this)
+  state, count
+
+  constructor(n) { count = n; state = n > 0 ? noQuarter : soldOut }
+
+  insertQuarter() { state.insertQuarter() }  // pure delegation
+  ejectQuarter()  { state.ejectQuarter() }
+  turnCrank()     { state.turnCrank(); state.dispense() }
+  refill(n)       { count = count + n; state.refill() }
+
+  setState(s)     { state = s }
+  releaseBall()   { print "A gumball rolls out"; if count > 0 then count = count - 1 }
+}
+
+class NoQuarterState implements State {      // ConcreteState
+  insertQuarter() { print "Quarter accepted"; machine.setState(machine.hasQuarter) }
+  ejectQuarter()  { print "No quarter to return" }
+  turnCrank()     { print "Insert a quarter first" }
+  dispense()      { print "Pay first" }
+  refill()        { }
+}
+
+class HasQuarterState implements State {
+  insertQuarter() { print "Already have a quarter" }
+  ejectQuarter()  { print "Quarter returned"; machine.setState(machine.noQuarter) }
+  turnCrank()     { print "Crank turned"; machine.setState(machine.sold) }
+  dispense()      { print "Turn the crank first" }
+  refill()        { }
+}
+
+class SoldState implements State {
+  dispense() {
+    machine.releaseBall()
+    if machine.count > 0 then machine.setState(machine.noQuarter)
+    else machine.setState(machine.soldOut)
+  }
+  // other actions: refuse
+}
+
+class SoldOutState implements State {
+  refill() { machine.setState(machine.noQuarter) }
+  // other actions: refuse
+}
+
+// Client
+m = new GumballMachine(2)
+m.insertQuarter()   // Quarter accepted
+m.turnCrank()       // Crank turned, a gumball rolls out
+m.turnCrank()       // Insert a quarter first, Pay first`,
+java: `interface State {
+    void insertQuarter();
+    void ejectQuarter();
+    void turnCrank();
+    void dispense();
+    void refill();
+}
+
+/** Default refusals so each state overrides only what it handles. */
+abstract class BaseState implements State {
+    protected final GumballMachine m;
+    BaseState(GumballMachine m) { this.m = m; }
+    public void insertQuarter() { System.out.println("Can't take a quarter now"); }
+    public void ejectQuarter()  { System.out.println("No quarter to return"); }
+    public void turnCrank()     { System.out.println("Turning does nothing now"); }
+    public void dispense()      { System.out.println("No gumball dispensed"); }
+    public void refill()        { }
+}
+
+class NoQuarterState extends BaseState {
+    NoQuarterState(GumballMachine m) { super(m); }
+    @Override public void insertQuarter() {
+        System.out.println("Quarter accepted");
+        m.setState(m.getHasQuarterState());
+    }
+}
+
+class HasQuarterState extends BaseState {
+    HasQuarterState(GumballMachine m) { super(m); }
+    @Override public void ejectQuarter() {
+        System.out.println("Quarter returned");
+        m.setState(m.getNoQuarterState());
+    }
+    @Override public void turnCrank() {
+        System.out.println("Crank turned...");
+        m.setState(m.getSoldState());
+    }
+}
+
+class SoldState extends BaseState {
+    SoldState(GumballMachine m) { super(m); }
+    @Override public void dispense() {
+        m.releaseBall();
+        m.setState(m.getCount() > 0 ? m.getNoQuarterState() : m.getSoldOutState());
+    }
+}
+
+class SoldOutState extends BaseState {
+    SoldOutState(GumballMachine m) { super(m); }
+    @Override public void refill() { m.setState(m.getNoQuarterState()); }
+}
+
+public class GumballMachine {                          // Context
+    private final State noQuarter  = new NoQuarterState(this);
+    private final State hasQuarter = new HasQuarterState(this);
+    private final State sold       = new SoldState(this);
+    private final State soldOut    = new SoldOutState(this);
+    private State state;
+    private int count;
+
+    public GumballMachine(int count) {
+        this.count = count;
+        this.state = count > 0 ? noQuarter : soldOut;
+    }
+
+    public void insertQuarter() { state.insertQuarter(); }
+    public void ejectQuarter()  { state.ejectQuarter(); }
+    public void turnCrank()     { state.turnCrank(); state.dispense(); }
+    public void refill(int n)   { count += n; state.refill(); }
+
+    void setState(State s) { state = s; }
+    void releaseBall() {
+        System.out.println("A gumball rolls into the tray");
+        if (count > 0) count--;
+    }
+    int getCount() { return count; }
+    State getNoQuarterState()  { return noQuarter; }
+    State getHasQuarterState() { return hasQuarter; }
+    State getSoldState()       { return sold; }
+    State getSoldOutState()    { return soldOut; }
+
+    public static void main(String[] args) {
+        GumballMachine m = new GumballMachine(1);
+        m.insertQuarter();   // Quarter accepted
+        m.turnCrank();       // Crank turned... A gumball rolls into the tray
+        m.insertQuarter();   // Can't take a quarter now (sold out)
+        m.refill(3);         // back to NoQuarterState
+    }
+}`,
+python: `class State:
+    """Default refusals; each state overrides what it handles."""
+    def __init__(self, machine):
+        self.m = machine
+    def insert_quarter(self): print("Can't take a quarter now")
+    def eject_quarter(self):  print("No quarter to return")
+    def turn_crank(self):     print("Turning does nothing now")
+    def dispense(self):       print("No gumball dispensed")
+    def refill(self):         pass
+
+
+class NoQuarterState(State):
+    def insert_quarter(self):
+        print("Quarter accepted")
+        self.m.set_state(self.m.has_quarter)
+
+
+class HasQuarterState(State):
+    def eject_quarter(self):
+        print("Quarter returned")
+        self.m.set_state(self.m.no_quarter)
+    def turn_crank(self):
+        print("Crank turned...")
+        self.m.set_state(self.m.sold)
+
+
+class SoldState(State):
+    def dispense(self):
+        self.m.release_ball()
+        nxt = self.m.no_quarter if self.m.count > 0 else self.m.sold_out
+        self.m.set_state(nxt)
+
+
+class SoldOutState(State):
+    def refill(self):
+        self.m.set_state(self.m.no_quarter)
+
+
+class GumballMachine:                           # Context
+    def __init__(self, count):
+        self.no_quarter = NoQuarterState(self)
+        self.has_quarter = HasQuarterState(self)
+        self.sold = SoldState(self)
+        self.sold_out = SoldOutState(self)
+        self.count = count
+        self.state = self.no_quarter if count > 0 else self.sold_out
+
+    def insert_quarter(self): self.state.insert_quarter()
+    def eject_quarter(self):  self.state.eject_quarter()
+    def turn_crank(self):
+        self.state.turn_crank()
+        self.state.dispense()
+    def refill(self, n):
+        self.count += n
+        self.state.refill()
+
+    def set_state(self, state): self.state = state
+    def release_ball(self):
+        print("A gumball rolls into the tray")
+        if self.count > 0:
+            self.count -= 1
+
+
+m = GumballMachine(1)
+m.insert_quarter()   # Quarter accepted
+m.turn_crank()       # Crank turned... A gumball rolls into the tray
+m.insert_quarter()   # Can't take a quarter now
+m.refill(3)          # back to NoQuarterState`,
+cpp: `#include <iostream>
+
+class GumballMachine;
+
+struct State {                                    // State
+    virtual void insertQuarter(GumballMachine&) { std::cout << "Can't take a quarter now\\n"; }
+    virtual void ejectQuarter(GumballMachine&)  { std::cout << "No quarter to return\\n"; }
+    virtual void turnCrank(GumballMachine&)     { std::cout << "Turning does nothing now\\n"; }
+    virtual void dispense(GumballMachine&)      { std::cout << "No gumball dispensed\\n"; }
+    virtual void refill(GumballMachine&)        {}
+    virtual ~State() = default;
+};
+
+struct NoQuarterState : State  { void insertQuarter(GumballMachine& m) override; };
+struct HasQuarterState : State { void ejectQuarter(GumballMachine& m) override;
+                                 void turnCrank(GumballMachine& m) override; };
+struct SoldState : State       { void dispense(GumballMachine& m) override; };
+struct SoldOutState : State    { void refill(GumballMachine& m) override; };
+
+class GumballMachine {                            // Context
+public:
+    NoQuarterState noQuarter;  HasQuarterState hasQuarter;
+    SoldState sold;            SoldOutState soldOut;
+    int count;
+
+    explicit GumballMachine(int n) : count(n) {
+        state = n > 0 ? static_cast<State*>(&noQuarter) : &soldOut;
+    }
+    void insertQuarter() { state->insertQuarter(*this); }
+    void ejectQuarter()  { state->ejectQuarter(*this); }
+    void turnCrank()     { state->turnCrank(*this); state->dispense(*this); }
+    void refill(int n)   { count += n; state->refill(*this); }
+
+    void setState(State& s) { state = &s; }
+    void releaseBall() {
+        std::cout << "A gumball rolls into the tray\\n";
+        if (count > 0) --count;
+    }
+private:
+    State* state;
+};
+
+void NoQuarterState::insertQuarter(GumballMachine& m) {
+    std::cout << "Quarter accepted\\n";
+    m.setState(m.hasQuarter);
+}
+void HasQuarterState::ejectQuarter(GumballMachine& m) {
+    std::cout << "Quarter returned\\n";
+    m.setState(m.noQuarter);
+}
+void HasQuarterState::turnCrank(GumballMachine& m) {
+    std::cout << "Crank turned...\\n";
+    m.setState(m.sold);
+}
+void SoldState::dispense(GumballMachine& m) {
+    m.releaseBall();
+    if (m.count > 0) m.setState(m.noQuarter);
+    else m.setState(m.soldOut);
+}
+void SoldOutState::refill(GumballMachine& m) { m.setState(m.noQuarter); }
+
+int main() {
+    GumballMachine m(1);
+    m.insertQuarter();   // Quarter accepted
+    m.turnCrank();       // Crank turned... A gumball rolls into the tray
+    m.insertQuarter();   // Can't take a quarter now
+    m.refill(3);         // back to NoQuarterState
+}`,
+js: `// Default refusals; each state overrides what it handles
+class State {
+  constructor(machine) { this.m = machine; }
+  insertQuarter() { console.log("Can't take a quarter now"); }
+  ejectQuarter()  { console.log("No quarter to return"); }
+  turnCrank()     { console.log("Turning does nothing now"); }
+  dispense()      { console.log("No gumball dispensed"); }
+  refill()        {}
+}
+
+class NoQuarterState extends State {
+  insertQuarter() {
+    console.log("Quarter accepted");
+    this.m.setState(this.m.hasQuarter);
+  }
+}
+
+class HasQuarterState extends State {
+  ejectQuarter() {
+    console.log("Quarter returned");
+    this.m.setState(this.m.noQuarter);
+  }
+  turnCrank() {
+    console.log("Crank turned...");
+    this.m.setState(this.m.sold);
+  }
+}
+
+class SoldState extends State {
+  dispense() {
+    this.m.releaseBall();
+    this.m.setState(this.m.count > 0 ? this.m.noQuarter : this.m.soldOut);
+  }
+}
+
+class SoldOutState extends State {
+  refill() { this.m.setState(this.m.noQuarter); }
+}
+
+// Context
+class GumballMachine {
+  constructor(count) {
+    this.noQuarter = new NoQuarterState(this);
+    this.hasQuarter = new HasQuarterState(this);
+    this.sold = new SoldState(this);
+    this.soldOut = new SoldOutState(this);
+    this.count = count;
+    this.state = count > 0 ? this.noQuarter : this.soldOut;
+  }
+  insertQuarter() { this.state.insertQuarter(); }
+  ejectQuarter()  { this.state.ejectQuarter(); }
+  turnCrank()     { this.state.turnCrank(); this.state.dispense(); }
+  refill(n)       { this.count += n; this.state.refill(); }
+
+  setState(s) { this.state = s; }
+  releaseBall() {
+    console.log("A gumball rolls into the tray");
+    if (this.count > 0) this.count--;
+  }
+}
+
+const m = new GumballMachine(1);
+m.insertQuarter();   // Quarter accepted
+m.turnCrank();       // Crank turned... A gumball rolls into the tray
+m.insertQuarter();   // Can't take a quarter now
+m.refill(3);         // back to NoQuarterState`
+};
+
+document.querySelectorAll('.code-block[data-code]').forEach(el => { el.innerHTML = hl(CODE[el.dataset.code], el.dataset.lang); });
+
+const LANGS = [['pseudo','Pseudocode'],['java','Java'],['python','Python'],['cpp','C++'],['js','JavaScript']];
+let curLang = 'java';
+try { curLang = localStorage.getItem('ch10-lang') || 'java'; } catch (e) {}
+const langBar = $('#langBar');
+langBar.insertAdjacentHTML('beforeend', LANGS.map(([k, n]) => `<button class="lang-tab" data-lang="${k}">${n}</button>`).join(''));
+const showLang = k => {
+  curLang = k;
+  $('#coreCode').innerHTML = hl(CORE[k], k);
+  langBar.querySelectorAll('.lang-tab').forEach(b => b.classList.toggle('active', b.dataset.lang === k));
+  try { localStorage.setItem('ch10-lang', k); } catch (e) {}
+};
+langBar.addEventListener('click', e => { const b = e.target.closest('.lang-tab'); if (b) showLang(b.dataset.lang); });
+showLang(CORE[curLang] ? curLang : 'java');
+
+document.querySelectorAll('.copy-btn').forEach(b => b.addEventListener('click', async () => {
+  const k = b.dataset.copy;
+  const txt = k === 'core' ? CORE[curLang] : CODE[k];
+  try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; }
+  catch (e) { b.textContent = 'Copy blocked'; }
+  setTimeout(() => b.textContent = 'Copy', 1400);
+}));
+
+/* ---------- State diagrams ---------- */
+const NODES = {
+  nq:   {x:330, y:50,  t:'No Quarter',      c:'NoQuarterState',  k:'NO_QUARTER'},
+  hq:   {x:560, y:165, t:'Has Quarter',     c:'HasQuarterState', k:'HAS_QUARTER'},
+  so:   {x:100, y:165, t:'Out of Gumballs', c:'SoldOutState',    k:'SOLD_OUT'},
+  sold: {x:330, y:290, t:'Gumball Sold',    c:'SoldState',       k:'SOLD'},
+  win:  {x:560, y:290, t:'Winner',          c:'WinnerState',     k:'WINNER'}
+};
+const NW = 150, NH = 46;
+// [id, from, to, path, label, lx, ly, anchor, needsWinner, needsRefill]
+const EDGES2 = [
+  ['ins',    'nq',  'hq',  'M405 42 C 500 40, 548 80, 548 140',               'insertQuarter',          500, 34,  'middle'],
+  ['ej',     'hq',  'nq',  'M485 172 C 425 168, 372 130, 365 76',             'ejectQuarter',           440, 140, 'middle'],
+  ['crank',  'hq',  'sold','M520 188 C 500 240, 440 262, 407 276',            'turnCrank',              478, 236, 'start'],
+  ['crankW', 'hq',  'win', 'M580 188 L580 264',                               'turnCrank (1 in 10)',    588, 232, 'start', 1],
+  ['dispN',  'sold','nq',  'M310 267 L310 76',                                'dispense, count > 0',    302, 190, 'end'],
+  ['dispO',  'sold','so',  'M255 296 C 160 300, 104 260, 102 191',            'dispense, count = 0',    150, 302, 'middle'],
+  ['winN',   'win', 'nq',  'M635 282 C 700 250, 700 60, 405 58',              'dispense, count > 0',    690, 120, 'end', 1],
+  ['winO',   'win', 'so',  'M560 313 C 560 372, 60 372, 70 191',              'dispense, count = 0',    330, 360, 'middle', 1],
+  ['refill', 'so',  'nq',  'M100 142 C 100 80, 170 50, 253 50',               'refill',                 120, 82,  'end', 0, 1]
+];
+const drawDiagram = (svg, prefix, opt) => {
+  const edges = EDGES2.filter(e => (opt.winner || !e[8]) && (opt.refill || !e[9]));
+  const nodes = Object.entries(NODES).filter(([k]) => opt.winner || k !== 'win');
+  svg.innerHTML = `<defs>
+    <marker id="${prefix}a0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+    <marker id="${prefix}a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>` +
+    edges.map(([id, , , d]) => `<path class="sd-edge" id="${prefix}e-${id}" d="${d}" marker-end="url(#${prefix}a0)"/>`).join('') +
+    edges.map(([id, , , , l, x, y, a]) => `<text class="sd-elabel" id="${prefix}t-${id}" x="${x}" y="${y}" text-anchor="${a}">${l}</text>`).join('') +
+    nodes.map(([k, n]) => `<g class="sd-node${k === 'win' ? ' win' : ''}${opt.pick ? ' pick' : ''}" id="${prefix}n-${k}" data-k="${k}"${opt.pick ? ` tabindex="0" role="button" aria-label="${n.t} state"` : ''}>
+      <rect x="${n.x - NW / 2}" y="${n.y - NH / 2}" width="${NW}" height="${NH}" rx="23"/>
+      <text x="${n.x}" y="${n.y - 2}" text-anchor="middle">${n.t}</text>
+      <text class="sd-cls" x="${n.x}" y="${n.y + 13}" text-anchor="middle">${n.c}</text></g>`).join('');
+};
+const sdSet = (prefix, cur) => document.querySelectorAll(`[id^="${prefix}n-"]`).forEach(g => g.classList.toggle('cur', g.dataset.k === cur));
+const sdFlash = (prefix, id, on) => {
+  const p = document.getElementById(prefix + 'e-' + id), t = document.getElementById(prefix + 't-' + id);
+  if (!p) return;
+  p.classList.toggle('flash', on); t.classList.toggle('flash', on);
+  p.setAttribute('marker-end', `url(#${prefix}a${on ? 1 : 0})`);
+};
+const sdClearFlash = prefix => EDGES2.forEach(e => sdFlash(prefix, e[0], false));
+const sdReject = (prefix, k) => {
+  const g = document.getElementById(prefix + 'n-' + k); if (!g) return;
+  g.classList.remove('reject'); void g.getBBox(); g.classList.add('reject');
+  setTimeout(() => g.classList.remove('reject'), 500);
+};
+
+/* Intro diagram */
+const INTRO = {
+  nq: '<b>No Quarter</b> (NoQuarterState): the machine is idle and waiting. Inserting a quarter is the only action that moves it on; ejecting or cranking just gets an error message.',
+  hq: '<b>Has Quarter</b> (HasQuarterState): money is in the slot. The customer can ask for it back, which returns to No Quarter, or turn the crank, which moves to Gumball Sold.',
+  sold: '<b>Gumball Sold</b> (SoldState): a short-lived state. The machine releases a gumball, then checks the count: more left means back to No Quarter, none left means Out of Gumballs.',
+  so: '<b>Out of Gumballs</b> (SoldOutState): the machine is empty and refuses every action. In the first version nothing leads out of this state; Section 5 adds refill().'
+};
+drawDiagram($('#introDiagram'), 'i', {winner: false, refill: false, pick: true});
+const pickIntro = k => {
+  if (!INTRO[k]) return;
+  document.querySelectorAll('#introDiagram .sd-node').forEach(g => g.classList.toggle('sel', g.dataset.k === k));
+  sdClearFlash('i');
+  EDGES2.forEach(e => { if (e[1] === k) sdFlash('i', e[0], true); });
+  $('#introCap').innerHTML = INTRO[k] + ' <span style="color:var(--muted)">Highlighted arrows leave this state.</span>';
+};
+$('#introDiagram').addEventListener('click', e => { const g = e.target.closest('.sd-node'); if (g) pickIntro(g.dataset.k); });
+$('#introDiagram').addEventListener('keydown', e => { const g = e.target.closest('.sd-node'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickIntro(g.dataset.k); } });
+
+const STATE_CARDS = [
+  ['No Quarter','Waiting for money.','NO_QUARTER = 1'],
+  ['Has Quarter','Money in, crank not turned yet.','HAS_QUARTER = 2'],
+  ['Gumball Sold','Crank turned; releasing a gumball.','SOLD = 3'],
+  ['Out of Gumballs','Empty; refuses everything.','SOLD_OUT = 0']
+];
+$('#stateCards').innerHTML = STATE_CARDS.map(([b, s, r], i) => `<div class="flow-step"><span class="n">${i + 1}</span><b>${b}</b><span>${s}</span><div class="role">${r}</div></div>`).join('');
+
+const MATRIX = [
+  ['No Quarter',      ['→ Has Quarter',1], ['error: no quarter',0], ['error: no quarter',0], ['error: pay first',0]],
+  ['Has Quarter',     ['error: already have one',0], ['→ No Quarter (refund)',1], ['→ Gumball Sold',1], ['error: turn crank',0]],
+  ['Gumball Sold',    ['error: please wait',0], ['error: already turned',0], ['error: no second ball',0], ['→ No Quarter or Out of Gumballs',1]],
+  ['Out of Gumballs', ['error: sold out',0], ['error: no quarter',0], ['error: nothing to dispense',0], ['error: none dispensed',0]]
+];
+$('#matrixRows').innerHTML = MATRIX.map(([s, ...cells]) => `<tr><td><strong>${s}</strong></td>${cells.map(([t, mv]) => `<td class="${mv ? 'cell-move' : ''}">${t}</td>`).join('')}</tr>`).join('');
+
+const BULLETS = [
+  'The State Pattern lets an object have many different behaviors, chosen by its internal state.',
+  'Unlike a procedural state machine built from constants and conditionals, the State Pattern represents each state as a full class.',
+  'The Context gets its behavior by delegating to the current state object it is composed with.',
+  'Encapsulating each state in a class localizes the changes you will need to make when that state\'s behavior changes.',
+  'State and Strategy share the same class diagram, but their intent is different.',
+  'Strategy typically configures a Context with a behavior or algorithm chosen by the client.',
+  'State lets a Context change its behavior as its own state changes.',
+  'State transitions can be controlled by the State classes or by the Context.',
+  'Using the State Pattern usually means more classes in your design.',
+  'State objects can be shared between Context instances, as long as they hold no per-context data.'
+];
+$('#bullets').innerHTML = BULLETS.map(b => `<li>${esc(b)}</li>`).join('');
+
+/* ---------- Quizzes ---------- */
+const mkQuiz = (q, i, prefix) => `<div class="quiz-card" data-q="${prefix}${i}"><div class="quiz-q">${i + 1}. ${q.q}</div><div class="quiz-options">${
+  q.o.map((o, j) => `<button class="quiz-option" data-j="${j}">${'ABCD'[j]}) ${o}</button>`).join('')}</div><div class="quiz-explanation"></div></div>`;
+const QUICK = [{q:'In the State Pattern, what does GumballMachine.insertQuarter() do?', o:['Checks an int field with if/else and prints a message','Calls state.insertQuarter() on its current state object','Creates a new HasQuarterState every time','Asks the client which state to use'], a:1, e:['That is version 1, the design the pattern replaces.','Correct! The context simply delegates to whatever state is current.','States are created once and reused; the machine just switches references.','The client never picks states; that would be closer to Strategy.']}];
+const MASTER = [
+  {q:'In version 1, what does adding a WINNER state force you to do?', o:['Add one new class','Add a constant and edit the conditionals in every action method','Change only turnCrank()','Nothing, because conditionals are flexible'], a:1, e:['That is what the State Pattern version needs.','Correct! Every method branches on the state, so every method changes.','dispense(), insertQuarter() and ejectQuarter() also need WINNER branches.','The point of the chapter is that they are not.']},
+  {q:'What does "the object will appear to change its class" mean?', o:['The context is replaced by a subclass at runtime','Java reflection changes the object\'s type','Its behavior changes so completely that it looks like a different class, though it is only composed with a different state object','Clients must cast it to the current state'], a:2, e:['The machine object stays the same.','No reflection is involved.','Correct! Composition with a new state object produces the change.','Clients keep using the same GumballMachine reference.']},
+  {q:'Why does GumballMachine.turnCrank() call state.dispense() right after state.turnCrank()?', o:['Because dispense() is a button the customer presses','So the state that is current after the crank decides whether a gumball comes out','To reset the machine','It is a bug the chapter leaves in'], a:1, e:['dispense() is an internal action, not a customer action.','Correct! After a good crank that is SoldState or WinnerState; after a bad one it refuses.','No reset happens.','It is intentional, though the sanity checks suggest tidying it.']},
+  {q:'State and Strategy have the same class diagram. What mainly separates them?', o:['State has more classes','Intent: Strategy is usually chosen by the client; State changes itself as the context\'s situation changes','Strategy cannot change at runtime','State does not use composition'], a:1, e:['Class count is not the difference.','Correct! The structure matches; who swaps the object and why does not.','Strategy can change at runtime, it just usually doesn\'t.','Both rely on composition.']},
+  {q:'In the chapter\'s implementation, who decides the next state?', o:['The client','A central transition table in GumballMachine','The concrete state classes, using getters on the machine','The State interface'], a:2, e:['Clients never call setState().','That is the alternative design (Option B).','Correct! e.g. SoldState checks the count and picks NoQuarter or SoldOut.','An interface has no behavior to decide anything.']},
+  {q:'When is it a good idea to put the transitions in the Context instead?', o:['When transitions are fixed and simple','When transitions depend on runtime data','Never','Only when states are shared'], a:0, e:['Correct! Fixed transitions fit well in one table in the context.','Dynamic transitions usually live in the states.','It is a legitimate design choice.','Sharing states is a separate question.']},
+  {q:'What must be true before state objects can be shared across many machines?', o:['They must be singletons created with double-checked locking','They must hold no per-machine data, with the machine passed into each method','The machine must be immutable','Each state must have only one method'], a:1, e:['Static instances are enough; the important part is that they are stateless.','Correct! Count and other data stay in the context.','The machine changes all the time.','States still answer every action.']},
+  {q:'How does refill() behave in the finished design?', o:['Every state moves to NoQuarterState','The machine adds to the count, then calls state.refill(); only SoldOutState changes state','It only works in HasQuarterState','It creates a new machine'], a:1, e:['A machine with a quarter in it should keep the quarter.','Correct! Other states just get more gumballs and stay put.','HasQuarterState ignores refill().','The same machine is reused.']}
+];
+$('#quickQuiz').innerHTML = QUICK.map((q, i) => mkQuiz(q, i, 'k')).join('').replace('1. ', '');
+$('#masterQuiz').innerHTML = MASTER.map((q, i) => mkQuiz(q, i, 'm')).join('');
+let score = 0, answered = 0;
+document.addEventListener('click', e => {
+  const b = e.target.closest('.quiz-option'); if (!b || b.disabled) return;
+  const card = b.closest('.quiz-card'), id = card.dataset.q, isM = id[0] === 'm';
+  const q = (isM ? MASTER : QUICK)[+id.slice(1)], j = +b.dataset.j;
+  card.querySelectorAll('.quiz-option').forEach(o => { o.disabled = true; if (+o.dataset.j === q.a) o.classList.add('correct'); });
+  if (j !== q.a) b.classList.add('wrong');
+  const ex = card.querySelector('.quiz-explanation'); ex.textContent = q.e[j]; ex.style.display = 'block';
+  if (isM) { answered++; if (j === q.a) score++; $('#score').textContent = `Score: ${score} / ${MASTER.length}` + (answered === MASTER.length ? (score === MASTER.length ? ' · perfect!' : ' · review the sections you missed') : ''); }
+});
+
+/* ---------- Animation ---------- */
+const svg = $('#animSvg');
+const BOX = {client:[20,50], context:[195,50], state:[370,50], next:[545,50]};
+const W = 155, H = 74;
+const LABELS = {
+  story: {client:['Customer','turns the crank'], context:['GumballMachine','state = HasQuarter'], state:['HasQuarterState','current state'], next:['SoldState','next state']},
+  structure: {client:['Client','calls request()'], context:['Context','holds state'], state:['ConcreteStateA','current'], next:['ConcreteStateB','next']}
+};
+const ROLES = {client:'Client', context:'Context', state:'State (current)', next:'State (next)'};
+const cx = k => BOX[k][0] + W / 2, mid = BOX.client[1] + H / 2, bot = BOX.client[1] + H;
+const EDGES = {
+  req: `M${BOX.client[0] + W} ${mid} L${BOX.context[0]} ${mid}`,
+  del: `M${BOX.context[0] + W} ${mid} L${BOX.state[0]} ${mid}`,
+  set: `M${cx('state')} ${BOX.state[1]} C ${cx('state')} 0, ${cx('context')} 0, ${cx('context')} ${BOX.context[1]}`,
+  del2: `M${cx('context')} ${bot} C ${cx('context')} ${bot + 50}, ${cx('next')} ${bot + 50}, ${cx('next')} ${bot}`
+};
+svg.innerHTML = `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>` +
+  Object.entries(EDGES).map(([k, d]) => `<path class="anim-edge" id="e-${k}" d="${d}" marker-end="url(#ah)"/>`).join('') +
+  Object.entries(BOX).map(([k, [x, y]]) => `<g><rect class="anim-box" id="b-${k}" x="${x}" y="${y}" width="${W}" height="${H}" rx="12"/>
+    <text class="anim-role" x="${x + 12}" y="${y + 19}">${ROLES[k]}</text>
+    <text class="anim-label" id="l-${k}" x="${x + 12}" y="${y + 42}"></text>
+    <text class="anim-sub" id="s-${k}" x="${x + 12}" y="${y + 60}"></text></g>`).join('') +
+  `<g class="anim-packet" id="pkt"><circle r="7"/><text id="pktTxt" y="-12" text-anchor="middle"></text></g>`;
+const setLabels = m => Object.keys(BOX).forEach(k => { $('#l-' + k).textContent = LABELS[m][k][0]; $('#s-' + k).textContent = LABELS[m][k][1]; });
+
+const STEPS = {
+  story: [
+    {box:['client','context'], edge:'req', pkt:'turnCrank()', phase:'Request', title:'The customer turns the crank', cap:'The customer only ever talks to the machine. It has no idea that state objects exist.', code:'machine.turnCrank();'},
+    {box:['context','state'], edge:'del', pkt:'turnCrank()', phase:'Delegate', title:'The machine forwards the call', cap:'GumballMachine has no if/else. It hands the request to whatever state object it currently holds, which right now is HasQuarterState.', code:'state.turnCrank();   // state is HasQuarterState'},
+    {box:['state','context'], edge:'set', pkt:'setState', made:['next'], phase:'Transition', title:'The state picks the next state', cap:'HasQuarterState knows what a crank means here: the sale goes through. It tells the machine to switch to SoldState.', code:'machine.setState(machine.getSoldState());'},
+    {box:['context','next'], edge:'del2', pkt:'dispense()', phase:'Delegate again', title:'Same machine, new behavior', cap:'The machine now delegates dispense() to SoldState, which releases a gumball and moves on to NoQuarter or SoldOut.', code:'state.dispense();    // state is SoldState now'},
+    {box:['client','context','next'], edge:'req', pkt:'turnCrank()', phase:'Appears to change class', title:'Turn the crank again', cap:'The same call now gets "insert a quarter first". From the outside it looks like a different class. Inside, only the state reference changed.', code:'machine.turnCrank(); // NoQuarterState refuses'}
+  ],
+  structure: [
+    {box:['client','context'], edge:'req', pkt:'request()', phase:'Request', title:'Client calls the Context', cap:'Clients depend only on the Context\'s public methods.', code:'context.request();'},
+    {box:['context','state'], edge:'del', pkt:'handle()', phase:'Delegate', title:'Context delegates to its current state', cap:'request() is one line. All the state-specific logic is in the state object.', code:'state.handle();'},
+    {box:['state','context'], edge:'set', pkt:'setState', made:['next'], phase:'Transition', title:'A state triggers the transition', cap:'ConcreteStateA decides the context should now be in state B. The context could also make this decision itself.', code:'context.setState(stateB);'},
+    {box:['context','next'], edge:'del2', pkt:'handle()', phase:'Delegate again', title:'The next request goes to the new state', cap:'Nothing in the Context changed except one reference, yet its behavior is now ConcreteStateB\'s.', code:'state.handle();   // now ConcreteStateB'},
+    {box:['client','context','next'], edge:'req', pkt:'request()', phase:'Appears to change class', title:'Same interface, different behavior', cap:'The client keeps calling request() on the same object. The behavior it gets depends on the state, not on the client.', code:'context.request();   // B answers'}
+  ]
+};
+let mode = 'story', step = -1, timer = null, playing = false;
+const pkt = $('#pkt');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dots = () => { $('#animDots').innerHTML = STEPS[mode].map((_, i) => `<span class="${i <= step ? 'on' : ''}"></span>`).join(''); };
+const movePacket = (edge, label) => {
+  const p = $('#e-' + edge), len = p.getTotalLength();
+  $('#pktTxt').textContent = label; pkt.style.opacity = 1;
+  const t0 = performance.now(), dur = reduce ? 1 : 900;
+  const tick = now => {
+    const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    const pt = p.getPointAtLength(len * e);
+    pkt.setAttribute('transform', `translate(${pt.x},${pt.y})`);
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+};
+const render = () => {
+  const s = STEPS[mode][step];
+  document.querySelectorAll('.anim-box').forEach(b => b.classList.remove('active', 'made'));
+  document.querySelectorAll('.anim-edge').forEach(e => e.classList.remove('flash'));
+  STEPS[mode].slice(0, step + 1).forEach(x => (x.made || []).forEach(m => $('#b-' + m).classList.add('made')));
+  s.box.forEach(b => $('#b-' + b).classList.add('active'));
+  $('#e-' + s.edge).classList.add('flash');
+  if (step === STEPS[mode].length - 1) $('#e-del2').classList.add('flash');
+  movePacket(s.edge, s.pkt);
+  $('#animPhase').textContent = s.phase;
+  $('#animNum').textContent = `Step ${step + 1} of ${STEPS[mode].length}`;
+  $('#animTitle').textContent = s.title;
+  $('#animCap').textContent = s.cap;
+  $('#animCode').textContent = 'In code: ' + s.code;
+  if (mode === 'story') {
+    $('#s-context').textContent = step >= 2 ? (step >= 4 ? 'state = NoQuarter' : 'state = Sold') : 'state = HasQuarter';
+    if (step >= 4) { $('#l-next').textContent = 'NoQuarterState'; $('#s-next').textContent = 'current now'; }
+  } else {
+    $('#s-context').textContent = step >= 2 ? 'state = B' : 'state = A';
+  }
+  dots();
+};
+const reset = () => {
+  clearInterval(timer); playing = false; step = -1; pkt.style.opacity = 0;
+  document.querySelectorAll('.anim-box').forEach(b => b.classList.remove('active', 'made'));
+  document.querySelectorAll('.anim-edge').forEach(e => e.classList.remove('flash'));
+  $('#animPhase').textContent = 'Ready'; $('#animNum').textContent = '';
+  $('#animTitle').textContent = 'See it in action';
+  $('#animCap').textContent = 'Press Play. Watch the highlighted box, read the role labels, then the "In code" line.';
+  $('#animCode').textContent = '';
+  $('#animPlay').style.display = ''; $('#animPause').style.display = 'none'; $('#animReplay').style.display = 'none';
+  setLabels(mode); dots();
+};
+const advance = () => {
+  if (step >= STEPS[mode].length - 1) { clearInterval(timer); playing = false; $('#animPause').style.display = 'none'; $('#animReplay').style.display = ''; $('#animPlay').style.display = 'none'; return; }
+  step++; render();
+  if (step === STEPS[mode].length - 1) advance();
+};
+const play = () => {
+  playing = true; $('#animPlay').style.display = 'none'; $('#animPause').style.display = ''; $('#animPause').textContent = '❚❚ Pause'; $('#animPause').setAttribute('aria-pressed', 'false');
+  if (step < 0) advance();
+  clearInterval(timer); timer = setInterval(advance, 2800);
+};
+$('#animPlay').addEventListener('click', play);
+$('#animPause').addEventListener('click', () => {
+  if (playing) { clearInterval(timer); playing = false; $('#animPause').textContent = '▶ Resume'; $('#animPause').setAttribute('aria-pressed', 'true'); }
+  else play();
+});
+$('#animReplay').addEventListener('click', () => { reset(); play(); });
+$('#animMode').addEventListener('change', e => { mode = e.target.value; reset(); });
+reset();
+
+/* ---------- Gumball machine lab ---------- */
+drawDiagram($('#labDiagram'), 'g', {winner: true, refill: true});
+const EDGE_OF = Object.fromEntries(EDGES2.map(e => [e[1] + '>' + e[2], e[0]]));
+const COLORS = ['#ff5d6a','#f5c15a','#3dd68c','#6cb6ff','#c4b5fd','#ff8f6b','#f472b6','#5eead4'];
+// fixed pile of ball positions inside the globe, filled from the bottom
+const PILE = [];
+for (let row = 0; row < 8; row++) {
+  const y = 172 - row * 19, half = Math.sqrt(Math.max(0, 96 * 96 - (y + 11 - 100) ** 2)) - 14;
+  for (let x = 100 - half; x <= 100 + half - 14; x += 21) PILE.push([x + (row % 2) * 6, y]);
+}
+const M = {count: 5, cur: 'nq', sold: 0, wins: 0, impl: 'state', winMode: 'seeded', seed: 2004, rng: null};
+const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+M.rng = mulberry(M.seed);
+const out = [];
+const log = (t, cls = 'o') => {
+  out.push(`<div class="${cls}">${esc(t)}</div>`); if (out.length > 160) out.shift();
+  const c = $('#console'); c.innerHTML = out.join(''); c.scrollTop = c.scrollHeight;
+};
+let trail = [];
+const say = t => log('  ' + t, 'o');
+const refuse = t => { log('  ' + t, 'r'); trail.push({rej: M.cur}); };
+const tray = [];
+const releaseBall = () => {
+  say('A gumball rolls into the tray');
+  if (M.count > 0) { M.count--; M.sold++; tray.push(COLORS[(M.sold * 3) % COLORS.length]); if (tray.length > 4) tray.shift(); }
+};
+const go = to => {
+  const from = M.cur;
+  trail.push({from, to, edge: EDGE_OF[from + '>' + to]});
+  M.cur = to;
+};
+
+/* Version 2: one object per state (mirrors the Java classes) */
+const ST = {
+  nq: {
+    insertQuarter() { say('Quarter accepted'); setState('hq'); },
+    ejectQuarter() { refuse('There is no quarter to return'); },
+    turnCrank() { refuse('Insert a quarter before turning'); },
+    dispense() { refuse('Pay first, then you get a gumball'); },
+    refill() {}
+  },
+  hq: {
+    insertQuarter() { refuse('A quarter is already in the slot'); },
+    ejectQuarter() { say('Quarter returned'); setState('nq'); },
+    turnCrank() {
+      say('Crank turned...');
+      const r = roll();
+      if (r === 0 && M.count > 1) setState('win');
+      else { if (r === 0) log('  (winning roll, but only one gumball left: no win)', 'm'); setState('sold'); }
+    },
+    dispense() { refuse('Turn the crank first'); },
+    refill() {}
+  },
+  sold: {
+    insertQuarter() { refuse('Please wait, a gumball is on its way'); },
+    ejectQuarter() { refuse('Too late, the crank was already turned'); },
+    turnCrank() { refuse('Turning twice won\'t give you a second gumball'); },
+    dispense() {
+      releaseBall();
+      if (M.count > 0) setState('nq');
+      else { say('That was the last one: sold out'); setState('so'); }
+    },
+    refill() {}
+  },
+  win: {
+    insertQuarter() { refuse('Please wait, your gumballs are on their way'); },
+    ejectQuarter() { refuse('Too late, the crank was already turned'); },
+    turnCrank() { refuse('Turning twice won\'t give you a third gumball'); },
+    dispense() {
+      releaseBall();
+      if (M.count === 0) { setState('so'); return; }
+      releaseBall(); M.wins++;
+      say('Winner! Two gumballs for one quarter');
+      if (M.count > 0) setState('nq');
+      else { say('That was the last one: sold out'); setState('so'); }
+    },
+    refill() {}
+  },
+  so: {
+    insertQuarter() { refuse('Sold out: quarter rejected'); },
+    ejectQuarter() { refuse('Nothing to return: no quarter was taken'); },
+    turnCrank() { refuse('Nothing to dispense'); },
+    dispense() { refuse('No gumball dispensed'); },
+    refill() { setState('nq'); }
+  }
+};
+const setState = k => { log(`  machine.setState(${NODES[k].c})`, 't'); go(k); };
+const roll = () => {
+  if (M.winMode === 'off') { log('  winner game off: no draw', 'm'); return 1; }
+  const r = M.winMode === 'force' ? 0 : Math.floor(M.rng() * 10);
+  log(`  random.nextInt(10) = ${r}${M.winMode === 'force' ? ' (forced)' : ''}  (0 means winner)`, 'm');
+  if (M.winMode === 'force') { M.winMode = 'seeded'; $('#winMode').value = 'seeded'; }
+  return r;
+};
+const callState = method => { log(`→ ${NODES[M.cur].c}.${method}()`, 'm'); ST[M.cur][method](); };
+const V2 = {
+  insertQuarter: () => callState('insertQuarter'),
+  ejectQuarter: () => callState('ejectQuarter'),
+  turnCrank: () => { callState('turnCrank'); callState('dispense'); },
+  refill: n => { M.count += n; say(`Refilled: count is now ${M.count}`); callState('refill'); }
+};
+
+/* Version 1: integer constants and an if/else chain in every method */
+const ORDER = {
+  insertQuarter: ['hq','nq','so','sold'],
+  ejectQuarter: ['hq','nq','sold','so'],
+  turnCrank: ['sold','nq','so','hq'],
+  dispense: ['sold','nq','so','hq']
+};
+const V1BODY = {
+  insertQuarter: {hq: () => refuse('A quarter is already in the slot'), nq: () => { goConst('hq'); say('Quarter accepted'); }, so: () => refuse('Sold out: quarter rejected'), sold: () => refuse('Please wait, a gumball is on its way')},
+  ejectQuarter: {hq: () => { say('Quarter returned'); goConst('nq'); }, nq: () => refuse('There is no quarter to return'), sold: () => refuse('Too late, the crank was already turned'), so: () => refuse('Nothing to return: no quarter was taken')},
+  turnCrank: {sold: () => refuse('Turning twice won\'t give you a second gumball'), nq: () => refuse('Insert a quarter before turning'), so: () => refuse('Nothing to dispense'), hq: () => { say('Crank turned...'); goConst('sold'); v1('dispense', true); }},
+  dispense: {sold: () => { releaseBall(); if (M.count === 0) { say('That was the last one: sold out'); goConst('so'); } else goConst('nq'); }, nq: () => refuse('Pay first, then you get a gumball'), so: () => refuse('No gumball dispensed'), hq: () => refuse('Turn the crank first')}
+};
+const goConst = k => { log(`  state = ${NODES[k].k};`, 't'); go(k); };
+const v1 = (method, nested) => {
+  log(`${nested ? '  ' : ''}→ GumballMachine.${method}()  [state == ${NODES[M.cur].k}]`, 'm');
+  const tests = [];
+  for (const k of ORDER[method]) {
+    const hit = M.cur === k;
+    tests.push(`${tests.length ? 'else if' : 'if'} (state == ${NODES[k].k}) ${hit ? '✓' : '✗'}`);
+    if (hit) { log('  ' + tests.join('  '), 'u'); log(`  ${tests.length} of ${ORDER[method].length} conditions tested`, 'm'); V1BODY[method][k](); return; }
+  }
+};
+const V1 = {
+  insertQuarter: () => v1('insertQuarter'),
+  ejectQuarter: () => v1('ejectQuarter'),
+  turnCrank: () => v1('turnCrank'),
+  refill: n => {
+    log('→ GumballMachine.refill(' + n + ')', 'm');
+    M.count += n; say(`Refilled: count is now ${M.count}`);
+    log(`  if (state == SOLD_OUT) ${M.cur === 'so' ? '✓' : '✗'}`, 'u');
+    if (M.cur === 'so') goConst('nq');
+  }
+};
+
+/* Drawing */
+let animTimers = [];
+const drawMachine = () => {
+  const n = Math.min(M.count, PILE.length);
+  $('#globe').querySelectorAll('.gb').forEach(b => b.remove());
+  $('#globe').insertAdjacentHTML('beforeend', PILE.slice(0, n).map(([x, y], i) => `<span class="gb" style="left:${x}px;top:${y}px;background:${COLORS[i % COLORS.length]}"></span>`).join(''));
+  $('#globeEmpty').classList.toggle('show', M.count === 0);
+  $('#plate').innerHTML = `count = <b>${M.count}</b><br>${M.impl === 'state' ? 'state = <b>' + NODES[M.cur].c + '</b>' : 'state = <b>' + NODES[M.cur].k + '</b>'}`;
+  $('#coinLed').classList.toggle('on', M.cur === 'hq');
+  $('#stState').textContent = M.impl === 'state' ? NODES[M.cur].c : NODES[M.cur].k;
+  $('#stCount').textContent = M.count; $('#stSold').textContent = M.sold; $('#stWins').textContent = M.wins;
+};
+const drawTray = () => { $('#tray').innerHTML = tray.map(c => `<span class="gb" style="background:${c}"></span>`).join(''); };
+const playTrail = (startNode) => {
+  animTimers.forEach(clearTimeout); animTimers = [];
+  sdClearFlash('g'); sdSet('g', startNode);
+  const gap = reduce ? 0 : 520;
+  trail.forEach((s, i) => animTimers.push(setTimeout(() => {
+    if (s.rej) { sdReject('g', s.rej); return; }
+    sdClearFlash('g'); if (s.edge) sdFlash('g', s.edge, true); sdSet('g', s.to);
+  }, i * gap)));
+  animTimers.push(setTimeout(() => { sdSet('g', M.cur); drawTray(); }, Math.max(0, trail.length - 1) * gap + 10));
+  animTimers.push(setTimeout(() => sdClearFlash('g'), trail.length * gap + 1600));
+};
+const act = (name, arg) => {
+  const impl = M.impl === 'state' ? V2 : V1, start = M.cur;
+  trail = [];
+  log(`> ${name}(${arg ?? ''})`, 'u');
+  impl[name](arg);
+  drawMachine(); playTrail(start);
+};
+$('#bInsert').addEventListener('click', () => act('insertQuarter'));
+$('#bEject').addEventListener('click', () => act('ejectQuarter'));
+$('#bCrank').addEventListener('click', () => act('turnCrank'));
+$('#bRefill').addEventListener('click', () => act('refill', 5));
+
+const NOTE = {
+  state: 'GumballMachine has no conditionals. Each call is forwarded to the current state object, named in the console.',
+  ifelse: 'Version 1 has no WINNER constant, so the winner game is unavailable here. Adding it means editing all four methods (Section 3).'
+};
+const setImpl = k => {
+  if (M.impl === k) return;
+  if (k === 'ifelse' && M.cur === 'win') M.cur = 'nq';
+  M.impl = k;
+  document.querySelectorAll('[data-impl]').forEach(b => b.setAttribute('aria-pressed', b.dataset.impl === k));
+  $('#winMode').disabled = k === 'ifelse';
+  $('#implNote').textContent = NOTE[k];
+  log(k === 'state' ? '— switched to version 2: State objects —' : '— switched to version 1: constants + if/else —', 'u');
+  drawMachine();
+};
+document.querySelectorAll('[data-impl]').forEach(b => b.addEventListener('click', () => setImpl(b.dataset.impl)));
+$('#winMode').addEventListener('change', e => { M.winMode = e.target.value; });
+const seedNote = () => { $('#seedNote').textContent = `Random draws use seed ${M.seed}, so the same sequence of cranks gives the same winners until you pick a new seed.`; };
+$('#reseed').addEventListener('click', () => { M.seed = Math.floor(Math.random() * 9000) + 1000; M.rng = mulberry(M.seed); seedNote(); log(`New random seed: ${M.seed}`, 'm'); });
+$('#printMachine').addEventListener('click', () => {
+  log('Mighty Gumball, Inc.  ·  Standing Gumball Model', 'u');
+  log(`  Inventory: ${M.count} gumball${M.count === 1 ? '' : 's'}`);
+  log(`  Current state: ${M.impl === 'state' ? NODES[M.cur].c : NODES[M.cur].k}  ·  released ${M.sold}  ·  winners ${M.wins}`);
+});
+let testRun = null;
+const TEST = [['insertQuarter'],['turnCrank'],['insertQuarter'],['ejectQuarter'],['turnCrank'],['insertQuarter'],['turnCrank'],['insertQuarter'],['turnCrank'],['ejectQuarter'],['refill',5]];
+const stopTest = () => { clearInterval(testRun); testRun = null; $('#runTest').textContent = 'Run a test drive'; };
+$('#runTest').addEventListener('click', () => {
+  if (testRun) { stopTest(); return; }
+  let i = 0; $('#runTest').textContent = 'Stop test drive';
+  log('--- test drive: a scripted sequence of calls ---', 'u');
+  const next = () => { if (i >= TEST.length) { stopTest(); log('--- test drive finished ---', 'u'); return; } act(...TEST[i++]); };
+  next(); testRun = setInterval(next, reduce ? 300 : 1700);
+});
+const resetLab = () => {
+  stopTest(); animTimers.forEach(clearTimeout);
+  M.count = 5; M.cur = 'nq'; M.sold = 0; M.wins = 0; M.rng = mulberry(M.seed);
+  tray.length = 0; out.length = 0; trail = [];
+  sdClearFlash('g'); sdSet('g', 'nq'); drawTray(); drawMachine();
+  log('new GumballMachine(5)  → starts in NoQuarterState. Press a button.');
+};
+$('#resetLab').addEventListener('click', resetLab);
+$('#implNote').textContent = NOTE.state; seedNote();
+resetLab();
+
+/* claude:export rows for the quiz */
+addEventListener('claude:export', e => e.detail?.setRows?.('#masterQuiz', MASTER.map((q, i) => ({Question: `${i + 1}. ${q.q}`, Answer: q.o[q.a], Why: q.e[q.a]}))));
+}
+</script>
+</body>
+</html>

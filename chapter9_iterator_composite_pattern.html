@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 9 · The Iterator and Composite Patterns</title>
+<meta name="claude:search" content="A study guide for Chapter 9 of Head First Design Patterns, the Iterator and Composite Patterns, laid out as a dark lesson page with a sidebar of sections. The reader follows the Objectville Diner and Pancake House merger, the Waitress problem, encapsulated iteration, the Single Responsibility Principle, Iterable and the cafe HashMap menu, then dessert submenus and the Composite Pattern, with animations, code in five languages and quizzes. It includes an iterator lab that steps one loop over an array, a list and a hash map, and a menu tree lab with recursive print() and a vegetarian filter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sidebar-w:280px;
+  --void:#05060a;--bg:#0a0c12;--panel:#11141c;--panel-solid:#141822;
+  --ink:#f5f6f8;--body:#b4bac8;--muted:#7a8294;
+  --accent:#ff6a3d;--accent-2:#f5c15a;--accent-soft:rgba(255,106,61,.12);
+  --line:rgba(255,255,255,.075);--line-strong:rgba(255,255,255,.12);
+  --sidebar-bg:#080a10;--sidebar-text:#9aa3b5;
+  --code-bg:#0a0d14;--success:#3dd68c;--danger:#ff5d6a;--warning:#f5c15a;--info:#6cb6ff;
+  --behavioral:#3dd68c;
+  --display:'Syne',sans-serif;--main:'DM Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+  --radius:14px;--radius-sm:10px;
+  --shadow:0 0 0 1px rgba(255,255,255,.04),0 12px 40px rgba(0,0,0,.45);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --strong:#fff;--analogy-strong:#ffe7b0;
+  --k-kw:#ff8f6b;--k-cls:#7dd3fc;--k-fn:#86efac;--k-str:#fde68a;--k-cm:#6b7280;--k-num:#c4b5fd;--k-var:#e8e4dc;
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --void:#f4f2ee;--bg:#f4f2ee;--panel:#ffffff;--panel-solid:#ffffff;
+  --ink:#14161c;--body:#3b4150;--muted:#6a7180;
+  --accent:#d9481c;--accent-2:#b7791f;--accent-soft:rgba(217,72,28,.09);
+  --line:rgba(15,23,42,.09);--line-strong:rgba(15,23,42,.16);
+  --sidebar-bg:#ffffff;--sidebar-text:#4b5262;
+  --code-bg:#f7f6f3;--success:#15803d;--danger:#c81e2c;--warning:#b45309;--info:#0369a1;
+  --behavioral:#15803d;
+  --shadow:0 0 0 1px rgba(15,23,42,.06),0 10px 30px rgba(15,23,42,.07);
+  --strong:#14161c;--analogy-strong:#9a3412;
+  --k-kw:#c2410c;--k-cls:#0369a1;--k-fn:#15803d;--k-str:#a16207;--k-cm:#8a909c;--k-num:#7c3aed;--k-var:#1f2430;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:var(--main);background:var(--void);color:var(--ink);line-height:1.7;overflow-x:clip;font-size:16px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.86em;background:var(--accent-soft);color:var(--k-kw);padding:.08em .38em;border-radius:5px;overflow-wrap:anywhere}
+#space{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 55% at 15% -10%,rgba(255,106,61,.10),transparent 50%),
+  radial-gradient(ellipse 60% 45% at 90% 10%,rgba(108,182,255,.07),transparent 45%),
+  radial-gradient(ellipse 70% 50% at 50% 100%,rgba(61,214,140,.05),transparent 50%)}
+:root[data-theme=light] #space{opacity:.5}
+
+/* Sidebar */
+#sidebar{width:var(--sidebar-w);background:var(--sidebar-bg);color:var(--sidebar-text);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;display:flex;flex-direction:column;border-right:1px solid var(--line);transition:transform .35s var(--ease)}
+#sidebar::-webkit-scrollbar{width:3px}#sidebar::-webkit-scrollbar-thumb{background:rgba(128,128,128,.35)}
+.sb-head{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid var(--line)}
+.sb-kicker{font-size:.7rem;font-weight:700;color:var(--accent);margin-bottom:.35rem}
+.sb-title{font-family:var(--display);font-size:1.35rem;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
+.sb-sub{font-size:.8rem;color:var(--muted);margin-top:.25rem}
+.sb-tools{display:flex;gap:.4rem;margin-top:.9rem}
+.theme-btn{flex:1;font:600 .78rem var(--main);padding:.45rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--sidebar-text);cursor:pointer;min-height:36px}
+.theme-btn[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.progress{padding:.85rem 1.25rem;border-bottom:1px solid var(--line)}
+.progress-label{font-size:.72rem;color:var(--muted);margin-bottom:.4rem;display:flex;justify-content:space-between}
+.progress-track{background:var(--line-strong);border-radius:4px;height:3px;overflow:hidden}
+.progress-fill{background:linear-gradient(90deg,var(--accent),var(--accent-2));height:100%;width:0;transition:width .5s var(--ease)}
+#sidebar nav{padding:.4rem 0 2rem;flex:1}
+.nav-section{padding:.7rem 1.25rem .25rem;font-size:.72rem;font-weight:700;color:var(--muted);opacity:.75;margin-top:.55rem}
+.nav-link{display:flex;align-items:center;gap:.55rem;margin:1px .65rem;padding:.48rem .7rem;font-size:.84rem;color:var(--sidebar-text);text-decoration:none;border-radius:8px;line-height:1.35;transition:background .15s,color .15s}
+.nav-link:hover{background:var(--accent-soft);color:var(--ink)}
+.nav-link.active{color:var(--ink);background:linear-gradient(90deg,rgba(255,106,61,.16),rgba(255,106,61,.05));box-shadow:inset 2px 0 0 var(--accent)}
+.nav-dot{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;flex-shrink:0;opacity:.55}
+.nav-dot.visited{background:var(--accent);border-color:var(--accent);opacity:1}
+.nav-badge{margin-left:auto;font-size:.62rem;padding:1px 6px;border-radius:4px;font-weight:700}
+.b-bh{background:rgba(61,214,140,.16);color:var(--behavioral)}
+.b-st{background:rgba(108,182,255,.16);color:var(--info)}
+.b-ex{background:rgba(245,193,90,.16);color:var(--accent-2)}
+.b-qz{background:rgba(255,106,61,.16);color:var(--accent)}
+#menu{display:none;position:fixed;top:12px;left:12px;z-index:120;font:700 .9rem var(--main);padding:.6rem 1rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:44px;cursor:pointer;box-shadow:var(--shadow)}
+
+/* Main */
+#main{margin-left:var(--sidebar-w);position:relative;z-index:1;padding-bottom:5rem}
+.wrap{max-width:980px;padding:0 3rem}
+.hero{min-height:min(92vh,860px);display:flex;flex-direction:column;justify-content:center;padding:3rem 3rem 3.5rem;max-width:980px}
+.hero-kicker{font-size:.85rem;font-weight:700;color:var(--accent);margin-bottom:.85rem}
+.hero-chip{display:inline-flex;align-self:flex-start;margin-bottom:1rem;font:.74rem var(--mono);color:var(--body);padding:.42rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--accent-soft)}
+.hero-brand{font-family:var(--display);font-size:clamp(2.4rem,6.4vw,5.2rem);font-weight:800;letter-spacing:-.045em;line-height:.92;color:var(--strong);margin-bottom:1.2rem}
+.hero-brand span{background:linear-gradient(105deg,var(--strong) 15%,#ffb195 55%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-lead{font-size:clamp(1.02rem,1.5vw,1.18rem);color:var(--body);max-width:34rem;margin-bottom:1.9rem;line-height:1.6}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.85rem}
+.btn{font:700 .92rem var(--main);padding:.82rem 1.35rem;border-radius:999px;border:1px solid transparent;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;transition:transform .25s var(--ease),background .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--accent);color:#1a0b06}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+.btn-ghost:hover{border-color:var(--accent);background:var(--accent-soft)}
+.hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-top:3rem;max-width:720px}
+.hero-stats div{border-top:1px solid var(--line-strong);padding-top:.7rem}
+.hero-stats b{display:block;font-family:var(--display);font-size:1.6rem;color:var(--strong);line-height:1.1}
+.hero-stats span{font-size:.82rem;color:var(--muted)}
+@keyframes heroIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero>*{animation:heroIn .7s var(--ease) both}.hero>*:nth-child(2){animation-delay:.06s}.hero>*:nth-child(3){animation-delay:.12s}.hero>*:nth-child(4){animation-delay:.22s}.hero>*:nth-child(5){animation-delay:.32s}
+
+.guide-section,.pattern-section{margin-bottom:3.5rem;scroll-margin-top:24px}
+.section-eyebrow{font-size:.8rem;font-weight:700;color:var(--accent);margin-bottom:.4rem}
+.section-title{font-family:var(--display);font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:700;letter-spacing:-.03em;line-height:1.08;color:var(--strong);margin-bottom:.35rem}
+.section-rule{height:2px;width:64px;background:linear-gradient(90deg,var(--accent),transparent);margin:.8rem 0 1.4rem;border-radius:2px}
+.guide-section p,.pattern-body p{color:var(--body);margin-bottom:.9rem;max-width:70ch}
+.guide-section h3{font-family:var(--display);font-size:1.25rem;color:var(--strong);margin:1.8rem 0 .6rem;letter-spacing:-.01em}
+.guide-section ul{margin:0 0 1rem 1.2rem;color:var(--body)}
+.guide-section li{margin-bottom:.35rem}
+strong{color:var(--strong)}
+
+.card,.pattern-section,.anim-widget,.quiz-card,.remote-lab{background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card{padding:1.3rem 1.4rem;margin:1rem 0}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+
+/* Pattern section */
+.pattern-section{padding:0;overflow:hidden}
+.pattern-header{display:flex;gap:1.2rem;align-items:flex-start;padding:1.8rem 1.8rem 1.4rem;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(61,214,140,.06),transparent)}
+.pattern-icon{width:58px;height:58px;flex-shrink:0;border-radius:14px;display:grid;place-items:center;font:800 1.3rem var(--display);background:rgba(61,214,140,.14);color:var(--behavioral);border:1px solid rgba(61,214,140,.35)}
+.pattern-number{font-size:.8rem;font-weight:600;color:var(--muted)}
+.pattern-name{font-family:var(--display);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;letter-spacing:-.03em;color:var(--strong);line-height:1.1}
+.pattern-tagline{color:var(--body);margin-top:.3rem}
+.chip{display:inline-block;font-size:.74rem;font-weight:700;padding:.18rem .6rem;border-radius:999px;margin-right:.35rem}
+.badge-int{background:rgba(245,193,90,.14);color:var(--accent-2)}
+.badge-bh{background:rgba(61,214,140,.14);color:var(--behavioral)}
+.badge-ch{background:var(--accent-soft);color:var(--accent)}
+.pattern-body{padding:1.6rem 1.8rem .6rem}
+.pattern-step{margin-bottom:2rem}
+.step-label{display:flex;align-items:center;gap:.75rem;font-family:var(--display);font-size:1.12rem;font-weight:700;color:var(--strong);margin-bottom:.8rem}
+.step-label::after{content:'';flex:1;height:1px;background:var(--line)}
+
+.analogy{background:linear-gradient(135deg,rgba(245,193,90,.09),rgba(255,106,61,.05));border:1px solid rgba(245,193,90,.22);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:1rem;color:var(--body);font-style:italic}
+.analogy strong{font-style:normal;color:var(--analogy-strong)}
+.definition{font-family:var(--display);font-size:clamp(1.15rem,2vw,1.4rem);line-height:1.4;color:var(--strong);border-left:3px solid var(--accent);padding:.4rem 0 .4rem 1.1rem;margin:1rem 0 1.2rem;max-width:44rem}
+.callout{padding:1rem 1.2rem;border-radius:var(--radius-sm);margin:1rem 0;font-size:.93rem;max-width:72ch}
+.callout.info{background:rgba(108,182,255,.1);border-left:3px solid var(--info);color:var(--body)}
+.callout.warning{background:rgba(245,193,90,.1);border-left:3px solid var(--warning);color:var(--body)}
+.callout.danger{background:rgba(255,93,106,.09);border-left:3px solid var(--danger);color:var(--body)}
+.callout.success{background:rgba(61,214,140,.09);border-left:3px solid var(--success);color:var(--body)}
+.callout b{color:var(--strong)}
+
+.uml-diagram{font-family:var(--mono);font-size:.8rem;line-height:1.45;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-cls)}
+
+/* Code */
+.code-wrap{position:relative;margin:.6rem 0 1rem}
+.code-lang-bar{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.55rem}
+.cl-label{font-size:.78rem;color:var(--muted);margin-right:.3rem}
+.lang-tab{font:600 .8rem var(--main);padding:.4rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:36px}
+.lang-tab:hover{border-color:var(--accent)}
+.lang-tab.active{background:var(--accent);border-color:var(--accent);color:#1a0b06}
+.code-block{font-family:var(--mono);font-size:.82rem;line-height:1.6;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-var);tab-size:4}
+.code-block .kw{color:var(--k-kw)}.code-block .cls{color:var(--k-cls)}.code-block .fn{color:var(--k-fn)}
+.code-block .str{color:var(--k-str)}.code-block .cm{color:var(--k-cm);font-style:italic}.code-block .num{color:var(--k-num)}
+.code-title{font:600 .78rem var(--mono);color:var(--muted);margin-bottom:.35rem}
+.copy-btn{position:absolute;top:.5rem;right:.5rem;font:600 .74rem var(--main);padding:.3rem .7rem;border-radius:7px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--body);cursor:pointer;opacity:.85}
+.copy-btn:hover{color:var(--accent);border-color:var(--accent)}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.compare h4{font-size:.88rem;margin-bottom:.4rem}
+.bad h4{color:var(--danger)}.good h4{color:var(--success)}
+
+/* Tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:.75rem 0}
+th{padding:.6rem 1rem;text-align:left;font-weight:700;font-size:.8rem;border-bottom:2px solid var(--line-strong);color:var(--muted)}
+td{padding:.7rem 1rem;border-bottom:1px solid var(--line);vertical-align:top;color:var(--body)}
+tr:last-child td{border-bottom:none}
+.col-benefit{color:var(--success)!important}.col-cost{color:var(--warning)!important}.col-hurt{color:var(--danger)!important}
+td code{white-space:nowrap}
+.checklist{list-style:none;margin:0!important}
+.checklist li{position:relative;padding-left:1.7rem;margin-bottom:.55rem;color:var(--body)}
+.checklist li::before{content:'✓';position:absolute;left:0;top:0;color:var(--success);font-weight:700}
+
+/* Industry */
+.industry-box{border:1px solid rgba(108,182,255,.25);background:rgba(108,182,255,.06);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:.8rem}
+.industry-box .co{font-weight:700;color:var(--info);margin-bottom:.35rem}
+.industry-box p{margin:0}
+
+/* Flow rows */
+.flow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:stretch;margin:1rem 0}
+.flow-step{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem .95rem;position:relative}
+.flow-step .n{font:700 .8rem var(--mono);color:var(--accent)}
+.flow-step b{display:block;color:var(--strong);font-size:.95rem;line-height:1.3;margin:.15rem 0 .3rem}
+.flow-step span{font-size:.84rem;color:var(--body);line-height:1.45;display:block}
+.flow-step .role{margin-top:.5rem;font:600 .74rem var(--mono);color:var(--behavioral)}
+
+/* Vendor classes */
+.vendors{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;margin:1rem 0}
+.vendor{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:.65rem .75rem;font:.76rem/1.5 var(--mono);color:var(--body)}
+.vendor b{display:block;color:var(--k-cls);font-size:.84rem;border-bottom:1px solid var(--line);padding-bottom:.3rem;margin-bottom:.3rem}
+
+/* Animation */
+.anim-widget{padding:1.2rem 1.2rem .4rem;margin:.75rem 0;background:var(--panel)}
+.anim-mode-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem}
+.anim-mode-label{font-size:.8rem;color:var(--muted)}
+.anim-mode-select{font:600 1rem var(--main);padding:.45rem .7rem;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:40px}
+.anim-svg{width:100%;height:auto;display:block;user-select:none}
+.anim-box{fill:var(--panel-solid);stroke:var(--line-strong);stroke-width:1.5;transition:stroke .25s,fill .25s,opacity .25s}
+.anim-box.active{stroke:var(--accent);stroke-width:2.5;filter:drop-shadow(0 0 8px rgba(255,106,61,.45))}
+.anim-box.made{fill:rgba(61,214,140,.12);stroke:var(--success)}
+.anim-label{font:700 13px var(--main);fill:var(--ink)}
+.anim-sub{font:11px var(--main);fill:var(--muted)}
+.anim-role{font:600 10.5px var(--mono);fill:var(--behavioral)}
+.anim-edge{stroke:var(--line-strong);stroke-width:2;fill:none;stroke-linecap:round;transition:stroke .25s}
+.anim-edge.flash{stroke:var(--accent);stroke-width:2.8}
+.anim-packet{opacity:0;transition:opacity .2s}
+.anim-packet circle{fill:var(--accent)}
+.anim-packet text{font:700 11px var(--mono);fill:var(--accent-2)}
+.anim-teach{border-top:1px solid var(--line);padding:.85rem 0 .4rem;margin-top:.4rem;min-height:120px}
+.anim-teach-meta{display:flex;gap:.6rem;align-items:center;font-size:.76rem}
+.anim-phase{font-weight:700;padding:.12rem .55rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.anim-step-num{color:var(--muted)}
+.anim-teach-title{font-family:var(--display);font-weight:700;color:var(--strong);font-size:1.05rem;margin:.35rem 0 .15rem}
+.anim-caption{color:var(--body);font-size:.93rem}
+.anim-code-hint{font:.8rem var(--mono);color:var(--k-fn);margin-top:.35rem;min-height:1.2em}
+.anim-controls{display:flex;align-items:center;gap:.6rem;padding:.4rem 0 .9rem;flex-wrap:wrap}
+.anim-controls button{font:700 .85rem var(--main);padding:.55rem 1rem;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#1a0b06;cursor:pointer;min-height:40px}
+.anim-controls button.secondary{background:transparent;color:var(--accent)}
+.anim-step-dots{display:flex;gap:5px;margin-left:.25rem}
+.anim-step-dots span{width:7px;height:7px;border-radius:50%;background:var(--line-strong)}
+.anim-step-dots span.on{background:var(--accent)}
+
+.console{margin-top:.9rem;background:#07090e;color:#b9f5d0;font:.78rem/1.55 var(--mono);border-radius:10px;border:1px solid rgba(255,255,255,.08);padding:.7rem .9rem;height:170px;overflow-y:auto}
+.console .u{color:#f5c15a}.console .m{color:#7dd3fc}
+.lab-tools{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.lab-tools button{font:600 .8rem var(--main);padding:.45rem .85rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:40px}
+.lab-tools button:hover{border-color:var(--accent);color:var(--accent)}
+.lab-note{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+/* Quiz */
+.quiz-card{padding:1.35rem;margin-top:1rem;background:var(--panel)}
+.quiz-q{font-weight:600;font-size:1rem;color:var(--strong);margin-bottom:1rem}
+.quiz-options{display:flex;flex-direction:column;gap:.5rem}
+.quiz-option{text-align:left;font:500 .92rem var(--main);padding:.7rem 1rem;border-radius:var(--radius-sm);border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:44px;transition:border-color .15s,background .15s}
+.quiz-option:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft);color:var(--strong)}
+.quiz-option.correct{background:rgba(61,214,140,.12);border-color:var(--success);color:var(--success)}
+.quiz-option.wrong{background:rgba(255,93,106,.1);border-color:var(--danger);color:var(--danger)}
+.quiz-option:disabled{cursor:default}
+.quiz-explanation{margin-top:.75rem;padding:.75rem 1rem;background:var(--accent-soft);border-radius:var(--radius-sm);font-size:.88rem;color:var(--body);display:none}
+.quiz-score{font-family:var(--display);font-size:1.3rem;color:var(--strong);margin-top:1rem}
+
+.bullets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;list-style:none;margin:1rem 0!important}
+.bullets li{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem 1rem;font-size:.92rem;color:var(--body);margin:0}
+.toolbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.toolbox .card{margin:0}
+.toolbox h4{font-family:var(--display);color:var(--strong);margin-bottom:.4rem}
+.toolbox ul{margin:0 0 0 1.1rem;font-size:.9rem}
+footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padding-top:1.2rem;margin-top:3rem}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Menu cards (story) */
+.menu-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}
+.menu-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1rem 1.1rem}
+.menu-card h4{font-family:var(--display);color:var(--strong);font-size:1.05rem;line-height:1.2}
+.menu-card .ty{font:.74rem var(--mono);color:var(--k-cls);margin:.15rem 0 .6rem}
+.menu-card ul{list-style:none;margin:0!important}
+.menu-card li{display:flex;justify-content:space-between;gap:.6rem;font-size:.88rem;color:var(--body);padding:.28rem 0;border-bottom:1px dashed var(--line);margin:0!important}
+.menu-card li:last-child{border-bottom:0}
+.veg{font:700 .64rem var(--mono);color:var(--success);border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-left:.35rem;vertical-align:1px}
+.price{font-family:var(--mono);color:var(--accent-2);white-space:nowrap}
+
+/* Shared lab bits */
+.iter-lab,.tree-lab{background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.lab-row{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;margin:.5rem 0}
+.lab-row label{font-size:.8rem;color:var(--muted)}
+.lab-btn{font:600 .8rem var(--mono);padding:.45rem .8rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:40px}
+.lab-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.lab-btn.primary{background:var(--accent);border-color:var(--accent);color:#1a0b06;font-family:var(--main);font-weight:700}
+.lab-btn.primary:hover:not(:disabled){color:#1a0b06;filter:brightness(1.08)}
+.lab-btn:disabled{opacity:.4;cursor:default}
+.lab-select,.lab-input{font:500 .9rem var(--main);padding:.45rem .6rem;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:40px}
+.lab-input{width:100%}
+.lab-h{font:700 .74rem var(--main);color:var(--muted);margin:.2rem 0 .35rem}
+.console .e{color:#ff8a94}.console .d{color:#6b7385}.console .g{color:#86efac}
+.console div{white-space:pre-wrap}
+
+/* Iterator lab */
+.iter-lab{padding:1.3rem;margin:1rem 0}
+.iter-menus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.ds-card{border:1px solid var(--line);border-radius:12px;padding:.8rem;background:var(--panel);transition:border-color .25s,box-shadow .25s}
+.ds-card.current{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.ds-card h4{font-size:.9rem;color:var(--strong);line-height:1.25}
+.ds-card .ty{font:.72rem var(--mono);color:var(--k-cls);margin:.15rem 0 .6rem;overflow-wrap:anywhere}
+.ds-meta{font:.72rem var(--mono);color:var(--muted);margin-top:.5rem}
+.cell{position:relative;font-size:.78rem;line-height:1.25;padding:.42rem .5rem .42rem 2rem;border:1px solid var(--line);border-radius:8px;background:var(--code-bg);color:var(--body);margin-bottom:.3rem;transition:background .25s,border-color .25s,color .25s}
+.cell .ix{position:absolute;left:.5rem;top:.45rem;font:700 .66rem var(--mono);color:var(--muted)}
+.cell.null{color:var(--muted);font-style:italic;font-family:var(--mono)}
+.cell.cursor{border-style:dashed;border-color:var(--accent)}
+.cell.cursor::after{content:'cursor';position:absolute;right:.4rem;top:-.6rem;font:700 .58rem var(--mono);background:var(--accent);color:#1a0b06;padding:0 .3rem;border-radius:4px}
+.cell.got{background:var(--accent-soft);border-color:var(--accent);color:var(--strong)}
+.cell.end{border-style:dashed;border-color:var(--muted);text-align:center;padding-left:.5rem;font:.7rem var(--mono);color:var(--muted)}
+.bucket{display:flex;gap:.3rem;align-items:flex-start;margin-bottom:.25rem}
+.bucket .bx{font:700 .66rem var(--mono);color:var(--muted);width:1.7rem;padding-top:.45rem;flex-shrink:0}
+.bucket .chain{flex:1;display:flex;flex-direction:column;gap:.25rem}
+.bucket .nil{font:.68rem var(--mono);color:var(--muted);opacity:.55;padding-top:.4rem}
+.bucket .cell{padding-left:.5rem;margin:0}
+.bucket .cell small{display:block;font:.62rem var(--mono);color:var(--k-cls)}
+.iter-ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;margin-top:1rem}
+.loop-code{font:.76rem/1.75 var(--mono);background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:.55rem 0;overflow-x:auto}
+.loop-code div{padding:0 .75rem;white-space:pre;color:var(--k-var);border-left:3px solid transparent;transition:background .2s}
+.loop-code div.on{background:var(--accent-soft);border-left-color:var(--accent)}
+.readout{font:.76rem var(--mono);color:var(--muted);margin-top:.5rem;line-height:1.6}
+.readout b{color:var(--k-fn);font-weight:500}
+
+/* Tree lab */
+.tree-lab{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.2rem;padding:1.3rem;margin:1rem 0}
+.tree{font-size:.86rem;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.6rem;max-height:560px;overflow:auto}
+.tree ul{list-style:none;margin:0 0 0 1.05rem!important;padding-left:.55rem;border-left:1px dashed var(--line-strong)}
+.tree>ul{margin-left:0!important;border-left:0;padding-left:0}
+.tree li{margin:0!important}
+.node{display:flex;align-items:center;gap:.4rem;padding:.25rem .4rem;border-radius:8px;border:1px solid transparent;cursor:pointer;transition:background .2s,border-color .2s,opacity .2s;min-height:38px}
+.node:hover{background:var(--accent-soft)}
+.node.sel{border-color:var(--accent)}
+.node.visit{background:rgba(61,214,140,.16);border-color:var(--success)}
+.node.onstack{box-shadow:inset 3px 0 0 var(--success)}
+.node.skip{opacity:.35}
+.node .tw{width:24px;height:24px;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:.72rem;flex-shrink:0;border-radius:6px}
+.node .tw:hover{color:var(--accent)}
+.node .tw.ph{visibility:hidden}
+.node .nm{color:var(--strong);font-weight:700;flex:1;line-height:1.25}
+.node.leaf .nm{font-weight:500;color:var(--body)}
+.node .kind{font:700 .58rem var(--mono);padding:1px 5px;border-radius:4px;flex-shrink:0}
+.kind.k-menu{background:rgba(108,182,255,.16);color:var(--info)}
+.kind.k-item{background:rgba(245,193,90,.16);color:var(--accent-2)}
+.node .pbtn{font:600 .68rem var(--mono);padding:.15rem .45rem;border-radius:6px;border:1px solid var(--line-strong);background:transparent;color:var(--k-fn);cursor:pointer;min-height:30px;flex-shrink:0}
+.node .pbtn:hover{border-color:var(--success)}
+li.collapsed>ul{display:none}
+.stack-view{font:.72rem var(--mono);color:var(--muted);min-height:2.2rem;margin:.4rem 0}
+.stack-view span{display:inline-block;padding:.12rem .45rem;border-radius:6px;background:rgba(61,214,140,.12);color:var(--behavioral);margin:0 .25rem .25rem 0}
+.add-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.45rem;margin:.3rem 0 .4rem}
+.add-form .full{grid-column:1/-1}
+.chk{display:flex;align-items:center;gap:.4rem;font-size:.85rem;color:var(--body)}
+.sel-readout{font:.78rem var(--mono);color:var(--body);background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:.45rem .6rem}
+.sel-readout b{color:var(--k-cls);font-weight:500}
+.tree-lab .console{height:220px}
+.node .price{flex-shrink:0}.node .nm{overflow-wrap:anywhere}
+@media (max-width:600px){.node .kind{display:none}.tree ul{margin-left:.45rem!important;padding-left:.35rem}.node{gap:.3rem;padding:.25rem .2rem}.node .pbtn{padding:.1rem .3rem}.tree{padding:.35rem}}
+
+@media (max-width:1100px){.tree-lab{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+  #sidebar{transform:translateX(-100%);box-shadow:var(--shadow)}
+  body.nav-open #sidebar{transform:none}
+  #menu{display:block}
+  #main{margin-left:0}
+  .wrap{padding:0 1.1rem}
+  .hero{padding:5rem 1.1rem 2.5rem;min-height:auto}
+  .pattern-header,.pattern-body{padding-left:1.1rem;padding-right:1.1rem}
+  .grid-2,.grid-3,.compare,.bullets,.toolbox,.menu-cards,.iter-menus,.iter-ctl{grid-template-columns:minmax(0,1fr)}
+  .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .iter-lab,.tree-lab{padding:.9rem}
+}
+@media (max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--muted)}.stack td:empty{display:none}.pattern-header{flex-direction:column}.add-form{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="space"></div>
+<button id="menu" aria-controls="sidebar" aria-expanded="false">☰ Sections</button>
+
+<aside id="sidebar">
+  <div class="sb-head">
+    <a href="index.html" style="display:inline-block;font-size:.8rem;font-weight:600;color:var(--muted);text-decoration:none;margin-bottom:.7rem">← All lessons</a>
+    <div class="sb-kicker">Head First Design Patterns</div>
+    <div class="sb-title">Chapter 9 · Iterator &amp; Composite</div>
+    <div class="sb-sub">Well-managed collections · one lesson, one page</div>
+    <div class="sb-tools">
+      <button class="theme-btn" data-t="dark" aria-pressed="false">Dark</button>
+      <button class="theme-btn" data-t="light" aria-pressed="false">Light</button>
+    </div>
+  </div>
+  <div class="progress">
+    <div class="progress-label"><span>Progress</span><span id="prog-txt">0%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+  </div>
+  <nav id="nav"></nav>
+</aside>
+
+<main id="main">
+  <header class="hero" id="top">
+    <div class="hero-kicker">Head First Design Patterns · Chapter 9</div>
+    <div class="hero-chip">hasNext() · next() · remove() · print()</div>
+    <h1 class="hero-brand">Well-Managed <span>Collections</span></h1>
+    <p class="hero-lead">Two restaurants merge, and their menus are stored in two different data structures. The Iterator Pattern lets the waitress walk any menu without knowing how it is stored. The Composite Pattern then lets a menu hold items and whole other menus, and treats both the same way.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#s1">Start learning</a>
+      <a class="btn btn-ghost" href="#s4">Try the iterator lab</a>
+    </div>
+    <div class="hero-stats">
+      <div><b>2</b><span>patterns in one chapter</span></div>
+      <div><b>3</b><span>menus stored as array, list and map</span></div>
+      <div><b>2</b><span>methods every iterator needs: hasNext(), next()</span></div>
+      <div><b>1</b><span>new principle: one reason to change</span></div>
+    </div>
+  </header>
+
+  <div class="wrap">
+
+  <!-- S1 STORY -->
+  <section class="guide-section" id="s1">
+    <div class="section-eyebrow">Section 1 · The story</div>
+    <h2 class="section-title">The Diner and the Pancake House merge</h2>
+    <div class="section-rule"></div>
+    <p>Objectville Diner and Objectville Pancake House are becoming one business. The plan is simple: the Pancake House menu becomes the <strong>breakfast</strong> menu and the Diner menu becomes the <strong>lunch</strong> menu. The owners, Lou and Mel, agree on what a menu item looks like. They do <em>not</em> agree on how to store a whole menu.</p>
+    <ul>
+      <li><strong>Lou (Pancake House)</strong> keeps his items in an <code>ArrayList</code>, so the menu can grow whenever he invents a new pancake.</li>
+      <li><strong>Mel (Diner)</strong> keeps his items in a plain <strong>array</strong> with a fixed maximum size, because he likes knowing exactly how big his menu can get.</li>
+    </ul>
+    <p>Each of them has a lot of other code that depends on his own choice, so neither wants to rewrite anything. Both menus hand out their items through a getter, and that getter returns a <strong>different type</strong> in each class.</p>
+    <div class="menu-cards" id="menuCards"></div>
+    <h3>The part they agree on: MenuItem</h3>
+    <p>Every item has a name, a description, a vegetarian flag and a price. That class is shared, and it is the only thing the two menus have in common.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="menuItem">Copy</button><div class="code-block" data-code="menuItem" data-lang="java"></div></div>
+    <div class="compare">
+      <div><h4 style="font-size:.88rem;margin-bottom:.4rem;color:var(--info)">Lou's menu: a growable list</h4>
+        <div class="code-wrap"><div class="code-block" data-code="pancake" data-lang="java"></div></div></div>
+      <div><h4 style="font-size:.88rem;margin-bottom:.4rem;color:var(--info)">Mel's menu: a fixed-size array</h4>
+        <div class="code-wrap"><div class="code-block" data-code="diner" data-lang="java"></div></div></div>
+    </div>
+  </section>
+
+  <!-- S2 WAITRESS -->
+  <section class="guide-section" id="s2">
+    <div class="section-eyebrow">Section 2 · The problem</div>
+    <h2 class="section-title">The Java-enabled Waitress</h2>
+    <div class="section-rule"></div>
+    <p>The merged restaurant wants a Waitress object that can answer customers on demand. Her job description is short:</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Method</th><th>What it should do</th></tr></thead>
+      <tbody>
+        <tr><td><code>printMenu()</code></td><td>Print every item on both menus</td></tr>
+        <tr><td><code>printBreakfastMenu()</code></td><td>Print only the breakfast items</td></tr>
+        <tr><td><code>printLunchMenu()</code></td><td>Print only the lunch items</td></tr>
+        <tr><td><code>printVegetarianMenu()</code></td><td>Print every vegetarian item</td></tr>
+        <tr><td><code>isItemVegetarian(name)</code></td><td>Answer true or false for one item</td></tr>
+      </tbody>
+    </table></div>
+    <p>Try to write <code>printMenu()</code> against the two classes as they are. You get two loops that do the same job in two different ways: one asks a list for its <code>size()</code> and calls <code>get(i)</code>, the other reads an array's <code>length</code> and indexes it directly.</p>
+    <div class="compare">
+      <div class="bad"><h4>✗ The Waitress knows too much</h4>
+        <div class="code-wrap"><div class="code-block" data-code="waitressBad" data-lang="java"></div></div>
+      </div>
+      <div><h4 style="font-size:.88rem;margin-bottom:.4rem;color:var(--warning)">What is wrong with it</h4>
+        <ul class="checklist" style="margin-top:.2rem!important">
+          <li>She is coding to two <strong>concrete</strong> implementations, <code>PancakeHouseMenu</code> and <code>DinerMenu</code>, not to an interface.</li>
+          <li>If Mel switches from an array to a list, the Waitress must change too. The menus' storage choice has <strong>leaked</strong> into her code.</li>
+          <li>Every other method on her list (breakfast, lunch, vegetarian) repeats the same pair of loops.</li>
+          <li>A third restaurant with a third data structure means a third loop in every method.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout warning"><b>The real issue:</b> the two loops are identical in intent. Only the way of <em>stepping through</em> the collection is different. That is exactly the kind of thing the first principle in the book tells you to pull out: <strong>encapsulate what varies</strong>.</div>
+  </section>
+
+  <!-- S3 ENCAPSULATE ITERATION -->
+  <section class="guide-section" id="s3">
+    <div class="section-eyebrow">Section 3 · The fix</div>
+    <h2 class="section-title">Encapsulating the iteration</h2>
+    <div class="section-rule"></div>
+    <p>What varies is <em>how to get the next item</em>. So put that knowledge in a small object of its own, called an <strong>iterator</strong>. Each menu hands out an iterator that knows its own storage. The Waitress only ever asks two questions: <em>is there another item?</em> and <em>give me the next one</em>.</p>
+    <div class="flow">
+      <div class="flow-step"><span class="n">1</span><b>Define an Iterator interface</b><span>Two methods: <code>hasNext()</code> and <code>next()</code>.</span><div class="role">the common contract</div></div>
+      <div class="flow-step"><span class="n">2</span><b>Write one iterator per storage type</b><span>A <code>DinerMenuIterator</code> knows how to walk an array, including stopping at an empty slot.</span><div class="role">the part that varies</div></div>
+      <div class="flow-step"><span class="n">3</span><b>Each menu creates its own iterator</b><span>Add <code>createIterator()</code> to each menu and delete the getter that exposed the raw collection.</span><div class="role">a factory method</div></div>
+      <div class="flow-step"><span class="n">4</span><b>The Waitress loops once</b><span>One <code>printMenu(Iterator)</code> method works for every menu.</span><div class="role">the client</div></div>
+    </div>
+    <h3>Step 1 and 2: the interface and the array iterator</h3>
+    <p>The iterator remembers a position. <code>hasNext()</code> has to handle two ways the array can "end": the position runs past the array, or it reaches a slot that is still <code>null</code> because the menu is not full.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="iterOwn">Copy</button><div class="code-block" data-code="iterOwn" data-lang="java"></div></div>
+    <h3>Step 3: the menus hand out iterators</h3>
+    <p>Each menu gets a <code>createIterator()</code> method and loses the getter that handed out its raw collection. Mel's menu returns a <code>DinerMenuIterator</code>. Lou's menu gets a small <code>PancakeHouseMenuIterator</code> that walks the list by index. (In Section 5 we switch to Java's built-in <code>Iterator</code>, and Lou's iterator class disappears, because <code>ArrayList</code> can already make one.)</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="createIt">Copy</button><div class="code-block" data-code="createIt" data-lang="java"></div></div>
+    <h3>Step 4: one loop for the Waitress</h3>
+    <div class="compare">
+      <div class="bad"><h4>✗ Before: one loop per data structure</h4>
+        <div class="code-wrap"><div class="code-block" data-code="waitressBadShort" data-lang="java"></div></div></div>
+      <div class="good"><h4>✓ After: one loop for every menu</h4>
+        <div class="code-wrap"><div class="code-block" data-code="waitressGood" data-lang="java"></div></div></div>
+    </div>
+    <div class="callout success"><b>Notice what moved.</b> The array indexing and the <code>null</code> check now live inside <code>DinerMenuIterator</code>. The Waitress no longer knows whether a menu is an array, a list or anything else. She only knows <code>Iterator</code>.</div>
+  </section>
+
+  <!-- PATTERN 1: ITERATOR -->
+  <section class="pattern-section" id="p-iterator">
+    <div class="pattern-header">
+      <div class="pattern-icon">It</div>
+      <div>
+        <div class="pattern-number">Behavioral Pattern · Chapter 9 · 1 of 2</div>
+        <h2 class="pattern-name">Iterator Pattern</h2>
+        <div class="pattern-tagline">Step through any collection one element at a time, without seeing how the collection is stored.</div>
+        <div style="margin-top:.55rem">
+          <span class="chip badge-int">Beginner–Intermediate</span><span class="chip badge-bh">Behavioral</span><span class="chip badge-ch">Also known as Cursor</span>
+        </div>
+      </div>
+    </div>
+    <div class="pattern-body">
+      <div class="pattern-step">
+        <div class="step-label">① What Is It?</div>
+        <div class="analogy"><strong>A museum tour guide.</strong> You don't need the floor plan or the storage room layout. You tell the front desk you want a tour, and they give you a guide. From then on you only ask two things: "Is there more to see?" and "Show me the next one." A different museum can be laid out completely differently and your questions stay the same.</div>
+        <div class="definition">The Iterator Pattern provides a way to access the elements of an aggregate object sequentially without exposing its underlying representation.</div>
+        <p>An <strong>aggregate</strong> is just any object that holds a group of other objects: a menu, a list, a tree, a result set. The pattern gives that group a <code>createIterator()</code> method, and the returned iterator takes over the job of walking through the elements.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">② The Problem It Solves</div>
+        <p>Clients that loop over a collection end up depending on how it is stored: indexes for arrays, <code>get(i)</code> for lists, keys and values for maps. Change the storage and every loop breaks. Collections that are stored differently can't be handled by the same client code, so the code multiplies.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">③ The Solution</div>
+        <p>Move the traversal out of the client and out of the collection, into a separate <strong>iterator</strong> object with a small common interface. Each collection creates the iterator that fits its own storage. Clients loop with <code>hasNext()</code> and <code>next()</code> and can treat every collection the same way, which is polymorphic iteration.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">④ Structure</div>
+<div class="uml-diagram">+------------------+                      +-------------------------+
+|  &lt;&lt;interface&gt;&gt;   |        Client        |     &lt;&lt;interface&gt;&gt;       |
+|    Aggregate     |&lt;------ (Waitress) ---&gt;|        Iterator         |
+|------------------|                      |-------------------------|
+| createIterator() |                      | hasNext()               |
++--------+---------+                      | next()                  |
+         ^ implements                     | remove()   {optional}   |
+         |                                +------------+------------+
++--------+-----------+                                 ^ implements
+| ConcreteAggregate  |     creates                     |
+|--------------------|- - - - - - - - - - +------------+------------+
+| createIterator() { |                    |    ConcreteIterator     |
+|   return new       |                    |-------------------------|
+|   ConcreteIterator |                    | position                |
+|   (this) }         |                    | hasNext()  next()       |
++--------------------+                    +-------------------------+
+   DinerMenu, CafeMenu                       DinerMenuIterator</div>
+        <div class="scroll"><table class="stack" style="margin-top:1rem">
+          <thead><tr><th>Participant</th><th>Responsibility</th><th>In the book</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Aggregate</strong></td><td>A common interface for collections, so the client is decoupled from each concrete collection</td><td><code>Menu</code></td></tr>
+            <tr><td><strong>ConcreteAggregate</strong></td><td>Holds the objects and returns an iterator that can walk them</td><td><code>DinerMenu</code>, <code>PancakeHouseMenu</code>, <code>CafeMenu</code></td></tr>
+            <tr><td><strong>Iterator</strong></td><td>The interface every iterator implements</td><td><code>java.util.Iterator</code></td></tr>
+            <tr><td><strong>ConcreteIterator</strong></td><td>Tracks the current position and knows how to move through one kind of storage</td><td><code>DinerMenuIterator</code></td></tr>
+            <tr><td><strong>Client</strong></td><td>Works only with the two interfaces</td><td><code>Waitress</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">▶ See It In Action</div>
+        <div class="anim-widget" id="itAnim"></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑤ Code</div>
+        <div class="code-lang-bar" id="itLang"><span class="cl-label">Language:</span></div>
+        <div class="code-wrap"><button class="copy-btn" data-copy="it">Copy</button><div class="code-block" id="itCode"></div></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑥ Real Industry Example</div>
+        <div class="industry-box"><div class="co">Java collections and the for-each loop</div>
+          <p>Every <code>Collection</code> returns a <code>java.util.Iterator</code>. The enhanced <code>for</code> loop is compiled into <code>hasNext()</code>/<code>next()</code> calls on any <code>Iterable</code>, so the same loop syntax works for lists, sets and queues.</p></div>
+        <div class="industry-box"><div class="co">Python and JavaScript iteration protocols</div>
+          <p>Python's <code>for</code> calls <code>__iter__()</code> and then <code>__next__()</code> until <code>StopIteration</code>. JavaScript's <code>for...of</code> asks for <code>[Symbol.iterator]()</code> and calls <code>next()</code> until <code>done</code> is true. Generators are a short way to write iterators in both.</p></div>
+        <div class="industry-box"><div class="co">Database cursors and paginated APIs</div>
+          <p>A database cursor hands back rows one at a time without exposing how the result is buffered. Cursor-based pagination in web APIs does the same across network calls: "give me the next page after this token".</p></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑦ Trade-offs</div>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th class="col-benefit">✓ Benefit</th><th class="col-cost">⚠ Cost</th><th class="col-hurt">When it hurts</th></tr></thead>
+          <tbody>
+            <tr><td>Clients never see the collection's storage, so it can change freely</td><td>One more class per kind of collection (unless the language provides it)</td><td>A tiny private array used in one method; a plain loop is clearer</td></tr>
+            <tr><td>One loop works for every collection (polymorphic iteration)</td><td>Iterators usually promise no particular order</td><td>Code that relies on the order a hash map happens to return</td></tr>
+            <tr><td>The collection keeps one job: managing its elements</td><td>Changing the collection while iterating needs care</td><td>Adding to a list mid-loop: Java throws <code>ConcurrentModificationException</code></td></tr>
+            <tr><td>Several iterators can walk the same collection at once</td><td>A sequential iterator gives no random access</td><td>Algorithms that jump around by index</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑧ When to Use It</div>
+        <ul class="checklist">
+          <li>You want to hide how a collection is stored from the code that loops over it</li>
+          <li>You have several collections stored in different ways and want one loop for all of them</li>
+          <li>You want to offer more than one way to walk a collection (forward, filtered, depth-first)</li>
+          <li>You want to plug your own class into a language's <code>for</code> loop</li>
+        </ul>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑨ Quick Quiz</div>
+        <div id="itQuiz"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S4 ITERATOR LAB -->
+  <section class="guide-section" id="s4" style="margin-top:3.5rem">
+    <div class="section-eyebrow">Section 4 · Walk the menus yourself</div>
+    <h2 class="section-title">Iterator lab</h2>
+    <div class="section-rule"></div>
+    <p>Three menus, three storage choices: Lou's <strong>ArrayList</strong>, Mel's fixed <strong>array</strong> with an empty slot, and the café's <strong>HashMap</strong>, drawn as buckets. Pick a menu, call <code>createIterator()</code>, then step with <code>hasNext()</code> and <code>next()</code>. The dashed box is the iterator's cursor. The Waitress code on the right never changes. Only the iterator class does.</p>
+    <div class="iter-lab">
+      <div class="iter-menus" id="iterMenus"></div>
+      <div class="iter-ctl">
+        <div>
+          <div class="lab-h">Waitress · printMenu(Iterator it)</div>
+          <div class="loop-code" id="loopCode"></div>
+          <div class="readout" id="iterReadout"></div>
+        </div>
+        <div>
+          <div class="lab-row">
+            <label for="iterMenu">Menu</label>
+            <select class="lab-select" id="iterMenu">
+              <option value="pancake">PancakeHouseMenu (ArrayList)</option>
+              <option value="diner">DinerMenu (array)</option>
+              <option value="cafe">CafeMenu (HashMap)</option>
+            </select>
+          </div>
+          <div class="lab-row">
+            <button class="lab-btn" id="itCreate">createIterator()</button>
+            <button class="lab-btn" id="itHas">hasNext()</button>
+            <button class="lab-btn" id="itNext">next()</button>
+            <button class="lab-btn" id="itRemove">remove()</button>
+          </div>
+          <div class="lab-row">
+            <button class="lab-btn primary" id="itRun">▶ Waitress.printMenu() for all three</button>
+            <button class="lab-btn" id="itReset">Reset menus</button>
+          </div>
+          <div class="console" id="iterConsole" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="lab-note">Try this: call <code>remove()</code> before any <code>next()</code> and you get an <code>IllegalStateException</code>, just as in Java. Call <code>next()</code> after <code>hasNext()</code> returns false and you get <code>NoSuchElementException</code>. Notice that the HashMap hands back its items in bucket order, not the order they were added.</div>
+    </div>
+  </section>
+
+  <!-- S5 JAVA ITERATOR + SRP -->
+  <section class="guide-section" id="s5">
+    <div class="section-eyebrow">Section 5 · Cleaning up</div>
+    <h2 class="section-title">java.util.Iterator and one reason to change</h2>
+    <div class="section-rule"></div>
+    <h3>Switch to java.util.Iterator</h3>
+    <p>Java already ships an <code>Iterator</code> interface with the same two methods, plus a third: <code>remove()</code>, which deletes the item that the last <code>next()</code> returned. Using the built-in interface means Lou's list iterator and Mel's array iterator now share a type, and the hand-written interface can be deleted.</p>
+    <p><code>remove()</code> is a <strong>default</strong> method. If you do not override it, it throws <code>UnsupportedOperationException</code>. That is a perfectly valid choice: not every collection should let callers delete from it while looping. If you do support it, think about what happens when two loops share the collection at once.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="javaIt">Copy</button><div class="code-block" data-code="javaIt" data-lang="java"></div></div>
+    <h3>Give the menus a common interface</h3>
+    <p>The Waitress still names the two concrete menu classes in her fields. Give them a tiny <code>Menu</code> interface with one method, <code>createIterator()</code>, and she can program to interfaces on both sides: <code>Menu</code> for the collections, <code>Iterator</code> for the walking.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="menuIface">Copy</button><div class="code-block" data-code="menuIface" data-lang="java"></div></div>
+
+    <h3>Design principle: Single Responsibility</h3>
+    <p>Why not just have each menu loop over itself? Because then a menu would have two jobs: managing its items, and walking through them. Each job is a separate reason for the class to change. If the storage changes, it must change. If the walking order changes, it must change again.</p>
+    <div class="definition">A class should have only one reason to change.</div>
+    <p>Every responsibility is an area of possible change, and every change is a chance to introduce a bug. The Iterator Pattern puts the walking in the iterator, so the collection keeps one responsibility. This is easy to say and hard to do: we naturally lump related behaviors together, so you have to watch for classes that change for more than one kind of reason as the system grows.</p>
+    <div class="grid-2">
+      <div class="card" style="margin:0"><h4 style="font-family:var(--display);color:var(--strong);margin-bottom:.4rem">Cohesion</h4>
+        <p style="margin:0;font-size:.93rem">Cohesion measures how closely the parts of a class support a single purpose. A class built around a set of related functions has <strong>high cohesion</strong>. A class that gathers unrelated functions has <strong>low cohesion</strong>.</p></div>
+      <div class="card" style="margin:0"><h4 style="font-family:var(--display);color:var(--strong);margin-bottom:.4rem">How they relate</h4>
+        <p style="margin:0;font-size:.93rem">Cohesion is the broader idea. Classes that follow the Single Responsibility Principle tend to be highly cohesive, and are easier to maintain than classes that juggle several jobs.</p></div>
+    </div>
+    <div class="scroll"><table class="stack" style="margin-top:1rem">
+      <thead><tr><th>Class</th><th>Methods</th><th>Cohesion</th></tr></thead>
+      <tbody>
+        <tr><td><code>Game</code></td><td>login, signup, move, fire, rest, getHighScore, getName</td><td class="col-hurt">Low: accounts, actions and scores all in one place</td></tr>
+        <tr><td><code>PlayerActions</code></td><td>move, fire, rest</td><td class="col-benefit">High: everything is about what the player does</td></tr>
+        <tr><td><code>Player</code></td><td>getHighScore, getName</td><td class="col-benefit">High: everything is about the player's data</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- S6 ITERABLE + CAFE -->
+  <section class="guide-section" id="s6">
+    <div class="section-eyebrow">Section 6 · Iterable, for-each and a third menu</div>
+    <h2 class="section-title">The café joins, with a HashMap</h2>
+    <div class="section-rule"></div>
+    <h3>Meet Iterable</h3>
+    <p>Java has a second interface that matters here. A class that implements <code>Iterable</code> promises an <code>iterator()</code> method. Every Java <code>Collection</code> is <code>Iterable</code>, and anything <code>Iterable</code> works in the enhanced <code>for</code> loop and with the <code>forEach()</code> method.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="iterable">Copy</button><div class="code-block" data-code="iterable" data-lang="java"></div></div>
+    <div class="callout danger"><b>Arrays are not Iterable.</b> A Java array can go in a for-each loop, but it does not implement <code>Iterable</code>, so you cannot pass Mel's array to a method that takes an <code>Iterable</code>. That is why the chapter keeps its own <code>createIterator()</code> on each menu instead of relying on <code>Iterable</code>. The pattern still works; the language feature just doesn't reach arrays.</div>
+
+    <h3>Objectville Café</h3>
+    <p>The merged company buys a café to handle dinner. Its menu class stores items in a <code>HashMap</code>, keyed by item name. To fit into the framework it needs three small changes: implement <code>Menu</code>, delete the getter that leaked the map, and add <code>createIterator()</code>. A map is not a collection of items, but its <code>values()</code> view is, and that view can produce an iterator.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="cafe">Copy</button><div class="code-block" data-code="cafe" data-lang="java"></div></div>
+    <h3>The Waitress with any number of menus</h3>
+    <p>Adding a third menu to the Waitress still means a new field, a new constructor argument and a new call. Hand her a <strong>list of menus</strong> instead and she loops over the list, then loops over each menu's iterator. New restaurants no longer change her code at all.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="waitressList">Copy</button><div class="code-block" data-code="waitressList" data-lang="java"></div></div>
+  </section>
+
+  <!-- S7 SUBMENUS -->
+  <section class="guide-section" id="s7">
+    <div class="section-eyebrow">Section 7 · Just when it was going well</div>
+    <h2 class="section-title">The Diner wants a dessert submenu</h2>
+    <div class="section-rule"></div>
+    <p>The next request breaks the design. The Diner wants a <strong>dessert menu inside its lunch menu</strong>. Mel's array holds <code>MenuItem</code> objects, and a dessert menu is not a <code>MenuItem</code>, so it does not fit. A list of iterators can't express it either: a menu now contains items <em>and</em> other menus, which may contain more menus.</p>
+    <div class="flow">
+      <div class="flow-step"><span class="n">!</span><b>A flat list is not enough</b><span>Menus can now nest, so the structure is a <strong>tree</strong>, not a list.</span></div>
+      <div class="flow-step"><span class="n">!</span><b>Mixed contents</b><span>One menu holds both menu items and whole submenus.</span></div>
+      <div class="flow-step"><span class="n">!</span><b>One way to walk it</b><span>The Waitress still wants to print everything, or just one submenu, with the same code.</span></div>
+      <div class="flow-step"><span class="n">!</span><b>Room to grow</b><span>Some menus will grow, and new kinds of submenu will appear.</span></div>
+    </div>
+    <div class="callout info"><b>Time to refactor.</b> When a design keeps fighting new requirements, patching it gets more expensive than reshaping it. The new shape is a tree of menus and items, and the pattern for treating that tree consistently is <strong>Composite</strong>.</div>
+  </section>
+
+  <!-- PATTERN 2: COMPOSITE -->
+  <section class="pattern-section" id="p-composite">
+    <div class="pattern-header">
+      <div class="pattern-icon" style="background:rgba(108,182,255,.14);color:var(--info);border-color:rgba(108,182,255,.35)">Co</div>
+      <div>
+        <div class="pattern-number">Structural Pattern · Chapter 9 · 2 of 2</div>
+        <h2 class="pattern-name">Composite Pattern</h2>
+        <div class="pattern-tagline">Build trees out of single objects and groups, then treat a whole group exactly like a single object.</div>
+        <div style="margin-top:.55rem">
+          <span class="chip badge-int">Intermediate</span><span class="chip" style="background:rgba(108,182,255,.14);color:var(--info)">Structural</span><span class="chip badge-ch">Part-whole hierarchies</span>
+        </div>
+      </div>
+    </div>
+    <div class="pattern-body">
+      <div class="pattern-step">
+        <div class="step-label">① What Is It?</div>
+        <div class="analogy"><strong>Folders and files.</strong> Ask a file for its size and it answers. Ask a folder for its size and it asks each thing inside, some of which are folders that ask their own contents, then it adds up the answers. You use the same "size?" question either way and never care which one you are holding.</div>
+        <div class="definition">The Composite Pattern allows you to compose objects into tree structures to represent part-whole hierarchies. Composite lets clients treat individual objects and compositions of objects uniformly.</div>
+        <p>In the menu tree, a <code>Menu</code> is a <strong>composite</strong>: a node that has children. A <code>MenuItem</code> is a <strong>leaf</strong>: a node with no children. Both share one <strong>component</strong> type, so the Waitress can call <code>print()</code> on the whole restaurant, one menu, or one item.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">② The Problem It Solves</div>
+        <p>When some objects contain other objects, client code fills up with type checks: "if this is a group, loop over its children, else handle the single thing." Every new operation repeats that branching, and nesting deeper means more of it.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">③ The Solution</div>
+        <p>Give leaves and composites a common <strong>Component</strong> interface. A leaf does the operation itself. A composite does the operation by passing it on to each child, which may be a leaf or another composite. The recursion takes care of any depth, and the client only talks to <code>Component</code>.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">④ Structure</div>
+<div class="uml-diagram">+----------+        +-----------------------------+
+|  Client  |------->|   Component  {abstract}     |
+| Waitress |        |-----------------------------|&lt;-----------------+
++----------+        | operation()      print()    |                  |
+                    | add(Component)              |                  |
+                    | remove(Component)           |                  | children
+                    | getChild(int)               |                  | (0..*)
+                    +--------------+--------------+                  |
+                                   ^ extends                         |
+                   +---------------+----------------+                |
+                   |                                |                |
+         +---------+----------+        +------------+-------------+  |
+         |       Leaf         |        |        Composite         |--+
+         |--------------------|        |--------------------------|
+         | operation()        |        | add() remove() getChild()|
+         |  does the work     |        | operation(): for each    |
+         +--------------------+        |   child: child.operation |
+              MenuItem                 +--------------------------+
+                                                  Menu</div>
+        <div class="scroll"><table class="stack" style="margin-top:1rem">
+          <thead><tr><th>Participant</th><th>Responsibility</th><th>In the book</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Component</strong></td><td>The shared interface for every object in the tree, with sensible defaults for child management</td><td><code>MenuComponent</code></td></tr>
+            <tr><td><strong>Leaf</strong></td><td>Has no children; implements the operations directly</td><td><code>MenuItem</code></td></tr>
+            <tr><td><strong>Composite</strong></td><td>Stores child components, implements child management, and forwards operations to its children</td><td><code>Menu</code></td></tr>
+            <tr><td><strong>Client</strong></td><td>Works with any part of the tree through the Component interface</td><td><code>Waitress</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">▶ See It In Action</div>
+        <div class="anim-widget" id="coAnim"></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑤ Code</div>
+        <div class="code-lang-bar" id="coLang"><span class="cl-label">Language:</span></div>
+        <div class="code-wrap"><button class="copy-btn" data-copy="co">Copy</button><div class="code-block" id="coCode"></div></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑥ Real Industry Example</div>
+        <div class="industry-box"><div class="co">UI component trees</div>
+          <p>In Java Swing a <code>JPanel</code> holds buttons and other panels, and <code>paint()</code> on a window paints the whole tree. The browser DOM and React component trees work the same way: render a parent and its children render too.</p></div>
+        <div class="industry-box"><div class="co">File systems</div>
+          <p>Directories contain files and directories. Commands like <code>du</code> or <code>rm -r</code> apply one operation to a file or a whole subtree without caring which it was given.</p></div>
+        <div class="industry-box"><div class="co">Compilers and graphics</div>
+          <p>A syntax tree has expression nodes made of smaller expressions, and evaluating a node evaluates its children. Scene graphs in game engines group shapes so that moving a group moves everything inside it.</p></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑦ Trade-offs</div>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th class="col-benefit">✓ Benefit</th><th class="col-cost">⚠ Cost</th><th class="col-hurt">When it hurts</th></tr></thead>
+          <tbody>
+            <tr><td>Clients treat one object and a whole group the same way; no type checks</td><td>The component interface has methods that make no sense for leaves</td><td>Calling <code>add()</code> on a leaf compiles fine and only fails at runtime</td></tr>
+            <tr><td>New kinds of leaf or composite fit in without changing clients</td><td>Hard to restrict what may go inside a composite</td><td>"A dessert menu may hold only desserts" needs extra runtime checks</td></tr>
+            <tr><td>Recursion handles any depth of nesting for free</td><td>Operations on the root touch every node</td><td>Very large trees where you print or total everything on each request</td></tr>
+            <tr><td>Simple to add operations that run over the whole tree</td><td>The component carries two responsibilities: the hierarchy and the item behavior</td><td>When safety matters more than uniformity (see Section 10)</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑧ When to Use It</div>
+        <ul class="checklist">
+          <li>Your objects form a tree: groups that contain single items and other groups</li>
+          <li>You want clients to ignore the difference between a single object and a group</li>
+          <li>You want an operation on a group to apply to everything inside it</li>
+          <li>The depth of nesting is not known in advance</li>
+        </ul>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑨ Quick Quiz</div>
+        <div id="coQuiz"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S8 BUILD COMPOSITE -->
+  <section class="guide-section" id="s8" style="margin-top:3.5rem">
+    <div class="section-eyebrow">Section 8 · Building the menu tree</div>
+    <h2 class="section-title">MenuComponent, MenuItem and Menu</h2>
+    <div class="section-rule"></div>
+    <h3>Step 1: The component, with defaults that refuse</h3>
+    <p><code>MenuComponent</code> is an abstract class rather than an interface, so it can give every method a default body. Leaves and composites each support only some of the methods. The defaults throw <code>UnsupportedOperationException</code>, and each subclass overrides only the methods that make sense for it.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="component">Copy</button><div class="code-block" data-code="component" data-lang="java"></div></div>
+    <h3>Step 2: The leaf</h3>
+    <p><code>MenuItem</code> keeps its fields and getters, and its <code>print()</code> prints one line. It does not override <code>add()</code> or <code>getChild()</code>, so asking a menu item for children throws.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="leaf">Copy</button><div class="code-block" data-code="leaf" data-lang="java"></div></div>
+    <h3>Step 3: The composite</h3>
+    <p><code>Menu</code> holds a list of <code>MenuComponent</code>, so one list can hold items and submenus side by side. Its <code>print()</code> prints a heading and then calls <code>print()</code> on each child. That single loop is the whole trick: if a child is a menu, the call recurses into it.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="composite">Copy</button><div class="code-block" data-code="composite" data-lang="java"></div></div>
+    <h3>Step 4: The Waitress and the test drive</h3>
+    <p>The Waitress shrinks to almost nothing. She holds one top-level component and calls <code>print()</code> on it. To add the dessert menu, build it like any other menu and <code>add()</code> it to the Diner menu.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="waitressComp">Copy</button><div class="code-block" data-code="waitressComp" data-lang="java"></div></div>
+    <div class="callout success"><b>Recursion does the walking.</b> Nobody wrote a loop that knows about dessert menus. <code>allMenus.print()</code> calls <code>print()</code> on the Diner menu, which prints its items and then calls <code>print()</code> on the dessert menu, which prints its own items.</div>
+  </section>
+
+  <!-- S9 TREE LAB -->
+  <section class="guide-section" id="s9">
+    <div class="section-eyebrow">Section 9 · Grow the tree</div>
+    <h2 class="section-title">Composite menu lab</h2>
+    <div class="section-rule"></div>
+    <p>This is the menu tree from the chapter. Click any node to select it, then add a menu item or a whole submenu to it. Press <code>print()</code> on any row to watch the call travel down the tree: green rows are on the call stack, and the console prints what each node prints. Use the vegetarian filter to run the same traversal but print only vegetarian items.</p>
+    <div class="tree-lab">
+      <div>
+        <div class="lab-h">MenuComponent tree · click a row to select it</div>
+        <div class="tree" id="tree"></div>
+      </div>
+      <div>
+        <div class="lab-h">Selected component</div>
+        <div class="sel-readout" id="selReadout"></div>
+        <div class="lab-h" style="margin-top:.8rem">Add a child to the selected menu</div>
+        <div class="add-form">
+          <select class="lab-select" id="addKind" aria-label="Kind of component to add">
+            <option value="item">new MenuItem(...)</option>
+            <option value="menu">new Menu(...)</option>
+          </select>
+          <input class="lab-input" id="addPrice" type="number" step="0.01" min="0" value="2.49" aria-label="Price">
+          <input class="lab-input full" id="addName" type="text" value="Lemon Tart" aria-label="Name" maxlength="40">
+          <label class="chk full"><input type="checkbox" id="addVeg" checked> vegetarian</label>
+        </div>
+        <div class="lab-row">
+          <button class="lab-btn primary" id="addBtn">add()</button>
+          <button class="lab-btn" id="removeBtn">remove() selected</button>
+        </div>
+        <div class="lab-h" style="margin-top:.6rem">Traverse from the selected node</div>
+        <div class="lab-row">
+          <button class="lab-btn" id="printSel">print()</button>
+          <button class="lab-btn" id="vegSel">vegetarian only</button>
+          <button class="lab-btn" id="stopTrav">Stop</button>
+          <select class="lab-select" id="travSpeed" aria-label="Traversal speed">
+            <option value="420">Animated</option>
+            <option value="900">Slow</option>
+            <option value="0">Instant</option>
+          </select>
+        </div>
+        <div class="stack-view" id="stackView" aria-live="polite"></div>
+        <div class="console" id="treeConsole" aria-live="polite"></div>
+        <div class="lab-row"><button class="lab-btn" id="resetTree">Reset tree</button><button class="lab-btn" id="expandAll">Expand all</button></div>
+        <div class="lab-note">Select a <em>menu item</em> and press add(): the leaf inherits <code>MenuComponent</code>'s default and throws <code>UnsupportedOperationException</code>. That is the transparency trade-off from Section 10, live.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S10 TRANSPARENCY / SAFETY -->
+  <section class="guide-section" id="s10">
+    <div class="section-eyebrow">Section 10 · Design trade-offs</div>
+    <h2 class="section-title">Transparency versus safety</h2>
+    <div class="section-rule"></div>
+    <p>A sharp reader will object: <code>MenuComponent</code> both manages a hierarchy <em>and</em> does menu-item work. Isn't that two responsibilities, right after we learned that a class should have only one?</p>
+    <p>Yes, and on purpose. Putting the child-management methods and the leaf methods in one component type buys <strong>transparency</strong>: the client can't tell, and doesn't need to tell, whether it holds a leaf or a composite. The price is some <strong>safety</strong>: nothing stops a client from calling <code>add()</code> on a menu item, and that mistake shows up only at runtime.</p>
+    <div class="compare">
+      <div><h4 style="font-size:.88rem;margin-bottom:.4rem;color:var(--info)">Transparent (the book's choice)</h4>
+        <div class="code-wrap"><div class="code-block" data-code="transparent" data-lang="java"></div></div></div>
+      <div><h4 style="font-size:.88rem;margin-bottom:.4rem;color:var(--warning)">Safe (the other direction)</h4>
+        <div class="code-wrap"><div class="code-block" data-code="safe" data-lang="java"></div></div></div>
+    </div>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th></th><th>Transparent</th><th>Safe</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Where add()/remove() live</strong></td><td>On the shared component</td><td>Only on the composite</td></tr>
+        <tr><td><strong>Client code</strong></td><td>Uniform; no type checks</td><td>Needs <code>instanceof</code> or a cast to add children</td></tr>
+        <tr><td><strong>Misuse caught</strong></td><td>At runtime (exception or no-op)</td><td>At compile time</td></tr>
+        <tr><td><strong>Single Responsibility</strong></td><td>Bent: the component has two jobs</td><td>Kept: each type has one job</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout warning"><b>A judgment call, not a rule.</b> Principles guide designs; they don't replace thinking. Here the book deliberately bends the Single Responsibility Principle because uniform treatment is worth more for menus. Look at what you need, then choose the balance between transparency and safety.</div>
+
+    <h3>Iterating over a composite (briefly)</h3>
+    <p>What if the Waitress wants to <em>loop</em> over the whole tree instead of calling <code>print()</code>, for example to filter vegetarian items herself? The two patterns combine. A <strong>composite iterator</strong> walks the tree depth-first by keeping a stack of iterators: when the current item is a menu, it pushes that menu's iterator and keeps going.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="compIter">Copy</button><div class="code-block" data-code="compIter" data-lang="java"></div></div>
+    <div class="callout info"><b>Null iterator:</b> a leaf has nothing to iterate over. Rather than returning <code>null</code> and forcing every caller to check, return an iterator whose <code>hasNext()</code> always returns false. It is the same Null Object idea as <code>NoCommand</code> in Chapter 6.</div>
+  </section>
+
+  <!-- S11 WRAP -->
+  <section class="guide-section" id="s11">
+    <div class="section-eyebrow">Section 11 · Tools for your design toolbox</div>
+    <h2 class="section-title">Bullet points</h2>
+    <div class="section-rule"></div>
+    <ul class="bullets" id="bullets"></ul>
+    <h3>Where Iterator and Composite sit in your toolbox</h3>
+    <div class="toolbox">
+      <div class="card"><h4>OO basics</h4><ul><li>Abstraction</li><li>Encapsulation</li><li>Polymorphism</li><li>Inheritance</li></ul></div>
+      <div class="card"><h4>OO principles used here</h4><ul><li>Encapsulate what varies</li><li>Program to interfaces, not implementations</li><li>Strive for loosely coupled designs</li><li><b>New:</b> a class should have only one reason to change</li></ul></div>
+      <div class="card"><h4>Related patterns</h4><ul><li><b>Factory Method</b>: <code>createIterator()</code> is one</li><li><b>Command</b>: a macro command is a composite</li><li><b>Decorator</b>: also wraps components, but adds behavior to one</li><li><b>Null Object</b>: the null iterator</li></ul></div>
+    </div>
+  </section>
+
+  <!-- S12 QUIZ -->
+  <section class="guide-section" id="s12">
+    <div class="section-eyebrow">Section 12 · Practice</div>
+    <h2 class="section-title">Chapter quiz</h2>
+    <div class="section-rule"></div>
+    <p>Ten questions covering both patterns. Your score updates as you answer.</p>
+    <div id="masterQuiz"></div>
+    <div class="quiz-score" id="score">Score: 0 / 10</div>
+    <footer>Study notes for Chapter 9 of <em>Head First Design Patterns</em>, 2nd edition, by Eric Freeman and Elisabeth Robson (O'Reilly, 2020). The scenarios and class names follow the book; the explanations and code are original, and the Python, C++ and JavaScript versions are translations.</footer>
+  </section>
+  </div>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Theme ---------- */
+const root = document.documentElement;
+const setTheme = t => {
+  root.dataset.theme = t;
+  document.querySelectorAll('.theme-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+  try { localStorage.setItem('ch9-theme', t); } catch (e) {}
+};
+let saved = null; try { saved = localStorage.getItem('ch9-theme'); } catch (e) {}
+setTheme(saved || root.dataset.theme || 'dark');
+document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)));
+
+/* ---------- Nav ---------- */
+const NAV = [
+  ['Start', [['top','Overview','']]],
+  ['The story', [['s1','The merger','st'],['s2','The Waitress problem','st'],['s3','Encapsulating iteration','st']]],
+  ['Pattern 1', [['p-iterator','Iterator Pattern','bh'],['s4','Iterator lab','ex']]],
+  ['Iterator in Java', [['s5','java.util.Iterator & SRP','st'],['s6','Iterable & the café','st']]],
+  ['Pattern 2', [['s7','Dessert submenus','st'],['p-composite','Composite Pattern','sp'],['s8','Building the menu tree','st'],['s9','Composite menu lab','ex'],['s10','Transparency vs safety','sp']]],
+  ['Wrap-up', [['s11','Bullet points & toolbox','st'],['s12','Chapter quiz','qz']]]
+];
+const tag = {st:['b-st','HF'],bh:['b-bh','BH'],sp:['b-st','ST'],ex:['b-ex','LAB'],qz:['b-qz','QZ']};
+$('#nav').innerHTML = NAV.map(([g, items]) => `<div class="nav-section">${g}</div>` + items.map(([id, t, k]) =>
+  `<a class="nav-link" href="#${id}" data-id="${id}"><span class="nav-dot"></span>${t}${k ? `<span class="nav-badge ${tag[k][0]}">${tag[k][1]}</span>` : ''}</a>`).join('')).join('');
+const ids = NAV.flatMap(g => g[1].map(i => i[0]));
+let visited = new Set();
+try { visited = new Set(JSON.parse(localStorage.getItem('ch9-visited') || '[]')); } catch (e) {}
+const paint = () => {
+  document.querySelectorAll('.nav-link').forEach(a => a.querySelector('.nav-dot').classList.toggle('visited', visited.has(a.dataset.id)));
+  const pct = Math.round(100 * ids.filter(i => visited.has(i)).length / ids.length);
+  $('#prog').style.width = pct + '%'; $('#prog-txt').textContent = pct + '%';
+};
+const navObs = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const id = e.target.id;
+    document.querySelectorAll('.nav-link').forEach(a => a.classList.toggle('active', a.dataset.id === id));
+    visited.add(id);
+    try { localStorage.setItem('ch9-visited', JSON.stringify([...visited])); } catch (err) {}
+    paint();
+  });
+}, {rootMargin: '-35% 0px -55% 0px'});
+ids.forEach(i => { const el = document.getElementById(i); if (el) navObs.observe(el); });
+paint();
+const menu = $('#menu');
+menu.addEventListener('click', () => { const o = document.body.classList.toggle('nav-open'); menu.setAttribute('aria-expanded', o); });
+$('#nav').addEventListener('click', e => { if (e.target.closest('a')) { document.body.classList.remove('nav-open'); menu.setAttribute('aria-expanded', false); } });
+
+/* ---------- Highlighter ---------- */
+const KW = {
+  java: 'public private protected class interface implements extends void new return if else for int static final null this import throws throw try catch while boolean double abstract default super true false',
+  pseudo: 'interface class implements extends abstract new return if else for each in while throw and',
+  python: 'from import class def return if else elif for in None self pass and not or lambda True False raise is while',
+  cpp: 'include class public private protected virtual void override return if else for int new const auto std using struct nullptr default explicit bool double static throw while',
+  js: 'class constructor return if else for of new const let this extends null super throw while'
+};
+const kwSets = Object.fromEntries(Object.entries(KW).map(([k, v]) => [k, new Set(v.split(' '))]));
+const hl = (src, lang) => {
+  const kws = kwSets[lang] || kwSets.java;
+  const cm = lang === 'python' ? '#.*' : '\\/\\/.*';
+  const re = new RegExp(`(${cm})|("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')|(\\b\\d+\\b)|([A-Za-z_]\\w*)|([\\s\\S])`, 'g');
+  let out = '', m;
+  while ((m = re.exec(src))) {
+    if (m[1]) out += `<span class="cm">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="str">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="num">${m[3]}</span>`;
+    else if (m[4]) {
+      const w = m[4], next = src.slice(re.lastIndex).match(/^\s*\(/);
+      if (kws.has(w)) out += `<span class="kw">${w}</span>`;
+      else if (/^[A-Z]/.test(w)) out += `<span class="cls">${w}</span>`;
+      else if (next) out += `<span class="fn">${w}</span>`;
+      else out += w;
+    } else out += esc(m[5]);
+  }
+  return out;
+};
+
+/* ---------- Code samples ---------- */
+const CODE = {
+menuItem: `public class MenuItem {
+    String name;
+    String description;
+    boolean vegetarian;
+    double price;
+
+    public MenuItem(String name, String description,
+                    boolean vegetarian, double price) {
+        this.name = name;
+        this.description = description;
+        this.vegetarian = vegetarian;
+        this.price = price;
+    }
+
+    public String getName()        { return name; }
+    public String getDescription() { return description; }
+    public double getPrice()       { return price; }
+    public boolean isVegetarian()  { return vegetarian; }
+}`,
+pancake: `public class PancakeHouseMenu {
+    List<MenuItem> menuItems = new ArrayList<>();
+
+    public PancakeHouseMenu() {
+        addItem("Blueberry Pancakes", "Fresh blueberries", true, 3.49);
+        addItem("Waffles", "Berries on top", true, 3.59);
+        // ...more items
+    }
+
+    public void addItem(String name, String desc,
+                        boolean veg, double price) {
+        menuItems.add(new MenuItem(name, desc, veg, price));
+    }
+
+    // hands out the List itself
+    public List<MenuItem> getMenuItems() {
+        return menuItems;
+    }
+}`,
+diner: `public class DinerMenu {
+    static final int MAX_ITEMS = 6;
+    int numberOfItems = 0;
+    MenuItem[] menuItems = new MenuItem[MAX_ITEMS];
+
+    public void addItem(String name, String desc,
+                        boolean veg, double price) {
+        if (numberOfItems >= MAX_ITEMS) {
+            System.err.println("Menu is full");
+            return;
+        }
+        menuItems[numberOfItems] = new MenuItem(name, desc, veg, price);
+        numberOfItems++;
+    }
+
+    // hands out the array itself
+    public MenuItem[] getMenuItems() {
+        return menuItems;
+    }
+}`,
+waitressBad: `public void printMenu() {
+    List<MenuItem> breakfast = pancakeHouseMenu.getMenuItems();
+    MenuItem[] lunch = dinerMenu.getMenuItems();
+
+    // loop 1 speaks "List"
+    for (int i = 0; i < breakfast.size(); i++) {
+        MenuItem item = breakfast.get(i);
+        System.out.println(item.getName() + ", " + item.getPrice());
+    }
+
+    // loop 2 speaks "array", and must stop at empty slots
+    for (int i = 0; i < lunch.length; i++) {
+        MenuItem item = lunch[i];
+        if (item == null) break;
+        System.out.println(item.getName() + ", " + item.getPrice());
+    }
+}`,
+iterOwn: `public interface Iterator {
+    boolean hasNext();      // is there another element?
+    MenuItem next();        // return it and move forward
+}
+
+public class DinerMenuIterator implements Iterator {
+    private final MenuItem[] items;
+    private int position = 0;           // the cursor
+
+    public DinerMenuIterator(MenuItem[] items) {
+        this.items = items;
+    }
+
+    public boolean hasNext() {
+        // past the end, or at an unused slot: nothing left
+        return position < items.length && items[position] != null;
+    }
+
+    public MenuItem next() {
+        MenuItem item = items[position];
+        position = position + 1;
+        return item;
+    }
+}`,
+createIt: `public class DinerMenu {
+    // ...fields and addItem() as before; getMenuItems() is deleted
+
+    public Iterator createIterator() {
+        return new DinerMenuIterator(menuItems);
+    }
+}
+
+public class PancakeHouseMenu {
+    // ...fields and addItem() as before; getMenuItems() is deleted
+
+    public Iterator createIterator() {
+        return new PancakeHouseMenuIterator(menuItems);
+    }
+}
+
+public class PancakeHouseMenuIterator implements Iterator {
+    private final List<MenuItem> items;
+    private int position = 0;
+
+    public PancakeHouseMenuIterator(List<MenuItem> items) { this.items = items; }
+    public boolean hasNext() { return position < items.size(); }
+    public MenuItem next()   { return items.get(position++); }
+}`,
+waitressBadShort: `for (int i = 0; i < breakfast.size(); i++) {
+    print(breakfast.get(i));
+}
+for (int i = 0; i < lunch.length; i++) {
+    if (lunch[i] == null) break;
+    print(lunch[i]);
+}`,
+waitressGood: `public void printMenu() {
+    printMenu(pancakeHouseMenu.createIterator());
+    printMenu(dinerMenu.createIterator());
+}
+
+private void printMenu(Iterator iterator) {
+    while (iterator.hasNext()) {
+        MenuItem item = iterator.next();
+        System.out.println(item.getName() + ", " + item.getPrice());
+    }
+}`,
+javaIt: `import java.util.Iterator;
+import java.util.NoSuchElementException;
+
+public class DinerMenuIterator implements Iterator<MenuItem> {
+    private final MenuItem[] items;
+    private int position = 0;
+    private int lastReturned = -1;      // what remove() would delete
+
+    public DinerMenuIterator(MenuItem[] items) { this.items = items; }
+
+    public boolean hasNext() {
+        return position < items.length && items[position] != null;
+    }
+
+    public MenuItem next() {
+        if (!hasNext()) throw new NoSuchElementException();
+        lastReturned = position;
+        return items[position++];
+    }
+
+    // Optional. Skip this override and the default throws
+    // UnsupportedOperationException.
+    public void remove() {
+        if (lastReturned < 0) {
+            throw new IllegalStateException("call next() first");
+        }
+        // close the gap: slide every later item one slot left
+        for (int i = lastReturned; i < items.length - 1; i++) {
+            items[i] = items[i + 1];
+        }
+        items[items.length - 1] = null;
+        position = lastReturned;        // the next item slid into this slot
+        lastReturned = -1;              // (a real menu would also lower its count)
+    }
+}
+
+// PancakeHouseMenuIterator can be deleted:
+// ArrayList already returns a java.util.Iterator.
+public Iterator<MenuItem> createIterator() {
+    return menuItems.iterator();
+}`,
+menuIface: `public interface Menu {
+    Iterator<MenuItem> createIterator();
+}
+
+public class Waitress {
+    Menu pancakeHouseMenu;              // typed by interface now
+    Menu dinerMenu;
+
+    public Waitress(Menu pancakeHouseMenu, Menu dinerMenu) {
+        this.pancakeHouseMenu = pancakeHouseMenu;
+        this.dinerMenu = dinerMenu;
+    }
+
+    public void printMenu() {
+        System.out.println("BREAKFAST");
+        printMenu(pancakeHouseMenu.createIterator());
+        System.out.println("LUNCH");
+        printMenu(dinerMenu.createIterator());
+    }
+
+    private void printMenu(Iterator<MenuItem> iterator) {
+        while (iterator.hasNext()) {
+            MenuItem item = iterator.next();
+            System.out.println(item.getName() + ", " + item.getPrice());
+        }
+    }
+}`,
+iterable: `// java.lang.Iterable, simplified
+public interface Iterable<T> {
+    Iterator<T> iterator();
+    default void forEach(Consumer<? super T> action) { /* loops for you */ }
+}
+
+List<MenuItem> breakfast = pancakeItems;     // every List is Iterable
+
+// the enhanced for loop calls iterator(), hasNext() and next() for you
+for (MenuItem item : breakfast) {
+    System.out.println(item.getName());
+}
+
+// or hand forEach() a lambda
+breakfast.forEach(item -> System.out.println(item.getName()));
+
+// but this does not compile: arrays are not Iterable
+void printAll(Iterable<MenuItem> items) { /* ... */ }
+MenuItem[] lunch = dinerItems;
+printAll(lunch);                             // compile error`,
+cafe: `public class CafeMenu implements Menu {
+    Map<String, MenuItem> menuItems = new HashMap<>();   // key = item name
+
+    public CafeMenu() {
+        addItem("Veggie Burger and Air Fries", "On a whole wheat bun", true, 3.99);
+        addItem("Soup of the day", "With a side salad", false, 3.69);
+        addItem("Burrito", "Pinto beans, salsa, guacamole", true, 4.29);
+    }
+
+    public void addItem(String name, String desc,
+                        boolean veg, double price) {
+        menuItems.put(name, new MenuItem(name, desc, veg, price));
+    }
+
+    // getMenuItems() is deleted: it handed out the whole HashMap
+
+    public Iterator<MenuItem> createIterator() {
+        // we want the items, not the keys
+        return menuItems.values().iterator();
+    }
+}`,
+waitressList: `public class Waitress {
+    List<Menu> menus;
+
+    public Waitress(List<Menu> menus) {
+        this.menus = menus;
+    }
+
+    public void printMenu() {
+        for (Menu menu : menus) {                 // the list is Iterable
+            printMenu(menu.createIterator());     // each menu gives an Iterator
+        }
+    }
+
+    private void printMenu(Iterator<MenuItem> iterator) {
+        while (iterator.hasNext()) {
+            MenuItem item = iterator.next();
+            System.out.println(item.getName() + ", " + item.getPrice());
+        }
+    }
+}
+
+// test drive
+Waitress waitress = new Waitress(List.of(
+        new PancakeHouseMenu(), new DinerMenu(), new CafeMenu()));
+waitress.printMenu();`,
+component: `public abstract class MenuComponent {
+    // child management: only composites override these
+    public void add(MenuComponent c)      { throw new UnsupportedOperationException(); }
+    public void remove(MenuComponent c)   { throw new UnsupportedOperationException(); }
+    public MenuComponent getChild(int i)  { throw new UnsupportedOperationException(); }
+
+    // item operations: leaves override these (Menu overrides some)
+    public String getName()        { throw new UnsupportedOperationException(); }
+    public String getDescription() { throw new UnsupportedOperationException(); }
+    public double getPrice()       { throw new UnsupportedOperationException(); }
+    public boolean isVegetarian()  { throw new UnsupportedOperationException(); }
+
+    // both leaves and composites implement this one
+    public void print()            { throw new UnsupportedOperationException(); }
+}`,
+leaf: `public class MenuItem extends MenuComponent {
+    String name;
+    String description;
+    boolean vegetarian;
+    double price;
+
+    public MenuItem(String name, String description,
+                    boolean vegetarian, double price) {
+        this.name = name;
+        this.description = description;
+        this.vegetarian = vegetarian;
+        this.price = price;
+    }
+
+    public String getName()        { return name; }
+    public String getDescription() { return description; }
+    public double getPrice()       { return price; }
+    public boolean isVegetarian()  { return vegetarian; }
+
+    public void print() {
+        System.out.println("  " + name + (vegetarian ? "(v)" : "")
+                           + ", " + price + "  -- " + description);
+    }
+    // add(), remove() and getChild() are not overridden: no children here
+}`,
+composite: `public class Menu extends MenuComponent {
+    List<MenuComponent> menuComponents = new ArrayList<>();
+    String name;
+    String description;
+
+    public Menu(String name, String description) {
+        this.name = name;
+        this.description = description;
+    }
+
+    public void add(MenuComponent c)     { menuComponents.add(c); }
+    public void remove(MenuComponent c)  { menuComponents.remove(c); }
+    public MenuComponent getChild(int i) { return menuComponents.get(i); }
+
+    public String getName()        { return name; }
+    public String getDescription() { return description; }
+    // getPrice() and isVegetarian() stay unsupported: a menu has no price
+
+    public void print() {
+        System.out.println();
+        System.out.println(name + ", " + description);
+        System.out.println("---------------------");
+        for (MenuComponent child : menuComponents) {
+            child.print();      // an item prints a line; a menu recurses
+        }
+    }
+}`,
+waitressComp: `public class Waitress {
+    MenuComponent allMenus;
+
+    public Waitress(MenuComponent allMenus) { this.allMenus = allMenus; }
+
+    public void printMenu() { allMenus.print(); }
+}
+
+public class MenuTestDrive {
+    public static void main(String[] args) {
+        MenuComponent pancakeHouseMenu = new Menu("PANCAKE HOUSE MENU", "Breakfast");
+        MenuComponent dinerMenu        = new Menu("DINER MENU", "Lunch");
+        MenuComponent cafeMenu         = new Menu("CAFE MENU", "Dinner");
+        MenuComponent dessertMenu      = new Menu("DESSERT MENU", "Dessert of course!");
+
+        MenuComponent allMenus = new Menu("ALL MENUS", "All menus combined");
+        allMenus.add(pancakeHouseMenu);
+        allMenus.add(dinerMenu);
+        allMenus.add(cafeMenu);
+
+        dinerMenu.add(new MenuItem("Pasta", "Spaghetti with marinara", true, 3.89));
+        dinerMenu.add(dessertMenu);                    // a menu inside a menu
+        dessertMenu.add(new MenuItem("Apple Pie", "With vanilla ice cream", true, 1.59));
+        // ...add the rest of the items the same way
+
+        new Waitress(allMenus).printMenu();
+    }
+}`,
+transparent: `// every component has add(), so clients never check types
+MenuComponent node = someMenuOrItem;
+node.print();                   // works for items and menus
+
+MenuComponent pie = new MenuItem("Apple Pie", "", true, 1.59);
+pie.add(new Menu("X", ""));     // compiles...
+                                // ...then throws UnsupportedOperationException`,
+safe: `// child management only on the composite type
+interface MenuComponent { void print(); }
+interface CompositeMenu extends MenuComponent {
+    void add(MenuComponent c);
+    void remove(MenuComponent c);
+}
+
+MenuComponent pie = new MenuItem("Apple Pie", "", true, 1.59);
+pie.add(x);                     // compile error: caught early
+
+// ...but adding now needs a type check
+if (node instanceof CompositeMenu) {
+    ((CompositeMenu) node).add(x);
+}`,
+compIter: `public class CompositeIterator implements Iterator<MenuComponent> {
+    private final Deque<Iterator<MenuComponent>> stack = new ArrayDeque<>();
+
+    public CompositeIterator(Iterator<MenuComponent> top) {
+        stack.push(top);
+    }
+
+    public boolean hasNext() {
+        while (!stack.isEmpty()) {
+            if (stack.peek().hasNext()) return true;
+            stack.pop();                        // this level is finished
+        }
+        return false;
+    }
+
+    public MenuComponent next() {
+        if (!hasNext()) throw new NoSuchElementException();
+        MenuComponent c = stack.peek().next();
+        stack.push(c.createIterator());         // visit its children next
+        return c;
+    }
+}
+
+// Menu.createIterator() returns its list's iterator.
+// MenuItem.createIterator() returns a null iterator:
+public class NullIterator implements Iterator<MenuComponent> {
+    public boolean hasNext()    { return false; }
+    public MenuComponent next() { throw new NoSuchElementException(); }
+}`
+};
+
+const CORE_IT = {
+pseudo: `interface Iterator {
+  hasNext()
+  next()
+}
+
+interface Menu {                          // Aggregate
+  createIterator()
+}
+
+class DinerMenu implements Menu {         // ConcreteAggregate (array)
+  items = new array[6]
+  createIterator() { return new DinerMenuIterator(items) }
+}
+
+class DinerMenuIterator implements Iterator {   // ConcreteIterator
+  items, position = 0
+  hasNext() { return position < items.length and items[position] != null }
+  next()    { item = items[position]; position = position + 1; return item }
+}
+
+class PancakeHouseMenu implements Menu {  // ConcreteAggregate (list)
+  items = new List
+  createIterator() { return items.iterator() }   // the list has one already
+}
+
+class Waitress {                          // Client
+  menus
+  printMenu() {
+    for each menu in menus
+      it = menu.createIterator()
+      while it.hasNext()
+        item = it.next()
+        print item.name + ", " + item.price
+  }
+}`,
+java: `import java.util.*;
+
+public interface Menu {                                        // Aggregate
+    Iterator<MenuItem> createIterator();
+}
+
+public class DinerMenu implements Menu {                       // ConcreteAggregate
+    private final MenuItem[] items = new MenuItem[6];
+    private int count = 0;
+    public void addItem(MenuItem item) { items[count++] = item; }
+    public Iterator<MenuItem> createIterator() { return new DinerMenuIterator(items); }
+}
+
+public class DinerMenuIterator implements Iterator<MenuItem> { // ConcreteIterator
+    private final MenuItem[] items;
+    private int position = 0;
+    public DinerMenuIterator(MenuItem[] items) { this.items = items; }
+    public boolean hasNext() { return position < items.length && items[position] != null; }
+    public MenuItem next() {
+        if (!hasNext()) throw new NoSuchElementException();
+        return items[position++];
+    }
+}
+
+public class PancakeHouseMenu implements Menu {                // ConcreteAggregate
+    private final List<MenuItem> items = new ArrayList<>();
+    public void addItem(MenuItem item) { items.add(item); }
+    public Iterator<MenuItem> createIterator() { return items.iterator(); }
+}
+
+public class Waitress {                                        // Client
+    private final List<Menu> menus;
+    public Waitress(List<Menu> menus) { this.menus = menus; }
+
+    public void printMenu() {
+        for (Menu menu : menus) printMenu(menu.createIterator());
+    }
+    private void printMenu(Iterator<MenuItem> it) {
+        while (it.hasNext()) {
+            MenuItem item = it.next();
+            System.out.println(item.getName() + ", " + item.getPrice());
+        }
+    }
+}`,
+python: `class MenuItem:
+    def __init__(self, name, price, vegetarian=False):
+        self.name, self.price, self.vegetarian = name, price, vegetarian
+
+class DinerMenuIterator:                      # ConcreteIterator
+    def __init__(self, items):
+        self.items, self.position = items, 0
+
+    def has_next(self):
+        return self.position < len(self.items) and self.items[self.position] is not None
+
+    def next(self):
+        if not self.has_next():
+            raise StopIteration
+        item = self.items[self.position]
+        self.position += 1
+        return item
+
+    # Python's own iterator protocol, so a for loop can use it too
+    def __iter__(self): return self
+    def __next__(self): return self.next()
+
+class DinerMenu:                              # ConcreteAggregate (fixed array)
+    MAX_ITEMS = 6
+    def __init__(self):
+        self.items = [None] * self.MAX_ITEMS
+        self.count = 0
+    def add_item(self, item):
+        self.items[self.count] = item
+        self.count += 1
+    def create_iterator(self):
+        return DinerMenuIterator(self.items)
+
+class PancakeHouseMenu:                       # ConcreteAggregate (list)
+    def __init__(self):
+        self.items = []
+    def add_item(self, item):
+        self.items.append(item)
+    def create_iterator(self):
+        return iter(self.items)               # lists already have an iterator
+
+class Waitress:                               # Client
+    def __init__(self, menus):
+        self.menus = menus
+    def print_menu(self):
+        for menu in self.menus:
+            for item in menu.create_iterator():   # one loop for every menu
+                print(f"{item.name}, {item.price}")`,
+cpp: `#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+struct MenuItem { std::string name; double price; bool vegetarian; };
+
+struct Iterator {                                    // Iterator
+    virtual bool hasNext() const = 0;
+    virtual const MenuItem& next() = 0;
+    virtual ~Iterator() = default;
+};
+
+struct Menu {                                        // Aggregate
+    virtual std::unique_ptr<Iterator> createIterator() const = 0;
+    virtual ~Menu() = default;
+};
+
+class ArrayIterator : public Iterator {              // ConcreteIterator (array)
+    const MenuItem* items; int size; int position = 0;
+public:
+    ArrayIterator(const MenuItem* items, int size) : items(items), size(size) {}
+    bool hasNext() const override { return position < size; }
+    const MenuItem& next() override { return items[position++]; }
+};
+
+class DinerMenu : public Menu {                      // ConcreteAggregate (array)
+    static const int MAX_ITEMS = 6;
+    MenuItem items[MAX_ITEMS]; int count = 0;
+public:
+    void addItem(MenuItem m) { if (count < MAX_ITEMS) items[count++] = m; }
+    std::unique_ptr<Iterator> createIterator() const override {
+        return std::make_unique<ArrayIterator>(items, count);
+    }
+};
+
+class VectorIterator : public Iterator {             // ConcreteIterator (vector)
+    const std::vector<MenuItem>& items; size_t position = 0;
+public:
+    explicit VectorIterator(const std::vector<MenuItem>& v) : items(v) {}
+    bool hasNext() const override { return position < items.size(); }
+    const MenuItem& next() override { return items[position++]; }
+};
+
+class PancakeHouseMenu : public Menu {               // ConcreteAggregate (vector)
+    std::vector<MenuItem> items;
+public:
+    void addItem(MenuItem m) { items.push_back(m); }
+    std::unique_ptr<Iterator> createIterator() const override {
+        return std::make_unique<VectorIterator>(items);
+    }
+};
+
+void printMenu(Iterator& it) {                       // Client code
+    while (it.hasNext()) {
+        const MenuItem& item = it.next();
+        std::cout << item.name << ", " << item.price << "\\n";
+    }
+}
+
+int main() {
+    PancakeHouseMenu breakfast;
+    DinerMenu lunch;
+    breakfast.addItem({"Blueberry Pancakes", 3.49, true});
+    lunch.addItem({"BLT", 2.99, false});
+    const Menu* menus[] = {&breakfast, &lunch};
+    for (const Menu* m : menus) {
+        auto it = m->createIterator();
+        printMenu(*it);
+    }
+}`,
+js: `class MenuItem {
+  constructor(name, price, vegetarian = false) {
+    Object.assign(this, { name, price, vegetarian });
+  }
+}
+
+// ConcreteIterator for a fixed-size array with empty slots
+class DinerMenuIterator {
+  constructor(items) { this.items = items; this.position = 0; }
+  hasNext() {
+    return this.position < this.items.length && this.items[this.position] != null;
+  }
+  next() {
+    if (!this.hasNext()) throw new Error("NoSuchElement");
+    return this.items[this.position++];
+  }
+}
+
+// ConcreteAggregates: each returns something with hasNext() and next()
+class DinerMenu {
+  constructor() { this.items = new Array(6).fill(null); this.count = 0; }
+  addItem(item) { this.items[this.count++] = item; }
+  createIterator() { return new DinerMenuIterator(this.items); }
+}
+
+class CafeMenu {
+  constructor() { this.items = new Map(); }        // keyed by name
+  addItem(item) { this.items.set(item.name, item); }
+  createIterator() {
+    const it = this.items.values();                // JS's built-in iterator
+    let step = it.next();
+    return {                                       // adapt it to hasNext()/next()
+      hasNext: () => !step.done,
+      next: () => { const v = step.value; step = it.next(); return v; }
+    };
+  }
+}
+
+// Client
+class Waitress {
+  constructor(menus) { this.menus = menus; }
+  printMenu() {
+    for (const menu of this.menus) {
+      const it = menu.createIterator();
+      while (it.hasNext()) {
+        const item = it.next();
+        console.log(item.name + ", " + item.price);
+      }
+    }
+  }
+}`
+};
+
+const CORE_CO = {
+pseudo: `abstract class MenuComponent {           // Component
+  add(c)      { throw Unsupported }
+  remove(c)   { throw Unsupported }
+  getChild(i) { throw Unsupported }
+  print()     { throw Unsupported }
+}
+
+class MenuItem extends MenuComponent {   // Leaf
+  name, price, vegetarian
+  print() { print "  " + name + ", " + price }
+}
+
+class Menu extends MenuComponent {       // Composite
+  name, children = new List
+  add(c)      { children.add(c) }
+  remove(c)   { children.remove(c) }
+  getChild(i) { return children[i] }
+  print() {
+    print name
+    for each child in children
+      child.print()                      // item or menu: same call
+  }
+}
+
+// Client
+allMenus = new Menu("ALL MENUS")
+diner    = new Menu("DINER MENU")
+dessert  = new Menu("DESSERT MENU")
+allMenus.add(diner)
+diner.add(new MenuItem("BLT", 2.99))
+diner.add(dessert)                       // a menu inside a menu
+dessert.add(new MenuItem("Apple Pie", 1.59))
+allMenus.print()                         // prints the whole tree`,
+java: `import java.util.*;
+
+public abstract class MenuComponent {                         // Component
+    public void add(MenuComponent c)     { throw new UnsupportedOperationException(); }
+    public void remove(MenuComponent c)  { throw new UnsupportedOperationException(); }
+    public MenuComponent getChild(int i) { throw new UnsupportedOperationException(); }
+    public String getName()              { throw new UnsupportedOperationException(); }
+    public double getPrice()             { throw new UnsupportedOperationException(); }
+    public boolean isVegetarian()        { throw new UnsupportedOperationException(); }
+    public void print()                  { throw new UnsupportedOperationException(); }
+}
+
+public class MenuItem extends MenuComponent {                 // Leaf
+    private final String name;
+    private final double price;
+    private final boolean vegetarian;
+
+    public MenuItem(String name, double price, boolean vegetarian) {
+        this.name = name; this.price = price; this.vegetarian = vegetarian;
+    }
+    public String getName()       { return name; }
+    public double getPrice()      { return price; }
+    public boolean isVegetarian() { return vegetarian; }
+    public void print() {
+        System.out.println("  " + name + (vegetarian ? "(v)" : "") + ", " + price);
+    }
+}
+
+public class Menu extends MenuComponent {                     // Composite
+    private final List<MenuComponent> children = new ArrayList<>();
+    private final String name;
+
+    public Menu(String name) { this.name = name; }
+    public void add(MenuComponent c)     { children.add(c); }
+    public void remove(MenuComponent c)  { children.remove(c); }
+    public MenuComponent getChild(int i) { return children.get(i); }
+    public String getName()              { return name; }
+    public void print() {
+        System.out.println(name);
+        System.out.println("---------------------");
+        for (MenuComponent child : children) child.print();
+    }
+}
+
+public class Waitress {                                       // Client
+    private final MenuComponent allMenus;
+    public Waitress(MenuComponent allMenus) { this.allMenus = allMenus; }
+    public void printMenu() { allMenus.print(); }
+
+    public static void main(String[] args) {
+        MenuComponent all = new Menu("ALL MENUS");
+        MenuComponent diner = new Menu("DINER MENU");
+        MenuComponent dessert = new Menu("DESSERT MENU");
+        all.add(diner);
+        diner.add(new MenuItem("BLT", 2.99, false));
+        diner.add(dessert);
+        dessert.add(new MenuItem("Apple Pie", 1.59, true));
+        new Waitress(all).printMenu();
+    }
+}`,
+python: `class MenuComponent:                          # Component
+    def add(self, component):
+        raise NotImplementedError("a leaf has no children")
+    def remove(self, component):
+        raise NotImplementedError("a leaf has no children")
+    def get_child(self, i):
+        raise NotImplementedError("a leaf has no children")
+    def print(self, indent=""):
+        raise NotImplementedError
+
+class MenuItem(MenuComponent):                # Leaf
+    def __init__(self, name, price, vegetarian=False):
+        self.name, self.price, self.vegetarian = name, price, vegetarian
+    def print(self, indent=""):
+        veg = "(v)" if self.vegetarian else ""
+        print(f"{indent}  {self.name}{veg}, {self.price}")
+
+class Menu(MenuComponent):                    # Composite
+    def __init__(self, name):
+        self.name = name
+        self.children = []
+    def add(self, component): self.children.append(component)
+    def remove(self, component): self.children.remove(component)
+    def get_child(self, i): return self.children[i]
+    def print(self, indent=""):
+        print(f"{indent}{self.name}")
+        for child in self.children:
+            child.print(indent + "  ")       # same call for items and menus
+
+# Client
+all_menus = Menu("ALL MENUS")
+diner, dessert = Menu("DINER MENU"), Menu("DESSERT MENU")
+all_menus.add(diner)
+diner.add(MenuItem("BLT", 2.99))
+diner.add(dessert)
+dessert.add(MenuItem("Apple Pie", 1.59, vegetarian=True))
+all_menus.print()`,
+cpp: `#include <iostream>
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+class MenuComponent {                                        // Component
+public:
+    virtual void add(std::shared_ptr<MenuComponent>) { throw std::logic_error("unsupported"); }
+    virtual void remove(const MenuComponent*)        { throw std::logic_error("unsupported"); }
+    virtual void print(const std::string& indent) const = 0;
+    virtual ~MenuComponent() = default;
+};
+
+class MenuItem : public MenuComponent {                      // Leaf
+    std::string name; double price; bool vegetarian;
+public:
+    MenuItem(std::string n, double p, bool v) : name(std::move(n)), price(p), vegetarian(v) {}
+    void print(const std::string& indent) const override {
+        std::cout << indent << "  " << name << (vegetarian ? "(v)" : "") << ", " << price << "\\n";
+    }
+};
+
+class Menu : public MenuComponent {                          // Composite
+    std::string name;
+    std::vector<std::shared_ptr<MenuComponent>> children;
+public:
+    explicit Menu(std::string n) : name(std::move(n)) {}
+    void add(std::shared_ptr<MenuComponent> c) override { children.push_back(std::move(c)); }
+    void remove(const MenuComponent* c) override {
+        std::erase_if(children, [c](const auto& p) { return p.get() == c; });   // C++20
+    }
+    void print(const std::string& indent) const override {
+        std::cout << indent << name << "\\n";
+        for (const auto& child : children) child->print(indent + "  ");
+    }
+};
+
+int main() {                                                 // Client
+    auto all = std::make_shared<Menu>("ALL MENUS");
+    auto diner = std::make_shared<Menu>("DINER MENU");
+    auto dessert = std::make_shared<Menu>("DESSERT MENU");
+    all->add(diner);
+    diner->add(std::make_shared<MenuItem>("BLT", 2.99, false));
+    diner->add(dessert);
+    dessert->add(std::make_shared<MenuItem>("Apple Pie", 1.59, true));
+    all->print("");
+}`,
+js: `class MenuComponent {                         // Component
+  add()      { throw new Error("UnsupportedOperation: a leaf has no children"); }
+  remove()   { throw new Error("UnsupportedOperation: a leaf has no children"); }
+  getChild() { throw new Error("UnsupportedOperation: a leaf has no children"); }
+  print()    { throw new Error("UnsupportedOperation"); }
+}
+
+class MenuItem extends MenuComponent {        // Leaf
+  constructor(name, price, vegetarian = false) {
+    super();
+    Object.assign(this, { name, price, vegetarian });
+  }
+  print(indent = "") {
+    console.log(indent + "  " + this.name + (this.vegetarian ? "(v)" : "") + ", " + this.price);
+  }
+}
+
+class Menu extends MenuComponent {            // Composite
+  constructor(name) { super(); this.name = name; this.children = []; }
+  add(c)      { this.children.push(c); }
+  remove(c)   { this.children = this.children.filter(x => x !== c); }
+  getChild(i) { return this.children[i]; }
+  print(indent = "") {
+    console.log(indent + this.name);
+    for (const child of this.children) child.print(indent + "  ");
+  }
+}
+
+// Client
+const allMenus = new Menu("ALL MENUS");
+const diner = new Menu("DINER MENU");
+const dessert = new Menu("DESSERT MENU");
+allMenus.add(diner);
+diner.add(new MenuItem("BLT", 2.99));
+diner.add(dessert);
+dessert.add(new MenuItem("Apple Pie", 1.59, true));
+allMenus.print();`
+};
+
+document.querySelectorAll('.code-block[data-code]').forEach(el => { el.innerHTML = hl(CODE[el.dataset.code], el.dataset.lang); });
+
+const LANGS = [['pseudo','Pseudocode'],['java','Java'],['python','Python'],['cpp','C++'],['js','JavaScript']];
+const cur = {};
+const makeLang = (barSel, codeSel, SRC, id) => {
+  const bar = $(barSel);
+  bar.insertAdjacentHTML('beforeend', LANGS.map(([k, n]) => `<button class="lang-tab" data-lang="${k}">${n}</button>`).join(''));
+  const show = k => {
+    cur[id] = k;
+    $(codeSel).innerHTML = hl(SRC[k], k);
+    bar.querySelectorAll('.lang-tab').forEach(b => b.classList.toggle('active', b.dataset.lang === k));
+  };
+  bar.addEventListener('click', e => { const b = e.target.closest('.lang-tab'); if (b) show(b.dataset.lang); });
+  show('java');
+};
+makeLang('#itLang', '#itCode', CORE_IT, 'it');
+makeLang('#coLang', '#coCode', CORE_CO, 'co');
+
+document.querySelectorAll('.copy-btn').forEach(b => b.addEventListener('click', async () => {
+  const k = b.dataset.copy;
+  const txt = k === 'it' ? CORE_IT[cur.it] : k === 'co' ? CORE_CO[cur.co] : CODE[k];
+  try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; }
+  catch (e) { b.textContent = 'Copy blocked'; }
+  setTimeout(() => b.textContent = 'Copy', 1400);
+}));
+
+/* ---------- Static content ---------- */
+const MENU_DATA = {
+  pancake: {title:'Objectville Pancake House', ty:'PancakeHouseMenu · ArrayList<MenuItem>', items:[
+    ["K&B's Pancake Breakfast", 2.99, true, 'Pancakes with scrambled eggs and toast'],
+    ['Regular Pancake Breakfast', 2.99, false, 'Pancakes with fried eggs and sausage'],
+    ['Blueberry Pancakes', 3.49, true, 'Pancakes made with fresh blueberries'],
+    ['Waffles', 3.59, true, 'Waffles with blueberries or strawberries']]},
+  diner: {title:'Objectville Diner', ty:'DinerMenu · MenuItem[6]', items:[
+    ['Vegetarian BLT', 2.99, true, '(Fakin\') bacon with lettuce and tomato'],
+    ['BLT', 2.99, false, 'Bacon with lettuce and tomato'],
+    ['Soup of the day', 3.29, false, 'With a side of potato salad'],
+    ['Hot Dog', 3.05, false, 'With sauerkraut, relish and onions'],
+    ['Steamed Veggies and Brown Rice', 3.99, true, 'Steamed vegetables over brown rice']]},
+  cafe: {title:'Objectville Café', ty:'CafeMenu · HashMap<String, MenuItem>', items:[
+    ['Veggie Burger and Air Fries', 3.99, true, 'On a whole wheat bun'],
+    ['Soup of the day', 3.69, false, 'A cup of soup with a side salad'],
+    ['Burrito', 4.29, true, 'Pinto beans, salsa and guacamole']]}
+};
+const vegTag = v => v ? '<span class="veg" title="vegetarian">V</span>' : '';
+$('#menuCards').innerHTML = ['pancake', 'diner'].map(k => { const m = MENU_DATA[k]; return `<div class="menu-card"><h4>${m.title}</h4><div class="ty">${esc(m.ty)}</div><ul>${
+  m.items.map(([n, p, v]) => `<li><span>${esc(n)}${vegTag(v)}</span><span class="price">${p.toFixed(2)}</span></li>`).join('')}</ul></div>`; }).join('');
+
+const BULLETS = [
+  'An iterator lets you reach the elements of an aggregate one at a time without exposing how the aggregate stores them.',
+  'An iterator takes the job of walking through an aggregate and puts it in an object of its own.',
+  'With an iterator, the aggregate no longer manages traversal, so its interface and implementation stay simpler.',
+  'Iterators give every aggregate the same traversal interface, so one loop can work over many kinds of collection.',
+  'Java\'s Iterable interface returns an Iterator and is what makes the enhanced for loop and forEach() work.',
+  'Try to give each class a single responsibility: one reason to change.',
+  'The Composite Pattern lets you build trees that hold both individual objects and groups of objects.',
+  'Composite lets clients treat a single object and a whole group the same way.',
+  'A component is any object in a composite structure. It is either a composite (has children) or a leaf (has none).',
+  'Composite involves trade-offs. Decide how to balance transparency against safety for your situation.',
+  'The two patterns combine: a composite iterator walks every node of a tree, and a null iterator stands in for leaves.'
+];
+$('#bullets').innerHTML = BULLETS.map(b => `<li>${esc(b).replace(/(forEach\(\)|Iterable|Iterator\b)/g, '<code>$1</code>')}</li>`).join('');
+
+/* ---------- Quizzes ---------- */
+const mkQuiz = (q, i, prefix, num) => `<div class="quiz-card" data-q="${prefix}${i}"><div class="quiz-q">${num ? (i + 1) + '. ' : ''}${q.q}</div><div class="quiz-options">${
+  q.o.map((o, j) => `<button class="quiz-option" data-j="${j}">${'ABCD'[j]}) ${o}</button>`).join('')}</div><div class="quiz-explanation"></div></div>`;
+const Q = {
+  i: [{q:'What does the Iterator Pattern keep hidden from the client?', o:['How many elements there are','How the aggregate stores its elements','What type the elements are','Whether the loop has finished'], a:1,
+    e:['The client may still learn the count; that isn\'t what is hidden.','Correct! Array, list or map: the client only sees hasNext() and next().','The client works with the elements, so it knows their type.','hasNext() tells the client exactly that.']}],
+  c: [{q:'In the menu tree, which class is the leaf?', o:['MenuComponent','Menu','MenuItem','Waitress'], a:2,
+    e:['MenuComponent is the shared Component type.','Menu has children, so it is the composite.','Correct! A MenuItem has no children.','The Waitress is the client.']}],
+  m: [
+    {q:'How do the two original menus store their items?', o:['Both use an ArrayList','Pancake House: ArrayList; Diner: fixed-size array','Pancake House: array; Diner: HashMap','Both use a HashMap'], a:1,
+      e:['That would have avoided the whole problem.','Correct! Lou grows a list; Mel caps an array at six items.','Reversed, and the HashMap belongs to the café.','Only the café uses a HashMap.']},
+    {q:'What was wrong with the first version of Waitress.printMenu()?', o:['It printed items in the wrong order','It needed a separate loop for each menu\'s concrete storage type','It used too much memory','It could not print prices'], a:1,
+      e:['Order was not the issue.','Correct! She was coding to concrete classes, so storage details leaked into her.','Memory was not the issue.','It printed prices fine.']},
+    {q:'Why does DinerMenuIterator.hasNext() also check that items[position] is not null?', o:['To skip non-vegetarian items','Because the array has a fixed size and unused slots are null','Because Java arrays start at index 1','To make remove() work'], a:1,
+      e:['Filtering is not the iterator\'s job here.','Correct! A menu with five items still has a sixth, empty slot.','Java arrays start at 0.','remove() has its own state.']},
+    {q:'What does java.util.Iterator\'s remove() do if your iterator doesn\'t override it?', o:['Removes the first element','Does nothing','Throws UnsupportedOperationException','Clears the collection'], a:2,
+      e:['No.','A silent no-op would hide bugs; Java throws instead.','Correct! remove() is an optional, default method.','No.']},
+    {q:'Which principle says "A class should have only one reason to change"?', o:['Open-Closed Principle','Single Responsibility Principle','Dependency Inversion Principle','Hollywood Principle'], a:1,
+      e:['Open-Closed is about extending without modifying.','Correct! It is the new principle in this chapter.','Dependency Inversion is about depending on abstractions.','The Hollywood Principle is from Template Method.']},
+    {q:'A class whose methods all serve one closely related purpose has…', o:['Low cohesion','High coupling','High cohesion','No responsibilities'], a:2,
+      e:['Low cohesion means unrelated functions grouped together.','Coupling describes links between classes, not inside one.','Correct! Single-responsibility classes tend to be highly cohesive.','It has one responsibility.']},
+    {q:'Why can\'t the Waitress pass Mel\'s array to a method that takes Iterable<MenuItem>?', o:['Arrays are too slow','Java arrays do not implement Iterable','MenuItem is not Iterable','Iterable only works with maps'], a:1,
+      e:['Speed is not the issue.','Correct! Arrays work in for-each but are not Iterable objects.','The collection must be Iterable, not its elements.','Every Collection is Iterable; maps actually are not.']},
+    {q:'How does CafeMenu implement createIterator()?', o:['return menuItems.keySet().iterator();','return new CafeMenuIterator(menuItems.size());','return menuItems.values().iterator();','return menuItems;'], a:2,
+      e:['That would iterate over names, not MenuItems.','No custom iterator is needed.','Correct! The values() view holds the MenuItems.','That would leak the HashMap again.']},
+    {q:'What does Menu.print() do in the composite version?', o:['Prints only its own name','Prints its heading, then calls print() on every child','Checks each child with instanceof first','Throws UnsupportedOperationException'], a:1,
+      e:['It also prints everything below it.','Correct! Recursion handles submenus of any depth.','No type checks: that is the point of Composite.','Only the default in MenuComponent throws.']},
+    {q:'Putting add() on MenuComponent, so leaves inherit it too, trades…', o:['Speed for memory','Safety for transparency','Transparency for safety','Cohesion for coupling'], a:1,
+      e:['Performance is not the trade-off.','Correct! Every node looks the same to clients, but add() on a leaf fails only at runtime.','That is the other direction: separate interfaces.','Not the trade-off the chapter describes.']}
+  ]
+};
+$('#itQuiz').innerHTML = mkQuiz(Q.i[0], 0, 'i', false);
+$('#coQuiz').innerHTML = mkQuiz(Q.c[0], 0, 'c', false);
+$('#masterQuiz').innerHTML = Q.m.map((q, i) => mkQuiz(q, i, 'm', true)).join('');
+let score = 0, answered = 0;
+document.addEventListener('click', e => {
+  const b = e.target.closest('.quiz-option'); if (!b || b.disabled) return;
+  const card = b.closest('.quiz-card'), id = card.dataset.q, isM = id[0] === 'm';
+  const q = Q[id[0]][+id.slice(1)], j = +b.dataset.j;
+  card.querySelectorAll('.quiz-option').forEach(o => { o.disabled = true; if (+o.dataset.j === q.a) o.classList.add('correct'); });
+  if (j !== q.a) b.classList.add('wrong');
+  const ex = card.querySelector('.quiz-explanation'); ex.textContent = q.e[j]; ex.style.display = 'block';
+  if (isM) { answered++; if (j === q.a) score++; $('#score').textContent = `Score: ${score} / ${Q.m.length}` + (answered === Q.m.length ? (score === Q.m.length ? ' · perfect!' : ' · review the sections you missed') : ''); }
+});
+
+/* ---------- Animation (reusable) ---------- */
+const makeAnim = (host, cfg) => {
+  const P = host.id;
+  host.innerHTML = `<div class="anim-mode-bar"><label class="anim-mode-label" for="${P}-mode">Animation</label>
+    <select class="anim-mode-select" id="${P}-mode">${Object.entries(cfg.modes).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
+    <svg class="anim-svg" viewBox="0 0 720 175" role="img" aria-label="${cfg.aria}"></svg>
+    <div class="anim-teach"><div class="anim-teach-meta"><span class="anim-phase">Ready</span><span class="anim-step-num"></span></div>
+    <div class="anim-teach-title">See it in action</div><div class="anim-caption"></div><div class="anim-code-hint"></div></div>
+    <div class="anim-controls"><button class="a-play">▶ Play animation</button><button class="secondary a-pause" style="display:none">❚❚ Pause</button>
+    <button class="secondary a-replay" style="display:none">↻ Replay</button><div class="anim-step-dots"></div></div>`;
+  const q = s => host.querySelector(s);
+  const svg = q('svg'), keys = Object.keys(cfg.roles);
+  const W = 155, H = 74, X = [20, 195, 370, 545], Y = 40, mid = Y + H / 2, B = Y + H;
+  const cx = i => X[i] + W / 2;
+  const EDGES = {
+    e01: `M${X[0] + W} ${mid} L${X[1]} ${mid}`,
+    e12: `M${X[1] + W} ${mid} L${X[2]} ${mid}`,
+    e23: `M${X[2] + W} ${mid} L${X[3]} ${mid}`,
+    e13: `M${cx(1)} ${Y} C ${cx(1)} -10, ${cx(3)} -10, ${cx(3)} ${Y}`,
+    e02: `M${cx(0)} ${B} C ${cx(0)} ${B + 62}, ${cx(2)} ${B + 62}, ${cx(2)} ${B}`
+  };
+  svg.innerHTML = `<defs><marker id="${P}-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--muted)"/></marker></defs>` +
+    Object.entries(EDGES).filter(([k]) => cfg.edges.includes(k)).map(([k, d]) => `<path class="anim-edge" data-e="${k}" d="${d}" marker-end="url(#${P}-ah)"/>`).join('') +
+    keys.map((k, i) => `<g><rect class="anim-box" data-b="${k}" x="${X[i]}" y="${Y}" width="${W}" height="${H}" rx="12"/>
+      <text class="anim-role" data-r="${k}" x="${X[i] + 12}" y="${Y + 19}">${cfg.roles[k]}</text>
+      <text class="anim-label" data-l="${k}" x="${X[i] + 12}" y="${Y + 42}"></text>
+      <text class="anim-sub" data-s="${k}" x="${X[i] + 12}" y="${Y + 60}"></text></g>`).join('') +
+    `<g class="anim-packet"><circle r="7"/><text y="-12" text-anchor="middle"></text></g>`;
+  const pkt = q('.anim-packet');
+  let mode = Object.keys(cfg.modes)[0], step = -1, timer = null, playing = false, over = {};
+  const steps = () => cfg.steps[mode];
+  const setLabels = () => keys.forEach(k => { const v = over[k] || cfg.labels[mode][k]; q(`[data-l="${k}"]`).textContent = v[0]; q(`[data-s="${k}"]`).textContent = v[1]; q(`[data-r="${k}"]`).textContent = v[2] || cfg.roles[k]; });
+  const dots = () => { q('.anim-step-dots').innerHTML = steps().map((_, i) => `<span class="${i <= step ? 'on' : ''}"></span>`).join(''); };
+  const move = (edge, label) => {
+    const p = q(`[data-e="${edge}"]`), len = p.getTotalLength();
+    pkt.querySelector('text').textContent = label; pkt.style.opacity = 1;
+    const t0 = performance.now(), dur = reduce ? 1 : 900;
+    const tick = now => {
+      const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+      const pt = p.getPointAtLength(len * e);
+      pkt.setAttribute('transform', `translate(${pt.x},${pt.y})`);
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  const clear = () => { host.querySelectorAll('.anim-box').forEach(b => b.classList.remove('active', 'made')); host.querySelectorAll('.anim-edge').forEach(e => e.classList.remove('flash')); };
+  const render = () => {
+    const s = steps()[step];
+    clear();
+    if (s.swap) Object.assign(over, s.swap);
+    setLabels();
+    steps().slice(0, step + 1).forEach(x => (x.made || []).forEach(m => q(`[data-b="${m}"]`).classList.add('made')));
+    s.box.forEach(b => q(`[data-b="${b}"]`).classList.add('active'));
+    q(`[data-e="${s.edge}"]`).classList.add('flash');
+    move(s.edge, s.pkt);
+    q('.anim-phase').textContent = s.phase;
+    q('.anim-step-num').textContent = `Step ${step + 1} of ${steps().length}`;
+    q('.anim-teach-title').textContent = s.title;
+    q('.anim-caption').textContent = s.cap;
+    q('.anim-code-hint').textContent = 'In code: ' + s.code;
+    dots();
+  };
+  const show = (pl, pa, re) => { q('.a-play').style.display = pl ? '' : 'none'; q('.a-pause').style.display = pa ? '' : 'none'; q('.a-replay').style.display = re ? '' : 'none'; };
+  const reset = () => {
+    clearInterval(timer); playing = false; step = -1; over = {}; pkt.style.opacity = 0; clear();
+    q('.anim-phase').textContent = 'Ready'; q('.anim-step-num').textContent = '';
+    q('.anim-teach-title').textContent = 'See it in action';
+    q('.anim-caption').textContent = 'Press Play. Watch the highlighted box, read the role labels, then the "In code" line.';
+    q('.anim-code-hint').textContent = '';
+    show(1, 0, 0); setLabels(); dots();
+  };
+  const finish = () => { clearInterval(timer); playing = false; show(0, 0, 1); };
+  const advance = () => { if (step >= steps().length - 1) return finish(); step++; render(); if (step === steps().length - 1) finish(); };
+  const play = () => { playing = true; show(0, 1, 0); q('.a-pause').textContent = '❚❚ Pause'; if (step < 0) advance(); clearInterval(timer); timer = setInterval(advance, 2800); };
+  q('.a-play').addEventListener('click', play);
+  q('.a-pause').addEventListener('click', () => { if (playing) { clearInterval(timer); playing = false; q('.a-pause').textContent = '▶ Resume'; } else play(); });
+  q('.a-replay').addEventListener('click', () => { reset(); play(); });
+  q('select').addEventListener('change', e => { mode = e.target.value; reset(); });
+  reset();
+};
+
+makeAnim($('#itAnim'), {
+  aria: 'Client, Aggregate, Iterator and Element boxes with messages moving between them',
+  modes: {story: 'Real-life problem & solution (the museum tour)', structure: 'Structure walkthrough (the Waitress and DinerMenu)'},
+  roles: {client: 'Client', agg: 'ConcreteAggregate', iter: 'ConcreteIterator', item: 'Element'},
+  edges: ['e01', 'e12', 'e23', 'e02'],
+  labels: {
+    story: {client: ['Visitor', 'wants the tour'], agg: ['Museum', 'front desk'], iter: ['Tour guide', 'knows the route'], item: ['Exhibit', 'one at a time']},
+    structure: {client: ['Waitress', 'printMenu()'], agg: ['DinerMenu', 'MenuItem[6]'], iter: ['DinerMenuIterator', 'position = 0'], item: ['MenuItem', 'Vegetarian BLT']}
+  },
+  steps: {
+    story: [
+      {box: ['client', 'agg'], edge: 'e01', pkt: 'a tour?', phase: 'Ask', title: 'The visitor asks the front desk for a tour', cap: 'She doesn\'t ask for the floor plan. She asks for something that can lead her through.', code: 'Iterator guide = museum.createIterator();'},
+      {box: ['agg', 'iter'], edge: 'e12', pkt: 'new', made: ['iter'], phase: 'Create', title: 'The museum assigns a guide who knows its layout', cap: 'Only the museum knows which route fits its building. The visitor just receives "a guide".', code: 'return new MuseumGuide(rooms);'},
+      {box: ['client', 'iter'], edge: 'e02', pkt: 'more?', phase: 'hasNext()', title: '"Is there more to see?"', cap: 'The visitor asks the guide, never the building. The guide checks its own route.', code: 'guide.hasNext()   // true'},
+      {box: ['iter', 'item'], edge: 'e23', pkt: 'next', made: ['item'], phase: 'next()', title: 'The guide shows the next exhibit', cap: 'The guide moves one step along the route and presents what is there.', code: 'Exhibit e = guide.next();'},
+      {box: ['client', 'iter'], edge: 'e02', pkt: 'more?', phase: 'Done', title: 'No more exhibits: the tour ends', cap: 'When hasNext() says no, the loop stops. The visitor never learned how the rooms were arranged.', code: 'guide.hasNext()   // false, loop ends'}
+    ],
+    structure: [
+      {box: ['client', 'agg'], edge: 'e01', pkt: 'createIterator()', phase: 'Ask', title: 'The Waitress asks a Menu for an iterator', cap: 'She holds the menu as the Menu interface. She has no idea there is an array inside.', code: 'Iterator<MenuItem> it = dinerMenu.createIterator();'},
+      {box: ['agg', 'iter'], edge: 'e12', pkt: 'new', made: ['iter'], phase: 'Create', title: 'DinerMenu creates its own iterator', cap: 'It passes its private array to a DinerMenuIterator. The array never leaves the menu any other way.', code: 'return new DinerMenuIterator(menuItems);'},
+      {box: ['client', 'iter'], edge: 'e02', pkt: 'hasNext()', phase: 'Check', title: 'The loop asks hasNext()', cap: 'The iterator checks that the position is inside the array and that the slot is not null.', code: 'while (it.hasNext()) {'},
+      {box: ['iter', 'item'], edge: 'e23', pkt: 'next()', made: ['item'], swap: {iter: ['DinerMenuIterator', 'position = 1']}, phase: 'Fetch', title: 'next() returns the item and moves the cursor', cap: 'The array index lives in the iterator now, not in the Waitress.', code: 'MenuItem item = it.next();'},
+      {box: ['client', 'agg', 'iter'], edge: 'e01', pkt: 'createIterator()', made: ['iter'], swap: {agg: ['CafeMenu', 'HashMap'], iter: ['HashMap iterator', 'from values()'], item: ['MenuItem', 'Burrito']}, phase: 'Swap', title: 'Same loop, different menu', cap: 'Give the Waitress a CafeMenu and she gets a different iterator class. Her loop does not change by one character.', code: 'printMenu(cafeMenu.createIterator());'}
+    ]
+  }
+});
+
+makeAnim($('#coAnim'), {
+  aria: 'Client, Composite, child Composite and Leaf boxes with calls moving down the tree',
+  modes: {story: 'Real-life problem & solution (folders and files)', structure: 'Structure walkthrough (the menu tree)'},
+  roles: {client: 'Client', root: 'Composite', sub: 'Composite (child)', leaf: 'Leaf'},
+  edges: ['e01', 'e12', 'e23'],
+  labels: {
+    story: {client: ['You', 'want a total size'], root: ['Projects/', 'a folder'], sub: ['photos/', 'folder inside it'], leaf: ['cat.jpg', 'a file']},
+    structure: {client: ['Waitress', 'printMenu()'], root: ['ALL MENUS', 'Menu'], sub: ['DINER MENU', 'Menu'], leaf: ['Pasta', 'MenuItem']}
+  },
+  steps: {
+    story: [
+      {box: ['client', 'root'], edge: 'e01', pkt: 'size()', phase: 'Ask', title: 'You ask the top folder for its size', cap: 'It is the same question you would ask a single file.', code: 'projects.size();'},
+      {box: ['root', 'sub'], edge: 'e12', pkt: 'size()', phase: 'Delegate', title: 'The folder asks each thing inside it', cap: 'One child is another folder, so it receives exactly the same question.', code: 'for (Node child : children) total += child.size();'},
+      {box: ['sub', 'leaf'], edge: 'e23', pkt: 'size()', made: ['leaf'], phase: 'Leaf', title: 'A file just answers', cap: 'Leaves do the real work. There is nothing further down to ask.', code: 'return bytes;   // 2 MB'},
+      {box: ['root', 'sub'], edge: 'e12', pkt: '2 MB', made: ['sub'], phase: 'Combine', title: 'Answers flow back up', cap: 'photos/ adds up its own files and hands one number back to Projects/.', code: 'return total;   // photos/ = 2 MB'},
+      {box: ['client', 'root'], edge: 'e01', pkt: '5 MB', made: ['root'], phase: 'Answer', title: 'You get one answer', cap: 'You asked one question and got one number. You never wrote a loop over subfolders.', code: 'long size = projects.size();   // 5 MB'}
+    ],
+    structure: [
+      {box: ['client', 'root'], edge: 'e01', pkt: 'print()', phase: 'Call', title: 'The Waitress calls print() on the root', cap: 'allMenus is typed MenuComponent. She doesn\'t know or care that it is a Menu.', code: 'allMenus.print();'},
+      {box: ['root', 'sub'], edge: 'e12', pkt: 'print()', phase: 'Recurse', title: 'ALL MENUS prints its heading, then each child', cap: 'One child is DINER MENU, another composite, so it gets print() too.', code: 'for (MenuComponent c : menuComponents) c.print();'},
+      {box: ['sub', 'leaf'], edge: 'e23', pkt: 'print()', made: ['leaf'], phase: 'Leaf', title: 'A MenuItem prints one line', cap: 'The leaf has no children. It prints its name and price and returns.', code: 'System.out.println("  Pasta(v), 3.89");'},
+      {box: ['sub', 'leaf'], edge: 'e23', pkt: 'print()', swap: {leaf: ['DESSERT MENU', 'a Menu, not an item', 'Composite (grandchild)']}, phase: 'Nest', title: 'The next child is a whole menu', cap: 'The Diner\'s loop makes the same call. This time it recurses into the dessert menu.', code: 'dessertMenu.print();   // same call, deeper'},
+      {box: ['client', 'root', 'sub', 'leaf'], edge: 'e01', pkt: 'done', made: ['root', 'sub', 'leaf'], phase: 'Return', title: 'Calls return back up the tree', cap: 'When the dessert menu finishes, control returns to the Diner menu, then to ALL MENUS, which moves on to the café menu.', code: '// stack unwinds: dessert → diner → all menus → café'}
+    ]
+  }
+});
+
+/* ---------- Iterator lab ---------- */
+const sleep = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+const mkConsole = sel => {
+  const out = [];
+  const log = (t, cls = '') => {
+    out.push(`<div class="${cls}">${esc(t)}</div>`); if (out.length > 160) out.shift();
+    const c = $(sel); c.innerHTML = out.join(''); c.scrollTop = c.scrollHeight;
+  };
+  log.clear = () => { out.length = 0; $(sel).innerHTML = ''; };
+  return log;
+};
+const ilog = mkConsole('#iterConsole');
+const BUCKETS = 8;
+const hash = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % BUCKETS; };
+const toItem = ([name, price, veg]) => ({name, price, veg});
+let MENUS;
+const resetMenus = () => {
+  MENUS = {
+    pancake: {cls: 'PancakeHouseMenu', ty: 'List<MenuItem> = new ArrayList<>()', itCls: 'ArrayList$Itr', ds: 'list', list: MENU_DATA.pancake.items.map(toItem)},
+    diner: {cls: 'DinerMenu', ty: 'MenuItem[] = new MenuItem[6]', itCls: 'DinerMenuIterator', ds: 'array', arr: [...MENU_DATA.diner.items.map(toItem), null]},
+    cafe: {cls: 'CafeMenu', ty: 'Map<String, MenuItem> = new HashMap<>()', itCls: 'HashMap$ValueIterator', ds: 'map', buckets: Array.from({length: BUCKETS}, () => [])}
+  };
+  MENU_DATA.cafe.items.map(toItem).forEach(i => MENUS.cafe.buckets[hash(i.name)].push(i));
+};
+const seq = k => k === 'pancake' ? MENUS.pancake.list : k === 'diner' ? MENUS.diner.arr : MENUS.cafe.buckets.flat();
+const javaErr = (name, msg) => { const e = new Error(msg || ''); e.name = name; return e; };
+const makeIterator = k => {
+  const it = {k, pos: 0, last: -1};
+  it.hasNext = () => { const s = seq(k); return it.pos < s.length && s[it.pos] != null; };
+  it.next = () => {
+    if (!it.hasNext()) throw javaErr('java.util.NoSuchElementException', 'hasNext() was false');
+    it.last = it.pos;
+    return seq(k)[it.pos++];
+  };
+  it.remove = () => {
+    if (it.last < 0) throw javaErr('java.lang.IllegalStateException', 'call next() before remove()');
+    const item = seq(k)[it.last];
+    if (k === 'pancake') MENUS.pancake.list.splice(it.last, 1);
+    else if (k === 'diner') { const a = MENUS.diner.arr; a.splice(it.last, 1); a.push(null); }
+    else { const b = MENUS.cafe.buckets[hash(item.name)]; b.splice(b.indexOf(item), 1); }
+    it.pos = it.last; it.last = -1;
+    return item;
+  };
+  return it;
+};
+let iter = null, codeLine = -1, running = 0;
+const LOOP = [
+  'Iterator<MenuItem> it = menu.createIterator();',
+  'while (it.hasNext()) {',
+  '    MenuItem item = it.next();',
+  '    System.out.println(item.getName() + ", " + item.getPrice());',
+  '}'
+];
+const cellCls = (k, i) => {
+  if (!iter || iter.k !== k) return '';
+  return (i === iter.pos ? ' cursor' : '') + (i === iter.last ? ' got' : '');
+};
+const cellHtml = (item, i, k, idx = true) => item
+  ? `<div class="cell${cellCls(k, i)}">${idx ? `<span class="ix">${i}</span>` : ''}${item.key ? `<small>key "${esc(item.name)}"</small>` : ''}${esc(item.name)}${vegTag(item.veg)} <span class="price">${item.price.toFixed(2)}</span></div>`
+  : `<div class="cell null${cellCls(k, i)}"><span class="ix">${i}</span>null</div>`;
+const endCell = (k, n) => iter && iter.k === k && iter.pos >= n ? `<div class="cell end cursor">end · hasNext() is false</div>` : '';
+const drawIterLab = () => {
+  const sel = $('#iterMenu').value;
+  const P = MENUS.pancake, D = MENUS.diner, C = MENUS.cafe;
+  let flat = 0;
+  const cafeHtml = C.buckets.map((b, bi) => `<div class="bucket"><span class="bx">[${bi}]</span><div class="chain">${
+    b.length ? b.map(item => cellHtml({...item, key: true}, flat++, 'cafe', false)).join('') : '<span class="nil">empty</span>'}</div></div>`).join('');
+  const box = (k, body, meta) => `<div class="ds-card ${sel === k ? 'current' : ''}"><h4>${MENUS[k].cls}</h4><div class="ty">${esc(MENUS[k].ty)}</div>${body}<div class="ds-meta">${meta}</div></div>`;
+  $('#iterMenus').innerHTML =
+    box('pancake', P.list.map((it, i) => cellHtml(it, i, 'pancake')).join('') + endCell('pancake', P.list.length), `size() = ${P.list.length} · grows as needed`) +
+    box('diner', D.arr.map((it, i) => cellHtml(it, i, 'diner')).join('') + endCell('diner', D.arr.length), `MAX_ITEMS = 6 · numberOfItems = ${D.arr.filter(Boolean).length}`) +
+    box('cafe', cafeHtml + endCell('cafe', flat), `size() = ${flat} · ${BUCKETS} buckets, key = name`);
+  $('#loopCode').innerHTML = LOOP.map((l, i) => `<div class="${i === codeLine ? 'on' : ''}">${hl(l, 'java')}</div>`).join('');
+  $('#iterReadout').innerHTML = iter
+    ? `menu = <b>${MENUS[iter.k].cls}</b> · it = <b>new ${MENUS[iter.k].itCls}()</b><br>cursor = ${iter.pos} · last returned = ${iter.last < 0 ? 'none' : iter.last}`
+    : 'No iterator yet. Call <b>createIterator()</b> on the selected menu.';
+  ['#itHas', '#itNext', '#itRemove'].forEach(s => $(s).disabled = !iter || running > 0);
+  ['#itCreate', '#iterMenu'].forEach(s => $(s).disabled = running > 0);
+};
+const doCreate = () => {
+  const k = $('#iterMenu').value;
+  iter = makeIterator(k); codeLine = 0;
+  ilog(`> ${MENUS[k].cls}.createIterator()  → new ${MENUS[k].itCls}`, 'm');
+  drawIterLab();
+};
+const doHas = () => {
+  const r = iter.hasNext(); codeLine = r ? 1 : 4;
+  ilog(`> it.hasNext()  → ${r}`);
+  drawIterLab(); return r;
+};
+const doNext = () => {
+  try {
+    const item = iter.next(); codeLine = 2;
+    ilog(`> it.next()  → MenuItem "${item.name}"`);
+    drawIterLab(); return item;
+  } catch (e) { ilog(`✗ ${e.name}: ${e.message}`, 'e'); codeLine = -1; drawIterLab(); return null; }
+};
+const doPrint = item => { codeLine = 3; ilog(`${item.name}${item.veg ? '(v)' : ''}, ${item.price.toFixed(2)}`, 'g'); drawIterLab(); };
+$('#itCreate').addEventListener('click', doCreate);
+$('#itHas').addEventListener('click', () => iter && doHas());
+$('#itNext').addEventListener('click', () => { if (!iter) return; const it = doNext(); if (it) doPrint(it); });
+$('#itRemove').addEventListener('click', () => {
+  if (!iter) return;
+  try {
+    const item = iter.remove();
+    const how = {pancake: 'list.remove(index): later items shift left', diner: 'array: later items slide left, last slot becomes null', cafe: 'map entry deleted from its bucket'}[iter.k];
+    ilog(`> it.remove()  → removed "${item.name}" (${how})`, 'u');
+  } catch (e) { ilog(`✗ ${e.name}: ${e.message}`, 'e'); }
+  drawIterLab();
+});
+$('#iterMenu').addEventListener('change', () => { iter = null; codeLine = -1; ilog(`(menu switched to ${MENUS[$('#iterMenu').value].cls}; the old iterator is discarded)`, 'd'); drawIterLab(); });
+$('#itRun').addEventListener('click', async () => {
+  const token = ++running;
+  ilog('> waitress.printMenu()  // for (Menu menu : menus) printMenu(menu.createIterator())', 'm');
+  for (const k of ['pancake', 'diner', 'cafe']) {
+    if (running !== token) return;
+    $('#iterMenu').value = k; iter = null; drawIterLab();
+    ilog(`--- ${MENUS[k].cls} ---`, 'd');
+    iter = makeIterator(k); codeLine = 0; ilog(`> ${MENUS[k].cls}.createIterator()  → new ${MENUS[k].itCls}`, 'm'); drawIterLab();
+    await sleep(500);
+    while (running === token) {
+      const r = iter.hasNext(); codeLine = r ? 1 : 4; drawIterLab(); await sleep(260);
+      if (!r || running !== token) break;
+      const item = iter.next(); codeLine = 2; drawIterLab(); await sleep(260);
+      if (running !== token) break;
+      doPrint(item); await sleep(300);
+    }
+  }
+  if (running === token) { running = 0; ilog('Done. One loop, three data structures.', 'u'); drawIterLab(); }
+});
+$('#itReset').addEventListener('click', () => {
+  running = 0; resetMenus(); iter = null; codeLine = -1; ilog.clear();
+  ilog('Menus reset. Pick a menu and call createIterator().'); drawIterLab();
+});
+resetMenus(); drawIterLab();
+ilog('Pick a menu and call createIterator(), or run the Waitress.');
+
+/* ---------- Composite tree lab ---------- */
+const tlog = mkConsole('#treeConsole');
+let nid = 0, tree, selId, nodes;
+const M_ = (name, desc, children) => ({id: ++nid, kind: 'menu', name, desc, children, open: true});
+const I_ = (name, price, veg, desc = '') => ({id: ++nid, kind: 'item', name, price, veg, desc});
+const buildTree = () => {
+  nid = 0;
+  const fromData = k => MENU_DATA[k].items.map(([n, p, v, d]) => I_(n, p, v, d));
+  const diner = fromData('diner');
+  diner.push(I_('Pasta', 3.89, true, 'Spaghetti with marinara sauce'));
+  diner.push(M_('DESSERT MENU', 'Dessert of course!', [
+    I_('Apple Pie', 1.59, true, 'With vanilla ice cream'), I_('Cheesecake', 1.99, true, 'With a chocolate graham crust'), I_('Sorbet', 1.89, true, 'Raspberry and lime')]));
+  tree = M_('ALL MENUS', 'All menus combined', [
+    M_('PANCAKE HOUSE MENU', 'Breakfast', fromData('pancake')),
+    M_('DINER MENU', 'Lunch', diner),
+    M_('CAFE MENU', 'Dinner', fromData('cafe'))]);
+  selId = tree.id;
+};
+const index = () => { nodes = new Map(); const walk = (n, p) => { n.parent = p; nodes.set(n.id, n); (n.children || []).forEach(c => walk(c, n)); }; walk(tree, null); };
+const nodeHtml = n => `<li class="${n.kind === 'menu' && !n.open ? 'collapsed' : ''}" data-li="${n.id}">
+  <div class="node ${n.kind === 'item' ? 'leaf' : ''} ${n.id === selId ? 'sel' : ''}" id="n-${n.id}" data-id="${n.id}" tabindex="0" role="treeitem" aria-selected="${n.id === selId}"${n.kind === 'menu' ? ` aria-expanded="${n.open}"` : ''}>
+    <button class="tw ${n.kind === 'item' ? 'ph' : ''}" data-tw="${n.id}" aria-label="Expand or collapse ${esc(n.name)}" tabindex="${n.kind === 'item' ? -1 : 0}">${n.open ? '▾' : '▸'}</button>
+    <span class="kind ${n.kind === 'menu' ? 'k-menu' : 'k-item'}">${n.kind === 'menu' ? 'Menu' : 'MenuItem'}</span>
+    <span class="nm">${esc(n.name)}${n.kind === 'item' ? vegTag(n.veg) : ''}</span>
+    ${n.kind === 'item' ? `<span class="price">${n.price.toFixed(2)}</span>` : `<span class="price" style="color:var(--muted)" title="children">${n.children.length}</span>`}
+    <button class="pbtn" data-print="${n.id}" aria-label="Call print() on ${esc(n.name)}">print()</button>
+  </div>${n.kind === 'menu' ? `<ul role="group">${n.children.map(nodeHtml).join('')}</ul>` : ''}</li>`;
+const drawTree = () => {
+  index();
+  $('#tree').innerHTML = `<ul role="tree" aria-label="Menu component tree">${nodeHtml(tree)}</ul>`;
+  const n = nodes.get(selId);
+  const path = []; for (let p = n; p; p = p.parent) path.unshift(p.name);
+  $('#selReadout').innerHTML = n.kind === 'menu'
+    ? `<b>Menu</b> "${esc(n.name)}" · ${n.children.length} children<br><span style="color:var(--muted)">${esc(path.join(' › '))}</span>`
+    : `<b>MenuItem</b> "${esc(n.name)}" · ${n.price.toFixed(2)}${n.veg ? ' · vegetarian' : ''}<br><span style="color:var(--muted)">${esc(path.join(' › '))}</span>`;
+};
+const select = id => { selId = id; drawTree(); };
+const flashNode = id => { const el = document.getElementById('n-' + id); if (el) { el.classList.add('visit'); setTimeout(() => el.classList.remove('visit'), 700); } };
+
+let trav = null;
+const clearMarks = () => document.querySelectorAll('#tree .node').forEach(n => n.classList.remove('visit', 'onstack', 'skip'));
+const drawStack = st => { $('#stackView').innerHTML = st.length ? 'call stack: ' + st.map(n => `<span>${esc(n.name)}.print()</span>`).join('') : ''; };
+const stopTrav = quiet => {
+  if (!trav) return;
+  clearTimeout(trav.timer); trav = null; clearMarks(); drawStack([]);
+  if (!quiet) tlog('(traversal stopped)', 'd');
+};
+const plan = (n, depth, veg, out) => {
+  const pad = '  '.repeat(depth);
+  out.push({t: 'enter', n});
+  if (n.kind === 'item') {
+    if (!veg) out.push({t: 'line', text: `${pad}${n.name}${n.veg ? '(v)' : ''}, ${n.price.toFixed(2)}${n.desc ? '  -- ' + n.desc : ''}`, cls: 'g'});
+    else if (n.veg) out.push({t: 'line', text: `${pad}${n.name}(v), ${n.price.toFixed(2)}`, cls: 'g'});
+    else out.push({t: 'skip', n, text: `${pad}· ${n.name}: isVegetarian() is false, skipped`, cls: 'd'});
+  } else {
+    if (!veg) { out.push({t: 'line', text: `${pad}${n.name}, ${n.desc}`, cls: ''}); out.push({t: 'line', text: `${pad}---------------------`, cls: 'd'}); }
+    else out.push({t: 'line', text: `${pad}[${n.name}] isVegetarian() throws UnsupportedOperationException: caught, keep walking`, cls: 'd'});
+    n.children.forEach(c => plan(c, depth + 1, veg, out));
+  }
+  out.push({t: 'exit', n});
+};
+const runTrav = (start, veg) => {
+  stopTrav(true); clearMarks();
+  const steps = []; plan(start, 0, veg, steps);
+  const items = steps.filter(s => s.t === 'line' && s.cls === 'g').length;
+  tlog(veg ? `> printVegetarianMenu() starting at "${start.name}"` : `> "${start.name}".print()`, 'm');
+  const stack = []; let i = 0;
+  const speed = reduce ? 0 : +$('#travSpeed').value;
+  const apply = s => {
+    const el = s.n && document.getElementById('n-' + s.n.id);
+    if (s.t === 'enter') {
+      document.querySelectorAll('#tree .node.visit').forEach(x => x.classList.remove('visit'));
+      stack.push(s.n); if (el) { el.classList.add('visit', 'onstack'); if (speed) el.scrollIntoView({block: 'nearest'}); }
+      drawStack(stack);
+    } else if (s.t === 'exit') {
+      stack.pop(); if (el) el.classList.remove('onstack', 'visit'); drawStack(stack);
+    } else {
+      if (s.t === 'skip' && el) el.classList.add('skip');
+      tlog(s.text, s.cls);
+    }
+  };
+  const done = () => {
+    trav = null; drawStack([]);
+    tlog(veg ? `(${items} vegetarian item${items === 1 ? '' : 's'} printed)` : `(done: ${items} item${items === 1 ? '' : 's'} printed by one call)`, 'u');
+    setTimeout(() => { if (!trav) clearMarks(); }, 900);
+  };
+  if (!speed) { steps.forEach(apply); done(); return; }
+  trav = {timer: null};
+  const tick = () => {
+    if (!trav) return;
+    if (i >= steps.length) return done();
+    const s = steps[i++]; apply(s);
+    trav.timer = setTimeout(tick, s.t === 'exit' ? speed / 3 : s.t === 'line' && s.cls === 'd' ? speed / 2 : speed);
+  };
+  tick();
+};
+
+$('#tree').addEventListener('click', e => {
+  const tw = e.target.closest('[data-tw]');
+  if (tw) {
+    const n = nodes.get(+tw.dataset.tw); if (!n || n.kind !== 'menu') return;
+    n.open = !n.open;
+    const li = tw.closest('li'); li.classList.toggle('collapsed', !n.open);
+    tw.textContent = n.open ? '▾' : '▸'; tw.closest('.node').setAttribute('aria-expanded', n.open);
+    return;
+  }
+  const pb = e.target.closest('[data-print]');
+  if (pb) { const id = +pb.dataset.print; if (selId !== id) { stopTrav(true); select(id); } runTrav(nodes.get(id), false); return; }
+  const row = e.target.closest('.node');
+  if (row) { stopTrav(true); select(+row.dataset.id); }
+});
+$('#tree').addEventListener('keydown', e => {
+  const row = e.target.closest('.node');
+  if (row && e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); stopTrav(true); select(+row.dataset.id); document.getElementById('n-' + row.dataset.id)?.focus(); }
+});
+$('#addKind').addEventListener('change', () => {
+  const m = $('#addKind').value === 'menu';
+  $('#addPrice').disabled = m; $('#addVeg').disabled = m;
+  if (m && $('#addName').value === 'Lemon Tart') $('#addName').value = 'KIDS MENU';
+  if (!m && $('#addName').value === 'KIDS MENU') $('#addName').value = 'Lemon Tart';
+});
+$('#addBtn').addEventListener('click', () => {
+  stopTrav(true);
+  const target = nodes.get(selId), kind = $('#addKind').value;
+  const name = $('#addName').value.trim(), price = Math.max(0, +$('#addPrice').value || 0), veg = $('#addVeg').checked;
+  if (!name) { tlog('✗ Give the new component a name first.', 'e'); return; }
+  const ctor = kind === 'menu' ? `new Menu("${name}", "New submenu")` : `new MenuItem("${name}", ${price.toFixed(2)}, ${veg})`;
+  tlog(`> "${target.name}".add(${ctor})`, 'm');
+  if (target.kind === 'item') {
+    tlog('✗ java.lang.UnsupportedOperationException: MenuItem does not override add(), so MenuComponent\'s default throws.', 'e');
+    flashNode(target.id); return;
+  }
+  if (nodes.size >= 80) { tlog('✗ The lab keeps the tree under 80 nodes. Remove something first.', 'e'); return; }
+  const n = kind === 'menu' ? M_(name.slice(0, 40), 'New submenu', []) : I_(name.slice(0, 40), price, veg, '');
+  target.children.push(n); target.open = true;
+  drawTree(); flashNode(n.id);
+  tlog(kind === 'menu' ? `Added. "${name}" is a composite: select it and add items to it.` : `Added. "${target.name}" now has ${target.children.length} children.`, 'u');
+});
+$('#removeBtn').addEventListener('click', () => {
+  stopTrav(true);
+  const n = nodes.get(selId);
+  if (!n.parent) { tlog('✗ ALL MENUS is the root. No menu holds it, so there is nothing to remove it from.', 'e'); return; }
+  tlog(`> "${n.parent.name}".remove("${n.name}")`, 'm');
+  n.parent.children.splice(n.parent.children.indexOf(n), 1);
+  selId = n.parent.id; drawTree();
+  tlog(n.kind === 'menu' ? 'Removed the submenu and everything inside it.' : 'Removed.', 'u');
+});
+$('#printSel').addEventListener('click', () => runTrav(nodes.get(selId), false));
+$('#vegSel').addEventListener('click', () => runTrav(nodes.get(selId), true));
+$('#stopTrav').addEventListener('click', () => stopTrav(false));
+$('#expandAll').addEventListener('click', () => { stopTrav(true); nodes.forEach(n => { if (n.kind === 'menu') n.open = true; }); drawTree(); });
+$('#resetTree').addEventListener('click', () => { stopTrav(true); buildTree(); drawTree(); tlog.clear(); tlog('Tree reset to the chapter\'s menus.'); });
+buildTree(); drawTree();
+tlog('Select a node, then add(), remove() or print().');
+
+/* claude:export rows for the quiz */
+addEventListener('claude:export', e => e.detail?.setRows?.('#masterQuiz', Q.m.map((q, i) => ({Question: `${i + 1}. ${q.q}`, Answer: q.o[q.a], Why: q.e[q.a]}))));
+}
+</script>
+</body>
+</html>

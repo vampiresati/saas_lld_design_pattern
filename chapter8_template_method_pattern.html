@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 8 · The Template Method Pattern</title>
+<meta name="claude:search" content="A study guide for Chapter 8 of Head First Design Patterns, Encapsulating Algorithms, which teaches the Template Method Pattern through the Starbuzz coffee and tea recipes. It is a dark lesson page with a sidebar of sections, an animated walkthrough, code in five languages, hooks, the Hollywood Principle, sorting with compareTo, JFrame and AbstractList, a comparison with Strategy and Factory Method, and quizzes. It includes a working beverage machine that highlights superclass, subclass and hook steps, and a duck sorting lab.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sidebar-w:280px;
+  --void:#05060a;--bg:#0a0c12;--panel:#11141c;--panel-solid:#141822;
+  --ink:#f5f6f8;--body:#b4bac8;--muted:#7a8294;
+  --accent:#ff6a3d;--accent-2:#f5c15a;--accent-soft:rgba(255,106,61,.12);
+  --line:rgba(255,255,255,.075);--line-strong:rgba(255,255,255,.12);
+  --sidebar-bg:#080a10;--sidebar-text:#9aa3b5;
+  --code-bg:#0a0d14;--success:#3dd68c;--danger:#ff5d6a;--warning:#f5c15a;--info:#6cb6ff;
+  --behavioral:#3dd68c;
+  --display:'Syne',sans-serif;--main:'DM Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+  --radius:14px;--radius-sm:10px;
+  --shadow:0 0 0 1px rgba(255,255,255,.04),0 12px 40px rgba(0,0,0,.45);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --strong:#fff;--analogy-strong:#ffe7b0;
+  --k-kw:#ff8f6b;--k-cls:#7dd3fc;--k-fn:#86efac;--k-str:#fde68a;--k-cm:#6b7280;--k-num:#c4b5fd;--k-var:#e8e4dc;
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --void:#f4f2ee;--bg:#f4f2ee;--panel:#ffffff;--panel-solid:#ffffff;
+  --ink:#14161c;--body:#3b4150;--muted:#6a7180;
+  --accent:#d9481c;--accent-2:#b7791f;--accent-soft:rgba(217,72,28,.09);
+  --line:rgba(15,23,42,.09);--line-strong:rgba(15,23,42,.16);
+  --sidebar-bg:#ffffff;--sidebar-text:#4b5262;
+  --code-bg:#f7f6f3;--success:#15803d;--danger:#c81e2c;--warning:#b45309;--info:#0369a1;
+  --behavioral:#15803d;
+  --shadow:0 0 0 1px rgba(15,23,42,.06),0 10px 30px rgba(15,23,42,.07);
+  --strong:#14161c;--analogy-strong:#9a3412;
+  --k-kw:#c2410c;--k-cls:#0369a1;--k-fn:#15803d;--k-str:#a16207;--k-cm:#8a909c;--k-num:#7c3aed;--k-var:#1f2430;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:var(--main);background:var(--void);color:var(--ink);line-height:1.7;overflow-x:clip;font-size:16px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.86em;background:var(--accent-soft);color:var(--k-kw);padding:.08em .38em;border-radius:5px;overflow-wrap:anywhere}
+#space{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 55% at 15% -10%,rgba(255,106,61,.10),transparent 50%),
+  radial-gradient(ellipse 60% 45% at 90% 10%,rgba(108,182,255,.07),transparent 45%),
+  radial-gradient(ellipse 70% 50% at 50% 100%,rgba(61,214,140,.05),transparent 50%)}
+:root[data-theme=light] #space{opacity:.5}
+
+/* Sidebar */
+#sidebar{width:var(--sidebar-w);background:var(--sidebar-bg);color:var(--sidebar-text);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;display:flex;flex-direction:column;border-right:1px solid var(--line);transition:transform .35s var(--ease)}
+#sidebar::-webkit-scrollbar{width:3px}#sidebar::-webkit-scrollbar-thumb{background:rgba(128,128,128,.35)}
+.sb-head{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid var(--line)}
+.sb-kicker{font-size:.7rem;font-weight:700;color:var(--accent);margin-bottom:.35rem}
+.sb-title{font-family:var(--display);font-size:1.35rem;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
+.sb-sub{font-size:.8rem;color:var(--muted);margin-top:.25rem}
+.sb-tools{display:flex;gap:.4rem;margin-top:.9rem}
+.theme-btn{flex:1;font:600 .78rem var(--main);padding:.45rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--sidebar-text);cursor:pointer;min-height:36px}
+.theme-btn[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.progress{padding:.85rem 1.25rem;border-bottom:1px solid var(--line)}
+.progress-label{font-size:.72rem;color:var(--muted);margin-bottom:.4rem;display:flex;justify-content:space-between}
+.progress-track{background:var(--line-strong);border-radius:4px;height:3px;overflow:hidden}
+.progress-fill{background:linear-gradient(90deg,var(--accent),var(--accent-2));height:100%;width:0;transition:width .5s var(--ease)}
+#sidebar nav{padding:.4rem 0 2rem;flex:1}
+.nav-section{padding:.7rem 1.25rem .25rem;font-size:.72rem;font-weight:700;color:var(--muted);opacity:.75;margin-top:.55rem}
+.nav-link{display:flex;align-items:center;gap:.55rem;margin:1px .65rem;padding:.48rem .7rem;font-size:.84rem;color:var(--sidebar-text);text-decoration:none;border-radius:8px;line-height:1.35;transition:background .15s,color .15s}
+.nav-link:hover{background:var(--accent-soft);color:var(--ink)}
+.nav-link.active{color:var(--ink);background:linear-gradient(90deg,rgba(255,106,61,.16),rgba(255,106,61,.05));box-shadow:inset 2px 0 0 var(--accent)}
+.nav-dot{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;flex-shrink:0;opacity:.55}
+.nav-dot.visited{background:var(--accent);border-color:var(--accent);opacity:1}
+.nav-badge{margin-left:auto;font-size:.62rem;padding:1px 6px;border-radius:4px;font-weight:700}
+.b-bh{background:rgba(61,214,140,.16);color:var(--behavioral)}
+.b-st{background:rgba(108,182,255,.16);color:var(--info)}
+.b-ex{background:rgba(245,193,90,.16);color:var(--accent-2)}
+.b-qz{background:rgba(255,106,61,.16);color:var(--accent)}
+#menu{display:none;position:fixed;top:12px;left:12px;z-index:120;font:700 .9rem var(--main);padding:.6rem 1rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:44px;cursor:pointer;box-shadow:var(--shadow)}
+
+/* Main */
+#main{margin-left:var(--sidebar-w);position:relative;z-index:1;padding-bottom:5rem}
+.wrap{max-width:980px;padding:0 3rem}
+.hero{min-height:min(92vh,860px);display:flex;flex-direction:column;justify-content:center;padding:3rem 3rem 3.5rem;max-width:980px}
+.hero-kicker{font-size:.85rem;font-weight:700;color:var(--accent);margin-bottom:.85rem}
+.hero-chip{display:inline-flex;align-self:flex-start;margin-bottom:1rem;font:.74rem var(--mono);color:var(--body);padding:.42rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--accent-soft)}
+.hero-brand{font-family:var(--display);font-size:clamp(2.4rem,6.4vw,5.2rem);font-weight:800;letter-spacing:-.045em;line-height:.92;color:var(--strong);margin-bottom:1.2rem}
+.hero-brand span{background:linear-gradient(105deg,var(--strong) 15%,#ffb195 55%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-lead{font-size:clamp(1.02rem,1.5vw,1.18rem);color:var(--body);max-width:34rem;margin-bottom:1.9rem;line-height:1.6}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.85rem}
+.btn{font:700 .92rem var(--main);padding:.82rem 1.35rem;border-radius:999px;border:1px solid transparent;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;transition:transform .25s var(--ease),background .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--accent);color:#1a0b06}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+.btn-ghost:hover{border-color:var(--accent);background:var(--accent-soft)}
+.hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-top:3rem;max-width:720px}
+.hero-stats div{border-top:1px solid var(--line-strong);padding-top:.7rem}
+.hero-stats b{display:block;font-family:var(--display);font-size:1.6rem;color:var(--strong);line-height:1.1}
+.hero-stats span{font-size:.82rem;color:var(--muted)}
+@keyframes heroIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero>*{animation:heroIn .7s var(--ease) both}.hero>*:nth-child(2){animation-delay:.06s}.hero>*:nth-child(3){animation-delay:.12s}.hero>*:nth-child(4){animation-delay:.22s}.hero>*:nth-child(5){animation-delay:.32s}
+
+.guide-section,.pattern-section{margin-bottom:3.5rem;scroll-margin-top:24px}
+.section-eyebrow{font-size:.8rem;font-weight:700;color:var(--accent);margin-bottom:.4rem}
+.section-title{font-family:var(--display);font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:700;letter-spacing:-.03em;line-height:1.08;color:var(--strong);margin-bottom:.35rem}
+.section-rule{height:2px;width:64px;background:linear-gradient(90deg,var(--accent),transparent);margin:.8rem 0 1.4rem;border-radius:2px}
+.guide-section p,.pattern-body p{color:var(--body);margin-bottom:.9rem;max-width:70ch}
+.guide-section h3{font-family:var(--display);font-size:1.25rem;color:var(--strong);margin:1.8rem 0 .6rem;letter-spacing:-.01em}
+.guide-section ul{margin:0 0 1rem 1.2rem;color:var(--body)}
+.guide-section li{margin-bottom:.35rem}
+strong{color:var(--strong)}
+
+.card,.pattern-section,.anim-widget,.quiz-card{background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card{padding:1.3rem 1.4rem;margin:1rem 0}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+
+/* Pattern section */
+.pattern-section{padding:0;overflow:hidden}
+.pattern-header{display:flex;gap:1.2rem;align-items:flex-start;padding:1.8rem 1.8rem 1.4rem;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(61,214,140,.06),transparent)}
+.pattern-icon{width:58px;height:58px;flex-shrink:0;border-radius:14px;display:grid;place-items:center;font:800 1.3rem var(--display);background:rgba(61,214,140,.14);color:var(--behavioral);border:1px solid rgba(61,214,140,.35)}
+.pattern-number{font-size:.8rem;font-weight:600;color:var(--muted)}
+.pattern-name{font-family:var(--display);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;letter-spacing:-.03em;color:var(--strong);line-height:1.1}
+.pattern-tagline{color:var(--body);margin-top:.3rem}
+.chip{display:inline-block;font-size:.74rem;font-weight:700;padding:.18rem .6rem;border-radius:999px;margin-right:.35rem}
+.badge-int{background:rgba(245,193,90,.14);color:var(--accent-2)}
+.badge-bh{background:rgba(61,214,140,.14);color:var(--behavioral)}
+.badge-ch{background:var(--accent-soft);color:var(--accent)}
+.pattern-body{padding:1.6rem 1.8rem .6rem}
+.pattern-step{margin-bottom:2rem}
+.step-label{display:flex;align-items:center;gap:.75rem;font-family:var(--display);font-size:1.12rem;font-weight:700;color:var(--strong);margin-bottom:.8rem}
+.step-label::after{content:'';flex:1;height:1px;background:var(--line)}
+
+.analogy{background:linear-gradient(135deg,rgba(245,193,90,.09),rgba(255,106,61,.05));border:1px solid rgba(245,193,90,.22);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:1rem;color:var(--body);font-style:italic}
+.analogy strong{font-style:normal;color:var(--analogy-strong)}
+.definition{font-family:var(--display);font-size:clamp(1.15rem,2vw,1.4rem);line-height:1.4;color:var(--strong);border-left:3px solid var(--accent);padding:.4rem 0 .4rem 1.1rem;margin:1rem 0 1.2rem;max-width:44rem}
+.callout{padding:1rem 1.2rem;border-radius:var(--radius-sm);margin:1rem 0;font-size:.93rem;max-width:72ch}
+.callout.info{background:rgba(108,182,255,.1);border-left:3px solid var(--info);color:var(--body)}
+.callout.warning{background:rgba(245,193,90,.1);border-left:3px solid var(--warning);color:var(--body)}
+.callout.danger{background:rgba(255,93,106,.09);border-left:3px solid var(--danger);color:var(--body)}
+.callout.success{background:rgba(61,214,140,.09);border-left:3px solid var(--success);color:var(--body)}
+.callout b{color:var(--strong)}
+
+.uml-diagram{font-family:var(--mono);font-size:.8rem;line-height:1.45;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-cls)}
+
+/* Code */
+.code-wrap{position:relative;margin:.6rem 0 1rem}
+.code-lang-bar{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.55rem}
+.cl-label{font-size:.78rem;color:var(--muted);margin-right:.3rem}
+.lang-tab{font:600 .8rem var(--main);padding:.4rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:36px}
+.lang-tab:hover{border-color:var(--accent)}
+.lang-tab.active{background:var(--accent);border-color:var(--accent);color:#1a0b06}
+.code-block{font-family:var(--mono);font-size:.82rem;line-height:1.6;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-var);tab-size:4}
+.code-block .kw{color:var(--k-kw)}.code-block .cls{color:var(--k-cls)}.code-block .fn{color:var(--k-fn)}
+.code-block .str{color:var(--k-str)}.code-block .cm{color:var(--k-cm);font-style:italic}.code-block .num{color:var(--k-num)}
+.code-title{font:600 .78rem var(--mono);color:var(--muted);margin-bottom:.35rem}
+.copy-btn{position:absolute;top:.5rem;right:.5rem;font:600 .74rem var(--main);padding:.3rem .7rem;border-radius:7px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--body);cursor:pointer;opacity:.85}
+.copy-btn:hover{color:var(--accent);border-color:var(--accent)}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.compare h4{font-size:.88rem;margin-bottom:.4rem}
+.bad h4{color:var(--danger)}.good h4{color:var(--success)}
+
+/* Tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:.75rem 0}
+th{padding:.6rem 1rem;text-align:left;font-weight:700;font-size:.8rem;border-bottom:2px solid var(--line-strong);color:var(--muted)}
+td{padding:.7rem 1rem;border-bottom:1px solid var(--line);vertical-align:top;color:var(--body)}
+tr:last-child td{border-bottom:none}
+.col-benefit{color:var(--success)!important}.col-cost{color:var(--warning)!important}.col-hurt{color:var(--danger)!important}
+td code{white-space:nowrap}
+.checklist{list-style:none;margin:0!important}
+.checklist li{position:relative;padding-left:1.7rem;margin-bottom:.55rem;color:var(--body)}
+.checklist li::before{content:'✓';position:absolute;left:0;top:0;color:var(--success);font-weight:700}
+
+/* Industry */
+.industry-box{border:1px solid rgba(108,182,255,.25);background:rgba(108,182,255,.06);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:.8rem}
+.industry-box .co{font-weight:700;color:var(--info);margin-bottom:.35rem}
+.industry-box p{margin:0}
+
+/* Flow rows */
+.flow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:stretch;margin:1rem 0}
+.flow-step{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem .95rem;position:relative}
+.flow-step .n{font:700 .8rem var(--mono);color:var(--accent)}
+.flow-step b{display:block;color:var(--strong);font-size:.95rem;line-height:1.3;margin:.15rem 0 .3rem}
+.flow-step span{font-size:.84rem;color:var(--body);line-height:1.45;display:block}
+.flow-step .role{margin-top:.5rem;font:600 .74rem var(--mono);color:var(--behavioral)}
+
+/* Vendor classes */
+.vendors{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;margin:1rem 0}
+.vendor{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:.65rem .75rem;font:.76rem/1.5 var(--mono);color:var(--body)}
+.vendor b{display:block;color:var(--k-cls);font-size:.84rem;border-bottom:1px solid var(--line);padding-bottom:.3rem;margin-bottom:.3rem}
+
+/* Animation */
+.anim-widget{padding:1.2rem 1.2rem .4rem;margin:.75rem 0;background:var(--panel)}
+.anim-mode-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem}
+.anim-mode-label{font-size:.8rem;color:var(--muted)}
+.anim-mode-select{font:600 1rem var(--main);padding:.45rem .7rem;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:40px}
+.anim-svg{width:100%;height:auto;display:block;user-select:none}
+.anim-box{fill:var(--panel-solid);stroke:var(--line-strong);stroke-width:1.5;transition:stroke .25s,fill .25s,opacity .25s}
+.anim-box.active{stroke:var(--accent);stroke-width:2.5;filter:drop-shadow(0 0 8px rgba(255,106,61,.45))}
+.anim-box.made{fill:rgba(61,214,140,.12);stroke:var(--success)}
+.anim-label{font:700 13px var(--main);fill:var(--ink)}
+.anim-sub{font:11px var(--main);fill:var(--muted)}
+.anim-role{font:600 10.5px var(--mono);fill:var(--behavioral)}
+.anim-edge{stroke:var(--line-strong);stroke-width:2;fill:none;stroke-linecap:round;transition:stroke .25s}
+.anim-edge.flash{stroke:var(--accent);stroke-width:2.8}
+.anim-packet{opacity:0;transition:opacity .2s}
+.anim-packet circle{fill:var(--accent)}
+.anim-packet text{font:700 11px var(--mono);fill:var(--accent-2)}
+.anim-teach{border-top:1px solid var(--line);padding:.85rem 0 .4rem;margin-top:.4rem;min-height:120px}
+.anim-teach-meta{display:flex;gap:.6rem;align-items:center;font-size:.76rem}
+.anim-phase{font-weight:700;padding:.12rem .55rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.anim-step-num{color:var(--muted)}
+.anim-teach-title{font-family:var(--display);font-weight:700;color:var(--strong);font-size:1.05rem;margin:.35rem 0 .15rem}
+.anim-caption{color:var(--body);font-size:.93rem}
+.anim-code-hint{font:.8rem var(--mono);color:var(--k-fn);margin-top:.35rem;min-height:1.2em}
+.anim-controls{display:flex;align-items:center;gap:.6rem;padding:.4rem 0 .9rem;flex-wrap:wrap}
+.anim-controls button{font:700 .85rem var(--main);padding:.55rem 1rem;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#1a0b06;cursor:pointer;min-height:40px}
+.anim-controls button.secondary{background:transparent;color:var(--accent)}
+.anim-step-dots{display:flex;gap:5px;margin-left:.25rem}
+.anim-step-dots span{width:7px;height:7px;border-radius:50%;background:var(--line-strong)}
+.anim-step-dots span.on{background:var(--accent)}
+
+/* Remote lab */
+
+/* Recipe comparison */
+.recipes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}
+.recipe{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1rem 1.1rem}
+.recipe h4{font-family:var(--display);color:var(--strong);font-size:1.05rem;margin-bottom:.6rem}
+.recipe ol{list-style:none;margin:0!important;counter-reset:r}
+.recipe li{counter-increment:r;display:flex;gap:.6rem;align-items:flex-start;padding:.45rem .55rem;border-radius:8px;margin-bottom:.3rem;font-size:.92rem;color:var(--body)}
+.recipe li::before{content:counter(r);font:700 .75rem var(--mono);color:var(--accent);min-width:1.1rem;padding-top:.15rem}
+.recipe li em{margin-left:auto;font:600 .68rem var(--mono);font-style:normal;padding:.1rem .45rem;border-radius:999px;white-space:nowrap}
+.recipe li.same{background:rgba(61,214,140,.08)}.recipe li.same em{background:rgba(61,214,140,.16);color:var(--success)}
+.recipe li.like{background:rgba(245,193,90,.08)}.recipe li.like em{background:rgba(245,193,90,.16);color:var(--accent-2)}
+.method-kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin:1rem 0}
+.mk{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.8rem .9rem;border-top:3px solid var(--c,var(--accent))}
+.mk b{display:block;color:var(--strong);font-size:.92rem;margin-bottom:.2rem}
+.mk code{font-size:.78em}
+.mk span{display:block;font-size:.84rem;color:var(--body);line-height:1.45;margin-top:.35rem}
+
+/* Beverage lab */
+.bev-lab,.sort-lab{background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.bev-lab{display:grid;grid-template-columns:290px minmax(0,1fr);gap:1.4rem;padding:1.3rem;margin:1rem 0}
+.machine{background:linear-gradient(180deg,#1c212d,#10131a);border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:1rem .95rem 1.1rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 40px rgba(0,0,0,.4);color:#e8ebf2}
+.machine-top{display:flex;justify-content:space-between;align-items:center;font:600 .7rem var(--mono);color:#8b93a5;margin:0 .2rem .8rem}
+.m-label{font:600 .7rem var(--mono);color:#8b93a5;margin:.8rem .1rem .4rem}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+.seg button{font:700 .78rem var(--main);min-height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#202634;color:#c9cfdb;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#1a0b06}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.m-input{width:100%;font:.8rem var(--mono);padding:.5rem .6rem;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:#0c0f16;color:#e8ebf2;margin-bottom:.35rem;min-height:38px}
+.m-check{display:flex;gap:.5rem;align-items:center;font-size:.8rem;color:#c9cfdb;cursor:pointer;min-height:36px}
+.m-check input{width:18px;height:18px;accent-color:#ff6a3d}
+.brew-btn{width:100%;margin-top:.9rem;min-height:46px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#1a0b06;font:800 .92rem var(--main);cursor:pointer}
+.brew-btn:disabled{opacity:.55;cursor:wait}
+.cup-wrap{display:flex;justify-content:center;margin-top:.9rem}
+.cup-svg{width:150px;height:auto}
+.cup-body{fill:#f2efe9;stroke:#cfc8bb;stroke-width:2}
+.cup-liquid{transition:height .7s var(--ease),y .7s var(--ease),fill .5s}
+.steam path{stroke:#9aa3b5;stroke-width:2;fill:none;stroke-linecap:round;opacity:0;transition:opacity .5s}
+.steam.on path{opacity:.7;animation:steam 1.8s ease-in-out infinite}
+.steam path:nth-child(2){animation-delay:.3s}.steam path:nth-child(3){animation-delay:.6s}
+@keyframes steam{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.kettle-dot{fill:#3a4152;transition:fill .3s}
+.kettle-dot.on{fill:#ff6a3d}
+.extra{opacity:0;transition:opacity .4s}
+.extra.on{opacity:1}
+.tm-panel{background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.8rem .6rem}
+.tm-head{font:600 .78rem var(--mono);color:var(--muted);padding:0 .5rem .4rem}
+.tm-row{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:.5rem;align-items:center;padding:.42rem .5rem;border-radius:8px;font:.82rem var(--mono);color:var(--k-var);border:1px solid transparent;transition:background .25s,border-color .25s,opacity .25s}
+.tm-row .c{overflow-wrap:anywhere}
+@media (max-width:600px){.tm-row{grid-template-columns:22px minmax(0,1fr)}.tm-row .who{grid-column:2;justify-self:start}.tm-row>span:empty{display:none}}
+.tm-row .ln{color:var(--muted);font-size:.72rem;text-align:right}
+.tm-row .who{font:700 .66rem var(--main);padding:.15rem .5rem;border-radius:999px;white-space:nowrap}
+.who.base{background:rgba(108,182,255,.15);color:var(--info)}
+.who.sub{background:rgba(255,106,61,.15);color:var(--accent)}
+.who.hook{background:rgba(245,193,90,.16);color:var(--accent-2)}
+.tm-row.plain{color:var(--muted)}
+.tm-row.indent code,.tm-row.indent span.c{padding-left:1.2rem}
+.tm-row.running{background:var(--accent-soft);border-color:var(--accent)}
+.tm-row.done{opacity:.75}
+.tm-row.done .ln::after{content:' ✓';color:var(--success)}
+.tm-row.skipped{opacity:.4;text-decoration:line-through}
+.cls-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin-top:.8rem}
+.cls-card{border:1px solid var(--line);border-radius:12px;padding:.65rem .75rem;background:var(--panel)}
+.cls-card .cn{font:700 .86rem var(--mono);color:var(--k-cls);border-bottom:1px solid var(--line);padding-bottom:.35rem;margin-bottom:.35rem;display:flex;justify-content:space-between;gap:.4rem;flex-wrap:wrap}
+.cls-card .cn small{font:600 .66rem var(--main);color:var(--muted)}
+.cls-card.base{border-top:3px solid var(--info)}.cls-card.sub{border-top:3px solid var(--accent)}
+.mth{font:.78rem var(--mono);color:var(--body);padding:.22rem .4rem;border-radius:6px;transition:background .2s,color .2s;display:flex;justify-content:space-between;gap:.4rem}
+.mth small{font-family:var(--main);color:var(--muted);font-size:.68rem;white-space:nowrap;margin-left:auto}
+.mth{flex-wrap:wrap}.mth span{overflow-wrap:anywhere}
+.mth.lit{background:var(--accent-soft);color:var(--strong);box-shadow:inset 2px 0 0 var(--accent)}
+.mth.ghost{opacity:.45;font-style:italic}
+.lab-stats{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem}
+.lab-stats span{font:.74rem var(--mono);padding:.3rem .6rem;border-radius:8px;background:var(--panel);border:1px solid var(--line);color:var(--body)}
+.lab-stats b{color:var(--strong)}
+
+/* Sorting lab */
+.sort-lab{padding:1.3rem;margin:1rem 0}
+.sort-bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.9rem}
+.sort-bar select{font:600 .9rem var(--main);padding:.45rem .7rem;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:40px}
+.ducks{display:flex;gap:.5rem;align-items:flex-end;height:210px;padding:.6rem .6rem 0;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm)}
+.duck{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.duck .bar{width:100%;max-width:70px;border-radius:8px 8px 0 0;background:linear-gradient(180deg,rgba(245,193,90,.85),rgba(245,193,90,.45));transition:height .35s var(--ease),background .2s,box-shadow .2s;display:flex;align-items:flex-start;justify-content:center;font:700 .78rem var(--mono);color:#1a0b06;padding-top:.25rem}
+.duck .nm{font:600 .72rem var(--main);color:var(--body);padding:.35rem 0 .45rem;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.duck.cmp .bar{background:linear-gradient(180deg,#6cb6ff,rgba(108,182,255,.5));box-shadow:0 0 0 2px var(--info)}
+.duck.swap .bar{background:linear-gradient(180deg,#ff6a3d,rgba(255,106,61,.55));box-shadow:0 0 0 2px var(--accent)}
+.duck.sorted .bar{background:linear-gradient(180deg,#3dd68c,rgba(61,214,140,.45))}
+.sort-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1rem;margin-top:1rem}
+.sort-code .tm-row{font-size:.78rem}
+.call-box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.9rem 1rem}
+.call-box .k{font:600 .72rem var(--main);color:var(--muted)}
+.call-box .v{font:.86rem var(--mono);color:var(--strong);margin:.15rem 0 .6rem;overflow-wrap:anywhere}
+.call-box .v.r{color:var(--accent)}
+/* Console */
+.console{margin-top:.9rem;background:#07090e;color:#b9f5d0;font:.78rem/1.55 var(--mono);border-radius:10px;border:1px solid rgba(255,255,255,.08);padding:.7rem .9rem;height:170px;overflow-y:auto}
+.console .u{color:#f5c15a}.console .m{color:#7dd3fc}
+.lab-tools{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.lab-tools button{font:600 .8rem var(--main);padding:.45rem .85rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:40px}
+.lab-tools button:hover{border-color:var(--accent);color:var(--accent)}
+.lab-note{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+.console .e{color:#ff8f8f}
+/* Quiz */
+.quiz-card{padding:1.35rem;margin-top:1rem;background:var(--panel)}
+.quiz-q{font-weight:600;font-size:1rem;color:var(--strong);margin-bottom:1rem}
+.quiz-options{display:flex;flex-direction:column;gap:.5rem}
+.quiz-option{text-align:left;font:500 .92rem var(--main);padding:.7rem 1rem;border-radius:var(--radius-sm);border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:44px;transition:border-color .15s,background .15s}
+.quiz-option:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft);color:var(--strong)}
+.quiz-option.correct{background:rgba(61,214,140,.12);border-color:var(--success);color:var(--success)}
+.quiz-option.wrong{background:rgba(255,93,106,.1);border-color:var(--danger);color:var(--danger)}
+.quiz-option:disabled{cursor:default}
+.quiz-explanation{margin-top:.75rem;padding:.75rem 1rem;background:var(--accent-soft);border-radius:var(--radius-sm);font-size:.88rem;color:var(--body);display:none}
+.quiz-score{font-family:var(--display);font-size:1.3rem;color:var(--strong);margin-top:1rem}
+
+.bullets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;list-style:none;margin:1rem 0!important}
+.bullets li{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem 1rem;font-size:.92rem;color:var(--body);margin:0}
+.toolbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.toolbox .card{margin:0}
+.toolbox h4{font-family:var(--display);color:var(--strong);margin-bottom:.4rem}
+.toolbox ul{margin:0 0 0 1.1rem;font-size:.9rem}
+footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padding-top:1.2rem;margin-top:3rem}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:1100px){.bev-lab{grid-template-columns:minmax(0,1fr)}.machine{max-width:380px;width:100%;margin:0 auto}.method-kinds{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){
+  #sidebar{transform:translateX(-100%);box-shadow:var(--shadow)}
+  body.nav-open #sidebar{transform:none}
+  #menu{display:block}
+  #main{margin-left:0}
+  .wrap{padding:0 1.1rem}
+  .hero{padding:5rem 1.1rem 2.5rem;min-height:auto}
+  .pattern-header,.pattern-body{padding-left:1.1rem;padding-right:1.1rem}
+  .grid-2,.grid-3,.compare,.bullets,.toolbox,.recipes,.sort-grid{grid-template-columns:minmax(0,1fr)}
+  .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--muted)}.stack td:empty{display:none}.pattern-header{flex-direction:column}.method-kinds,.cls-cards{grid-template-columns:minmax(0,1fr)}.ducks{gap:.25rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="space"></div>
+<button id="menu" aria-controls="sidebar" aria-expanded="false">☰ Sections</button>
+
+<aside id="sidebar">
+  <div class="sb-head">
+    <a href="index.html" style="display:inline-block;font-size:.8rem;font-weight:600;color:var(--muted);text-decoration:none;margin-bottom:.7rem">← All lessons</a>
+    <div class="sb-kicker">Head First Design Patterns</div>
+    <div class="sb-title">Chapter 8 · Template Method</div>
+    <div class="sb-sub">Encapsulating algorithms · one lesson, one page</div>
+    <div class="sb-tools">
+      <button class="theme-btn" data-t="dark" aria-pressed="false">Dark</button>
+      <button class="theme-btn" data-t="light" aria-pressed="false">Light</button>
+    </div>
+  </div>
+  <div class="progress">
+    <div class="progress-label"><span>Progress</span><span id="prog-txt">0%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+  </div>
+  <nav id="nav"></nav>
+</aside>
+
+<main id="main">
+  <header class="hero" id="top">
+    <div class="hero-kicker">Head First Design Patterns · Chapter 8</div>
+    <div class="hero-chip">prepareRecipe() · brew() · addCondiments() · hook()</div>
+    <h1 class="hero-brand">Encapsulating <span>Algorithms</span></h1>
+    <p class="hero-lead">The Template Method Pattern writes an algorithm down once, in a superclass, and lets subclasses fill in only the steps that differ. The superclass stays in charge of the order; the subclasses just answer when they are called.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#s1">Start learning</a>
+      <a class="btn btn-ghost" href="#s4">Try the beverage machine</a>
+    </div>
+    <div class="hero-stats">
+      <div><b>1</b><span>template method, marked final</span></div>
+      <div><b>2</b><span>abstract steps each subclass supplies</span></div>
+      <div><b>1</b><span>optional hook a subclass may override</span></div>
+      <div><b>1</b><span>new principle: Hollywood</span></div>
+    </div>
+  </header>
+
+  <div class="wrap">
+
+  <!-- S1 STORY -->
+  <section class="guide-section" id="s1">
+    <div class="section-eyebrow">Section 1 · The story</div>
+    <h2 class="section-title">Coffee and tea at Starbuzz</h2>
+    <div class="section-rule"></div>
+    <p>Starbuzz Coffee is back, this time with its barista training manual. The manual has a recipe for coffee and a recipe for tea. Put them side by side and they look almost the same: four steps, in the same order, and two of them are word-for-word identical.</p>
+    <div class="recipes" id="recipes"></div>
+    <p>Green rows are <strong>identical</strong> in both recipes. Amber rows are <strong>different but alike</strong>: steeping a tea bag and dripping coffee through a filter are both "brewing", and lemon versus sugar-and-milk are both "condiments".</p>
+    <h3>The first, naive version</h3>
+    <p>A programmer who copies the manual straight into code ends up with two classes that each own the whole algorithm. Each one boils water and pours into a cup in exactly the same way.</p>
+    <div class="compare">
+      <div class="bad"><h4>Coffee.java</h4>
+        <div class="code-wrap"><div class="code-block" data-code="naiveCoffee" data-lang="java"></div></div>
+      </div>
+      <div class="bad"><h4>Tea.java</h4>
+        <div class="code-wrap"><div class="code-block" data-code="naiveTea" data-lang="java"></div></div>
+      </div>
+    </div>
+    <div class="callout warning"><b>Why this hurts:</b> the shared steps are written twice, so a fix to one has to be copied to the other. The <em>order</em> of the steps, which is the real recipe, is also duplicated. A third drink means a third copy, and nothing stops one class from quietly doing the steps in a different order.</div>
+  </section>
+
+  <!-- S2 ABSTRACT -->
+  <section class="guide-section" id="s2">
+    <div class="section-eyebrow">Section 2 · Abstracting prepareRecipe()</div>
+    <h2 class="section-title">Pull the algorithm up into CaffeineBeverage</h2>
+    <div class="section-rule"></div>
+    <h3>Step 1: The obvious move only goes halfway</h3>
+    <p>The first idea is a shared superclass that holds <code>boilWater()</code> and <code>pourInCup()</code>, with <code>prepareRecipe()</code> left abstract. That removes two duplicated methods, but each subclass still writes out the full sequence of steps. The algorithm itself is still copied.</p>
+    <div class="code-wrap"><div class="code-block" data-code="halfway" data-lang="java"></div></div>
+    <h3>Step 2: Give the "alike" steps one name</h3>
+    <p>The trick is to notice that <code>brewCoffeeGrinds()</code> and <code>steepTeaBag()</code> are the same idea at a higher level. So are <code>addSugarAndMilk()</code> and <code>addLemon()</code>. Rename them to <code>brew()</code> and <code>addCondiments()</code> and now both recipes read exactly the same:</p>
+    <div class="flow">
+      <div class="flow-step"><span class="n">1</span><b>boilWater()</b><span>Identical for every drink.</span><div class="role">CaffeineBeverage</div></div>
+      <div class="flow-step"><span class="n">2</span><b>brew()</b><span>Drip through a filter, or steep a bag.</span><div class="role" style="color:var(--accent)">subclass</div></div>
+      <div class="flow-step"><span class="n">3</span><b>pourInCup()</b><span>Identical for every drink.</span><div class="role">CaffeineBeverage</div></div>
+      <div class="flow-step"><span class="n">4</span><b>addCondiments()</b><span>Sugar and milk, or lemon.</span><div class="role" style="color:var(--accent)">subclass</div></div>
+    </div>
+    <h3>Step 3: Write the algorithm once, and lock it</h3>
+    <p>With matching names, <code>prepareRecipe()</code> can move up into <code>CaffeineBeverage</code>. It is marked <code>final</code> so no subclass can reorder or skip the steps. The two steps that vary become <code>abstract</code>.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="caffeine">Copy</button><div class="code-block" data-code="caffeine" data-lang="java"></div></div>
+    <h3>Step 4: The subclasses shrink to two methods</h3>
+    <p>Coffee and Tea no longer know anything about the recipe's order. They only answer two questions: how do you brew, and what goes in at the end?</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="subs">Copy</button><div class="code-block" data-code="subs" data-lang="java"></div></div>
+    <h3>What did we gain?</h3>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Naive Coffee and Tea</th><th>Template method version</th></tr></thead>
+      <tbody>
+        <tr><td>Each class controls its own copy of the algorithm</td><td><code>CaffeineBeverage</code> owns the algorithm and protects it with <code>final</code></td></tr>
+        <tr><td>Shared code is duplicated in every class</td><td>Shared code lives in one place, so it is reused and fixed once</td></tr>
+        <tr><td>Changing the recipe means editing several classes</td><td>Changing the recipe means editing one method</td></tr>
+        <tr><td>A new drink must rewrite the whole thing</td><td>A new drink writes only <code>brew()</code> and <code>addCondiments()</code></td></tr>
+        <tr><td>Knowledge of the algorithm is spread around</td><td>The superclass is the single source of truth; subclasses supply details</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- PATTERN SECTION -->
+  <section class="pattern-section" id="p-template">
+    <div class="pattern-header">
+      <div class="pattern-icon">Tm</div>
+      <div>
+        <div class="pattern-number">Behavioral Pattern · Chapter 8</div>
+        <h2 class="pattern-name">Template Method Pattern</h2>
+        <div class="pattern-tagline">Fix the order of the steps in a superclass; let subclasses decide what some of the steps do.</div>
+        <div style="margin-top:.55rem">
+          <span class="chip badge-int">Beginner friendly</span><span class="chip badge-bh">Behavioral</span><span class="chip badge-ch">Class pattern (uses inheritance)</span>
+        </div>
+      </div>
+    </div>
+    <div class="pattern-body">
+      <div class="pattern-step">
+        <div class="step-label">① What Is It?</div>
+        <div class="analogy"><strong>A recipe card with blanks.</strong> The head barista prints one card: "Boil water. Brew ____. Pour into a cup. Add ____." Every station follows the same card in the same order, and each station only fills in its own blanks. Nobody gets to reshuffle the card.</div>
+        <div class="definition">The Template Method Pattern defines the skeleton of an algorithm in a method, deferring some steps to subclasses. Template Method lets subclasses redefine certain steps of an algorithm without changing the algorithm's structure.</div>
+        <p>A <strong>template</strong> here is simply a method. It lists the steps of an algorithm as calls to other methods. Some of those methods are implemented right in the superclass, some are abstract and left to subclasses, and some are optional <strong>hooks</strong> with a default.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">② The Problem It Solves</div>
+        <p>Several classes run the same procedure with small differences. If each class writes the procedure itself, the shared parts are duplicated, the order can drift between copies, and adding a new variant means copying everything again.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">③ The Solution</div>
+        <p>Move the procedure into an abstract class as one method, the template method, and mark it <code>final</code>. Each step it calls is either a concrete method (same for everyone), an abstract method (every subclass must supply it), or a hook (subclasses may override it). Subclasses never call the algorithm's steps themselves; the template method calls them.</p>
+        <div class="method-kinds">
+          <div class="mk" style="--c:var(--accent)"><b>Template method</b><code>prepareRecipe()</code><span>Defines the order. Usually <code>final</code>.</span></div>
+          <div class="mk" style="--c:var(--info)"><b>Concrete operation</b><code>boilWater()</code><span>Shared by everyone. Can be <code>final</code> too.</span></div>
+          <div class="mk" style="--c:var(--danger)"><b>Primitive operation</b><code>brew()</code><span>Abstract. Every subclass must implement it.</span></div>
+          <div class="mk" style="--c:var(--accent-2)"><b>Hook</b><code>customerWantsCondiments()</code><span>Has a default. Subclasses override it only if they want to.</span></div>
+        </div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">④ Structure</div>
+<div class="uml-diagram">+------------------------------------+
+|      AbstractClass  (abstract)     |
+|------------------------------------|      final void templateMethod() {
+| templateMethod()   &lt;-- final       |----     primitiveOperation1();
+| primitiveOperation1()  abstract    |         concreteOperation();
+| primitiveOperation2()  abstract    |         primitiveOperation2();
+| concreteOperation()    final       |         hook();
+| hook()                 {} default  |      }
++-----------------+------------------+
+                  ^  extends
+                  |
++-----------------+------------------+
+|           ConcreteClass            |
+|------------------------------------|
+| primitiveOperation1()              |   implements the abstract steps
+| primitiveOperation2()              |   (and may override hook())
++------------------------------------+</div>
+        <div class="scroll"><table class="stack" style="margin-top:1rem">
+          <thead><tr><th>Participant</th><th>Responsibility</th><th>In the book</th></tr></thead>
+          <tbody>
+            <tr><td><strong>AbstractClass</strong></td><td>Holds the template method and the steps that every subclass shares; declares the steps that vary as abstract</td><td><code>CaffeineBeverage</code></td></tr>
+            <tr><td><strong>Template method</strong></td><td>Calls the steps in a fixed order; works only against the abstract class, never against a concrete subclass</td><td><code>prepareRecipe()</code></td></tr>
+            <tr><td><strong>Primitive operations</strong></td><td>The abstract steps a subclass must fill in</td><td><code>brew()</code>, <code>addCondiments()</code></td></tr>
+            <tr><td><strong>Hook</strong></td><td>A step with a default that subclasses may override to adjust or skip part of the algorithm</td><td><code>customerWantsCondiments()</code></td></tr>
+            <tr><td><strong>ConcreteClass</strong></td><td>Implements the primitive operations; there can be many of them</td><td><code>Coffee</code>, <code>Tea</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">▶ See It In Action</div>
+        <div class="anim-widget" id="anim">
+          <div class="anim-mode-bar">
+            <label class="anim-mode-label" for="animMode">Animation</label>
+            <select class="anim-mode-select" id="animMode" aria-label="Choose animation type">
+              <option value="story">Real-life problem &amp; solution (the recipe card)</option>
+              <option value="structure">Structure walkthrough (Tea.prepareRecipe())</option>
+            </select>
+          </div>
+          <svg class="anim-svg" id="animSvg" viewBox="0 0 720 175" role="img" aria-label="Client, template method, abstract class and concrete subclass boxes with calls moving between them"></svg>
+          <div class="anim-teach">
+            <div class="anim-teach-meta"><span class="anim-phase" id="animPhase">Ready</span><span class="anim-step-num" id="animNum"></span></div>
+            <div class="anim-teach-title" id="animTitle">See it in action</div>
+            <div class="anim-caption" id="animCap">Press Play. Watch which box each call goes to: the shared superclass or the subclass.</div>
+            <div class="anim-code-hint" id="animCode"></div>
+          </div>
+          <div class="anim-controls">
+            <button id="animPlay">▶ Play animation</button>
+            <button class="secondary" id="animPause" style="display:none" aria-pressed="false">❚❚ Pause</button>
+            <button class="secondary" id="animReplay" style="display:none">↻ Replay</button>
+            <div class="anim-step-dots" id="animDots"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑤ Code</div>
+        <div class="code-lang-bar" id="langBar">
+          <span class="cl-label">Language:</span>
+        </div>
+        <div class="code-wrap"><button class="copy-btn" data-copy="core">Copy</button><div class="code-block" id="coreCode"></div></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑥ Real Industry Example</div>
+        <div class="industry-box"><div class="co">Test frameworks: setUp, test, tearDown</div>
+          <p>Classic JUnit's <code>TestCase.runBare()</code> is a template method: it always calls <code>setUp()</code>, then the test, then <code>tearDown()</code> in a <code>finally</code> block. You override the hooks; the framework keeps the order. Python's <code>unittest.TestCase</code> works the same way.</p></div>
+        <div class="industry-box"><div class="co">Web and UI frameworks</div>
+          <p>Django's class-based <code>View.dispatch()</code> decides which of your <code>get()</code> or <code>post()</code> methods to call. Android calls your <code>onCreate()</code>, <code>onStart()</code> and <code>onResume()</code> in an order it controls. You fill in steps; the framework runs the algorithm.</p></div>
+        <div class="industry-box"><div class="co">java.io.InputStream (mentioned in the book)</div>
+          <p><code>read(byte[] b, int off, int len)</code> is written once in <code>InputStream</code> and loops over the single-byte <code>read()</code>, which every concrete stream must implement.</p></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑦ Trade-offs</div>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th class="col-benefit">✓ Benefit</th><th class="col-cost">⚠ Cost</th><th class="col-hurt">When it hurts</th></tr></thead>
+          <tbody>
+            <tr><td>The algorithm lives in one place and cannot drift between copies</td><td>Relies on inheritance, so the variation is fixed when the class is compiled</td><td>You need to switch the behavior of a running object (use Strategy instead)</td></tr>
+            <tr><td>Shared code is reused; subclasses stay tiny</td><td>Subclasses depend on a superclass they did not write</td><td>Deep hierarchies where each level adds and overrides steps</td></tr>
+            <tr><td>Great for frameworks: you plug in details, the framework keeps control</td><td>The flow is "inverted" and can be hard to follow at first</td><td>Too many abstract steps: every subclass must implement them all</td></tr>
+            <tr><td>Hooks give optional extension points without forcing work</td><td>Hooks with surprising defaults hide behavior</td><td>The language has no <code>final</code> and subclasses override the template by accident</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑧ When to Use It</div>
+        <ul class="checklist">
+          <li>Several classes follow the same steps in the same order, with a few steps that differ</li>
+          <li>You want to write the invariant part of an algorithm once and let subclasses supply the rest</li>
+          <li>You are building a framework and want users to plug in details without controlling the flow</li>
+          <li>You want to offer optional extension points (hooks) at specific moments in a process</li>
+          <li>You want to stop subclasses from changing the order of steps</li>
+        </ul>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑨ Quick Quiz</div>
+        <div id="quickQuiz"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S3 HOOKS -->
+  <section class="guide-section" id="s3" style="margin-top:3.5rem">
+    <div class="section-eyebrow">Section 3 · Hooked on Template Method</div>
+    <h2 class="section-title">Hooks: optional steps with a default</h2>
+    <div class="section-rule"></div>
+    <p>Not every customer wants condiments. A <strong>hook</strong> is a method the abstract class declares with an empty or default body. The template method calls it at a chosen moment, and a subclass can override it to change what happens, or simply ignore it.</p>
+    <p>Here the hook <code>customerWantsCondiments()</code> returns <code>true</code> by default, so nothing changes for subclasses that don't care. The template method uses it to decide whether to run the condiments step at all.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="hookBase">Copy</button><div class="code-block" data-code="hookBase" data-lang="java"></div></div>
+    <h3>Overriding the hook</h3>
+    <p>A <code>CoffeeWithHook</code> subclass overrides the hook to ask the customer. The template method has no idea a question is being asked. It just gets back a boolean.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="hookCoffee">Copy</button><div class="code-block" data-code="hookCoffee" data-lang="java"></div></div>
+    <h3>Abstract method or hook?</h3>
+    <div class="grid-2">
+      <div class="card"><h4 style="color:var(--danger);margin-bottom:.4rem">Make it abstract when…</h4><p style="margin:0">every subclass <strong>must</strong> provide the step for the algorithm to make sense. There is no sensible default for "how do you brew?"</p></div>
+      <div class="card"><h4 style="color:var(--accent-2);margin-bottom:.4rem">Make it a hook when…</h4><p style="margin:0">the step is <strong>optional</strong>, or there is a reasonable default. Subclasses that don't care should not have to write anything.</p></div>
+    </div>
+    <h3>Three jobs a hook can do</h3>
+    <ul>
+      <li><strong>Make part of the algorithm optional</strong>, like skipping condiments.</li>
+      <li><strong>Let a subclass react</strong> to something that is about to happen or just happened, for example a <code>justReorderedList()</code> hook that redraws the screen after an internal list changes.</li>
+      <li><strong>Let a subclass make a decision</strong> for the abstract class, like the boolean our hook returns.</li>
+    </ul>
+    <div class="callout info"><b>Keep the abstract list short.</b> Every abstract step is a chore for every subclass. If an algorithm has many steps, split them into fewer, larger ones, or turn the optional ones into hooks with defaults.</div>
+  </section>
+
+  <!-- S4 LAB -->
+  <section class="guide-section" id="s4">
+    <div class="section-eyebrow">Section 4 · Run the template yourself</div>
+    <h2 class="section-title">Beverage machine lab</h2>
+    <div class="section-rule"></div>
+    <p>Pick a beverage, decide whether its subclass overrides the hook, and press Brew. The listing on the right is <code>prepareRecipe()</code>. Each line lights up as it runs, the badge shows whose code answers, and the class cards show which method is executing right now. <span style="color:var(--info)">Blue</span> is the superclass, <span style="color:var(--accent)">orange</span> is the subclass, <span style="color:var(--accent-2)">amber</span> is the hook.</p>
+    <div class="bev-lab">
+      <div>
+        <div class="machine" aria-label="Beverage machine controls">
+          <div class="machine-top"><span>STARBUZZ · CaffeineBeverage</span><svg width="10" height="10" aria-hidden="true"><circle class="kettle-dot" id="kettle" cx="5" cy="5" r="4.5"/></svg></div>
+          <div class="m-label">1 · new ____()</div>
+          <div class="seg" id="bevSeg" role="group" aria-label="Choose beverage">
+            <button data-b="coffee" aria-pressed="true">Coffee</button>
+            <button data-b="tea" aria-pressed="false">Tea</button>
+            <button data-b="custom" aria-pressed="false">Your own</button>
+          </div>
+          <div id="customBox" style="display:none;margin-top:.6rem">
+            <input class="m-input" id="cName" value="HotCocoa" aria-label="Class name" maxlength="18">
+            <input class="m-input" id="cBrew" value="Whisking cocoa into hot water" aria-label="What brew() prints" maxlength="48">
+            <input class="m-input" id="cCond" value="Adding marshmallows" aria-label="What addCondiments() prints" maxlength="48">
+          </div>
+          <div class="m-label">2 · customerWantsCondiments()</div>
+          <label class="m-check"><input type="checkbox" id="hookOverride" checked> Subclass overrides the hook</label>
+          <div class="seg two" id="answerSeg" role="group" aria-label="Customer answer">
+            <button data-a="y" aria-pressed="true">Customer: yes</button>
+            <button data-a="n" aria-pressed="false">Customer: no</button>
+          </div>
+          <button class="brew-btn" id="brewBtn">☕ prepareRecipe()</button>
+          <div class="cup-wrap">
+            <svg class="cup-svg" viewBox="0 0 150 130" aria-label="Cup">
+              <g class="steam" id="steam"><path d="M55 30 q-6 -8 0 -16 q6 -8 0 -14"/><path d="M75 30 q-6 -8 0 -16 q6 -8 0 -14"/><path d="M95 30 q-6 -8 0 -16 q6 -8 0 -14"/></g>
+              <defs><clipPath id="cupClip"><path d="M32 40 h86 l-8 70 q-2 10 -12 10 h-46 q-10 0 -12 -10z"/></clipPath></defs>
+              <path class="cup-body" d="M32 40 h86 l-8 70 q-2 10 -12 10 h-46 q-10 0 -12 -10z"/>
+              <path d="M118 55 q22 0 18 22 q-3 16 -24 16" fill="none" stroke="#cfc8bb" stroke-width="6"/>
+              <rect class="cup-liquid" id="liquid" x="30" y="120" width="90" height="0" clip-path="url(#cupClip)" fill="#6f4423"/>
+              <g class="extra" id="extra" clip-path="url(#cupClip)"></g>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="tm-panel" aria-live="polite">
+          <div class="tm-head">CaffeineBeverage.java · the template method</div>
+          <div id="tmRows"></div>
+        </div>
+        <div class="cls-cards">
+          <div class="cls-card base"><div class="cn">CaffeineBeverage <small>abstract · superclass</small></div><div id="baseMethods"></div></div>
+          <div class="cls-card sub"><div class="cn"><span id="subName">Coffee</span> <small>extends CaffeineBeverage</small></div><div id="subMethods"></div></div>
+        </div>
+        <div class="console" id="console" aria-live="polite"></div>
+        <div class="lab-tools">
+          <button id="tryOverride">Try to override prepareRecipe()</button>
+          <button id="resetLab">Clear console</button>
+        </div>
+        <div class="lab-stats" id="labStats"></div>
+        <div class="lab-note">Notice that the left column never changes when you switch drinks. Only the orange lines' behavior changes, and the subclass never decides when it runs.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S5 HOLLYWOOD -->
+  <section class="guide-section" id="s5">
+    <div class="section-eyebrow">Section 5 · A new design principle</div>
+    <h2 class="section-title">The Hollywood Principle</h2>
+    <div class="section-rule"></div>
+    <div class="definition">Don't call us, we'll call you.</div>
+    <p>An agent tells actors not to keep phoning about roles; the studio will ring them when it needs them. In code, this rule keeps <strong>high-level components</strong> in charge of <em>when</em> and <em>how</em> <strong>low-level components</strong> are used. Low-level pieces can plug themselves into the system, but they wait to be called.</p>
+    <p>The rule protects against what the book calls <strong>dependency rot</strong>: high-level parts depending on low-level parts, which depend back on high-level parts, which depend sideways on others, until nobody can see how the system fits together.</p>
+    <div class="flow">
+      <div class="flow-step"><span class="n">↓</span><b>High-level component</b><span><code>CaffeineBeverage</code> owns the algorithm and calls down into subclasses only when a step needs them.</span><div class="role">decides when and how</div></div>
+      <div class="flow-step"><span class="n">↑</span><b>Low-level components</b><span><code>Coffee</code> and <code>Tea</code> provide <code>brew()</code> and <code>addCondiments()</code>. They never call <code>prepareRecipe()</code> to drive the process.</span><div class="role" style="color:var(--accent)">waits to be called</div></div>
+      <div class="flow-step"><span class="n">→</span><b>Clients</b><span>Code that makes drinks depends on the <code>CaffeineBeverage</code> abstraction, not on <code>Tea</code> or <code>Coffee</code>.</span><div class="role" style="color:var(--info)">fewer dependencies</div></div>
+    </div>
+    <h3>Hollywood vs Dependency Inversion</h3>
+    <div class="grid-2">
+      <div class="card"><h4 style="color:var(--info);margin-bottom:.4rem">Dependency Inversion (Chapter 4)</h4><p style="margin:0">A broad rule about <strong>what you depend on</strong>: depend on abstractions, not concrete classes, at every level of the design.</p></div>
+      <div class="card"><h4 style="color:var(--accent);margin-bottom:.4rem">Hollywood Principle</h4><p style="margin:0">A narrower technique about <strong>who calls whom</strong>: let low-level pieces hook into a computation without creating dependencies from them back up to the high-level layers.</p></div>
+    </div>
+    <p style="margin-top:1rem">Both aim at decoupling; Dependency Inversion is the stronger, more general statement. And the Hollywood Principle is not an absolute ban: a subclass will often call a helper it inherited from above. What you avoid is an explicit, circular dependency where low-level code starts driving the high-level flow.</p>
+    <h3>Other patterns that say "we'll call you"</h3>
+    <div class="grid-3">
+      <div class="card"><h4 style="color:var(--strong);margin-bottom:.3rem">Factory Method</h4><p style="margin:0;font-size:.92rem"><code>orderPizza()</code> calls the subclass's <code>createPizza()</code> when it needs a pizza.</p></div>
+      <div class="card"><h4 style="color:var(--strong);margin-bottom:.3rem">Observer</h4><p style="margin:0;font-size:.92rem">The subject calls each observer's <code>update()</code>; observers don't poll.</p></div>
+      <div class="card"><h4 style="color:var(--strong);margin-bottom:.3rem">Frameworks in general</h4><p style="margin:0;font-size:.92rem">Event loops, test runners and web servers call your handlers. That's why this is often called <em>inversion of control</em>.</p></div>
+    </div>
+  </section>
+
+  <!-- S6 SORTING -->
+  <section class="guide-section" id="s6">
+    <div class="section-eyebrow">Section 6 · Template methods in the wild</div>
+    <h2 class="section-title">Sorting ducks with compareTo()</h2>
+    <div class="section-rule"></div>
+    <p>Real template methods rarely look exactly like the textbook. Java's <code>Arrays.sort()</code> is a good example. The sorting algorithm is written once, inside <code>Arrays</code>. The one step it cannot know is <em>how to compare two items</em>, so it asks the items: it calls <code>compareTo()</code> on them.</p>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">The template (simplified insertion sort)</div><div class="code-block" data-code="sortTpl" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">Duck fills in the missing step</div><div class="code-block" data-code="duck" data-lang="java"></div></div>
+    </div>
+    <p><code>compareTo()</code> returns a negative number if this object should come first, zero if the two are equal, and a positive number if this object should come later. The sort only ever looks at the sign.</p>
+    <div class="callout warning"><b>Where's the subclass?</b> You can't subclass a Java array, and the designers wanted <code>sort()</code> to work on every array. So they made it a static method and pushed the varying step onto the elements, which must implement <code>Comparable</code>. It's not textbook, but it is the same idea: a fixed algorithm with one step supplied from outside.</div>
+    <div class="callout info"><b>Isn't that Strategy?</b> It looks like composition, but a strategy implements a <em>whole</em> algorithm. <code>compareTo()</code> is just one missing step of an algorithm that <code>Arrays</code> owns, so it is closer to Template Method. (A <code>Comparator</code> passed to <code>sort()</code> pushes it further toward Strategy.)</div>
+    <h3>Sorting lab</h3>
+    <p>Step through the sort. The algorithm on the left never changes; switch which <code>compareTo()</code> the <code>Duck</code> class implements and watch the same template produce a different order.</p>
+    <div class="sort-lab">
+      <div class="sort-bar">
+        <label class="anim-mode-label" for="cmpSel">Duck.compareTo():</label>
+        <select id="cmpSel">
+          <option value="w">by weight, lightest first</option>
+          <option value="wd">by weight, heaviest first</option>
+          <option value="n">by name, A to Z</option>
+        </select>
+        <div class="lab-tools" style="margin:0">
+          <button id="sStep">Step</button>
+          <button id="sPlay">▶ Play</button>
+          <button id="sShuffle">Shuffle</button>
+          <button id="sReset">Reset</button>
+        </div>
+      </div>
+      <div class="ducks" id="ducks" aria-label="Ducks as bars, height is weight"></div>
+      <div class="sort-grid">
+        <div class="tm-panel sort-code"><div class="tm-head">Arrays.sort(ducks) · inside the template</div><div id="sortRows"></div></div>
+        <div class="call-box" aria-live="polite">
+          <div class="k">Template is calling</div><div class="v" id="sCall">nothing yet, press Step</div>
+          <div class="k">compareTo() returned</div><div class="v r" id="sRes">–</div>
+          <div class="k">So the template will</div><div class="v" id="sDo">–</div>
+          <div class="lab-stats" id="sStats"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S7 MORE WILD -->
+  <section class="guide-section" id="s7">
+    <div class="section-eyebrow">Section 7 · More of the safari</div>
+    <h2 class="section-title">JFrame, AbstractList and applets</h2>
+    <div class="section-rule"></div>
+    <h3>Swing's JFrame and the paint() hook</h3>
+    <p><code>JFrame</code> has an update algorithm that redraws its window. One step of that algorithm is <code>paint()</code>, which draws nothing by default. It's a hook. Override it and your drawing becomes part of the frame's own repaint cycle, without you ever deciding when repaints happen.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="frame">Copy</button><div class="code-block" data-code="frame" data-lang="java"></div></div>
+    <h3>Custom lists with AbstractList</h3>
+    <p><code>ArrayList</code> and <code>LinkedList</code> both extend <code>AbstractList</code>. Its <code>subList()</code>, <code>iterator()</code>, <code>indexOf()</code> and friends are written in terms of just two abstract methods, <code>get(int)</code> and <code>size()</code>. Implement those two and you inherit a full read-only list.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="alist">Copy</button><div class="code-block" data-code="alist" data-lang="java"></div></div>
+    <h3>Applets (a historical example)</h3>
+    <p>Older editions of the book used Java applets. The browser drove the applet's life: it called <code>init()</code> once, <code>start()</code> when the page was shown, <code>stop()</code> when the user left, and <code>destroy()</code> at the end, plus <code>paint()</code> to draw. Every one of those was a hook with an empty default. Applets are long gone from browsers, but the same lifecycle-hook idea lives on in Android activities, React class components and servlet containers.</p>
+    <div class="callout success"><b>Spotting it in the wild:</b> look for a base class or framework method that calls methods you are expected to override, in an order you don't control. Names like <code>onX()</code>, <code>doX()</code>, <code>beforeX()</code> and <code>afterX()</code> are strong hints.</div>
+  </section>
+
+  <!-- S8 COMPARE -->
+  <section class="guide-section" id="s8">
+    <div class="section-eyebrow">Section 8 · Who does what?</div>
+    <h2 class="section-title">Template Method vs Strategy vs Factory Method</h2>
+    <div class="section-rule"></div>
+    <p>These three are easy to mix up because each one varies part of an algorithm. The difference is <em>how much</em> varies and <em>how</em> the variation is plugged in.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Pattern</th><th>In one line</th><th>Mechanism</th><th>Who owns the algorithm?</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Template Method</strong></td><td>Subclasses decide how to implement <em>some steps</em> of an algorithm</td><td>Inheritance</td><td>The abstract superclass owns the outline; subclasses fill gaps</td></tr>
+        <tr><td><strong>Strategy</strong></td><td>Encapsulate interchangeable behaviors and delegate to decide which one to use</td><td>Composition</td><td>Each strategy owns a <em>whole</em> algorithm; the client can swap it at runtime</td></tr>
+        <tr><td><strong>Factory Method</strong></td><td>Subclasses decide which concrete classes to create</td><td>Inheritance</td><td>A special case of Template Method where the step a subclass fills in creates and returns an object</td></tr>
+      </tbody>
+    </table></div>
+    <div class="compare" style="margin-top:1rem">
+      <div class="card" style="margin:0"><h4 style="color:var(--accent);margin-bottom:.4rem">Template Method's case</h4><ul style="margin:0 0 0 1.1rem"><li>Keeps tight control over the structure of the algorithm</li><li>No duplicated code: shared parts live in the superclass</li><li>Fewer objects, a little simpler</li><li>Ideal for frameworks</li></ul></div>
+      <div class="card" style="margin:0"><h4 style="color:var(--info);margin-bottom:.4rem">Strategy's case</h4><ul style="margin:0 0 0 1.1rem"><li>More flexible: change the algorithm of a live object</li><li>Doesn't depend on methods in subclasses</li><li>Favors composition over inheritance</li><li>Each strategy can be tested on its own</li></ul></div>
+    </div>
+    <div class="callout info" style="margin-top:1rem"><b>Factory Method is a Template Method.</b> Recall Chapter 4: <code>PizzaStore.orderPizza()</code> runs a fixed sequence (create, prepare, bake, cut, box). The one step a subclass supplies is <code>createPizza()</code>, which returns a new object. That is exactly a template method whose primitive operation is a factory.</div>
+  </section>
+
+  <!-- S9 WRAP -->
+  <section class="guide-section" id="s9">
+    <div class="section-eyebrow">Section 9 · Tools for your design toolbox</div>
+    <h2 class="section-title">Bullet points</h2>
+    <div class="section-rule"></div>
+    <ul class="bullets" id="bullets"></ul>
+    <h3>Where Template Method sits in your toolbox</h3>
+    <div class="toolbox">
+      <div class="card"><h4>OO basics</h4><ul><li>Abstraction</li><li>Encapsulation</li><li>Polymorphism</li><li>Inheritance</li></ul></div>
+      <div class="card"><h4>OO principles used here</h4><ul><li>Encapsulate what varies</li><li>Depend on abstractions, not concrete classes</li><li>Classes open for extension, closed for modification</li><li><b>New:</b> Don't call us, we'll call you</li></ul></div>
+      <div class="card"><h4>Related patterns</h4><ul><li><b>Strategy</b>: swaps a whole algorithm by composition</li><li><b>Factory Method</b>: a template method whose step creates objects</li><li><b>Observer</b>: also follows the Hollywood Principle</li><li><b>Decorator</b>: Starbuzz's other beverage story</li></ul></div>
+    </div>
+  </section>
+
+  <!-- S10 QUIZ -->
+  <section class="guide-section" id="s10">
+    <div class="section-eyebrow">Section 10 · Practice</div>
+    <h2 class="section-title">Chapter quiz</h2>
+    <div class="section-rule"></div>
+    <p>Eight questions covering the whole chapter. Your score updates as you answer.</p>
+    <div id="masterQuiz"></div>
+    <div class="quiz-score" id="score">Score: 0 / 8</div>
+    <footer>Study notes for Chapter 8 of <em>Head First Design Patterns</em>, 2nd edition, by Eric Freeman and Elisabeth Robson (O'Reilly, 2020). The explanations and code are written for this page; the Python, C++ and JavaScript versions are translations of the Java design.</footer>
+  </section>
+  </div>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, reduce ? 30 : ms));
+
+/* ---------- Theme ---------- */
+const root = document.documentElement;
+const setTheme = t => {
+  root.dataset.theme = t;
+  document.querySelectorAll('.theme-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+  try { localStorage.setItem('ch8-theme', t); } catch (e) {}
+};
+let saved = null; try { saved = localStorage.getItem('ch8-theme'); } catch (e) {}
+setTheme(saved || root.dataset.theme || 'dark');
+document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)));
+
+/* ---------- Nav ---------- */
+const NAV = [
+  ['Start', [['top','Overview','']]],
+  ['The story', [['s1','Coffee and tea at Starbuzz','st'],['s2','Abstracting prepareRecipe()','st']]],
+  ['The pattern', [['p-template','Template Method Pattern','bh']]],
+  ['Going deeper', [['s3','Hooks','bh'],['s4','Beverage machine lab','ex'],['s5','The Hollywood Principle','st']]],
+  ['In the wild', [['s6','Sorting with compareTo()','ex'],['s7','JFrame, AbstractList, applets','st']]],
+  ['Wrap-up', [['s8','vs Strategy & Factory Method','bh'],['s9','Bullet points & toolbox','st'],['s10','Chapter quiz','qz']]]
+];
+const tag = {st:['b-st','HF'],bh:['b-bh','BH'],ex:['b-ex','LAB'],qz:['b-qz','QZ']};
+$('#nav').innerHTML = NAV.map(([g, items]) => `<div class="nav-section">${g}</div>` + items.map(([id, t, k]) =>
+  `<a class="nav-link" href="#${id}" data-id="${id}"><span class="nav-dot"></span>${t}${k ? `<span class="nav-badge ${tag[k][0]}">${tag[k][1]}</span>` : ''}</a>`).join('')).join('');
+const ids = NAV.flatMap(g => g[1].map(i => i[0]));
+let visited = new Set();
+try { visited = new Set(JSON.parse(localStorage.getItem('ch8-visited') || '[]')); } catch (e) {}
+const paint = () => {
+  document.querySelectorAll('.nav-link').forEach(a => a.querySelector('.nav-dot').classList.toggle('visited', visited.has(a.dataset.id)));
+  const pct = Math.round(100 * ids.filter(i => visited.has(i)).length / ids.length);
+  $('#prog').style.width = pct + '%'; $('#prog-txt').textContent = pct + '%';
+};
+const navObs = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const id = e.target.id;
+    document.querySelectorAll('.nav-link').forEach(a => a.classList.toggle('active', a.dataset.id === id));
+    visited.add(id);
+    try { localStorage.setItem('ch8-visited', JSON.stringify([...visited])); } catch (err) {}
+    paint();
+  });
+}, {rootMargin: '-35% 0px -55% 0px'});
+ids.forEach(i => { const el = document.getElementById(i); if (el) navObs.observe(el); });
+paint();
+const menu = $('#menu');
+menu.addEventListener('click', () => { const o = document.body.classList.toggle('nav-open'); menu.setAttribute('aria-expanded', o); });
+$('#nav').addEventListener('click', e => { if (e.target.closest('a')) { document.body.classList.remove('nav-open'); menu.setAttribute('aria-expanded', false); } });
+
+/* ---------- Highlighter ---------- */
+const KW = {
+  java: 'public private protected class interface implements extends void new return if else for int static final null this import throws try catch while abstract boolean break super char true false',
+  pseudo: 'abstract final class extends new return if else for each in true false',
+  python: 'from import class def return if else elif for in None self pass and not or lambda True False',
+  cpp: 'include class public private protected virtual void override return if else for int new const auto std using struct nullptr default bool true false final char',
+  js: 'class constructor return if else for of new const let this extends null super throw true false'
+};
+const kwSets = Object.fromEntries(Object.entries(KW).map(([k, v]) => [k, new Set(v.split(' '))]));
+const hl = (src, lang) => {
+  const kws = kwSets[lang] || kwSets.java;
+  const cm = lang === 'python' ? '#.*' : '\\/\\/.*';
+  const re = new RegExp(`(${cm})|("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')|(\\b\\d+\\b)|([A-Za-z_]\\w*)|([\\s\\S])`, 'g');
+  let out = '', m;
+  while ((m = re.exec(src))) {
+    if (m[1]) out += `<span class="cm">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="str">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="num">${m[3]}</span>`;
+    else if (m[4]) {
+      const w = m[4], next = src.slice(re.lastIndex).match(/^\s*\(/);
+      if (kws.has(w)) out += `<span class="kw">${w}</span>`;
+      else if (/^[A-Z]/.test(w)) out += `<span class="cls">${w}</span>`;
+      else if (next) out += `<span class="fn">${w}</span>`;
+      else out += w;
+    } else out += esc(m[5]);
+  }
+  return out;
+};
+
+/* ---------- Code samples ---------- */
+const CODE = {
+naiveCoffee: `public class Coffee {
+    void prepareRecipe() {
+        boilWater();
+        brewCoffeeGrinds();
+        pourInCup();
+        addSugarAndMilk();
+    }
+    void boilWater() {
+        System.out.println("Boiling water");
+    }
+    void brewCoffeeGrinds() {
+        System.out.println("Dripping coffee through filter");
+    }
+    void pourInCup() {
+        System.out.println("Pouring into cup");
+    }
+    void addSugarAndMilk() {
+        System.out.println("Adding sugar and milk");
+    }
+}`,
+naiveTea: `public class Tea {
+    void prepareRecipe() {
+        boilWater();
+        steepTeaBag();
+        pourInCup();
+        addLemon();
+    }
+    void boilWater() {                 // same as Coffee
+        System.out.println("Boiling water");
+    }
+    void steepTeaBag() {
+        System.out.println("Steeping the tea");
+    }
+    void pourInCup() {                 // same as Coffee
+        System.out.println("Pouring into cup");
+    }
+    void addLemon() {
+        System.out.println("Adding lemon");
+    }
+}`,
+halfway: `public abstract class CaffeineBeverage {
+    abstract void prepareRecipe();      // each subclass still writes the order
+
+    void boilWater() { System.out.println("Boiling water"); }
+    void pourInCup() { System.out.println("Pouring into cup"); }
+}
+
+public class Tea extends CaffeineBeverage {
+    void prepareRecipe() {              // the algorithm is still copied here...
+        boilWater(); steepTeaBag(); pourInCup(); addLemon();
+    }
+    // ...and again in Coffee
+}`,
+caffeine: `public abstract class CaffeineBeverage {
+
+    // The template method: the recipe, written once
+    final void prepareRecipe() {
+        boilWater();
+        brew();
+        pourInCup();
+        addCondiments();
+    }
+
+    // Steps that vary: subclasses must supply them
+    abstract void brew();
+    abstract void addCondiments();
+
+    // Steps that never vary: shared by everyone
+    void boilWater() {
+        System.out.println("Boiling water");
+    }
+    void pourInCup() {
+        System.out.println("Pouring into cup");
+    }
+}`,
+subs: `public class Tea extends CaffeineBeverage {
+    public void brew() {
+        System.out.println("Steeping the tea");
+    }
+    public void addCondiments() {
+        System.out.println("Adding lemon");
+    }
+}
+
+public class Coffee extends CaffeineBeverage {
+    public void brew() {
+        System.out.println("Dripping coffee through filter");
+    }
+    public void addCondiments() {
+        System.out.println("Adding sugar and milk");
+    }
+}
+
+// Using them: the client only sees the abstraction
+CaffeineBeverage drink = new Tea();
+drink.prepareRecipe();`,
+hookBase: `public abstract class CaffeineBeverageWithHook {
+
+    final void prepareRecipe() {
+        boilWater();
+        brew();
+        pourInCup();
+        if (customerWantsCondiments()) {   // the hook decides
+            addCondiments();
+        }
+    }
+
+    abstract void brew();
+    abstract void addCondiments();
+
+    void boilWater() { System.out.println("Boiling water"); }
+    void pourInCup() { System.out.println("Pouring into cup"); }
+
+    // A hook: a default that subclasses MAY override
+    boolean customerWantsCondiments() {
+        return true;
+    }
+}`,
+hookCoffee: `public class CoffeeWithHook extends CaffeineBeverageWithHook {
+
+    public void brew() {
+        System.out.println("Dripping coffee through filter");
+    }
+    public void addCondiments() {
+        System.out.println("Adding sugar and milk");
+    }
+
+    @Override
+    public boolean customerWantsCondiments() {
+        String answer = ask("Would you like milk and sugar with your coffee (y/n)? ");
+        return answer.toLowerCase().startsWith("y");
+    }
+
+    private String ask(String prompt) {
+        System.out.print(prompt);
+        Scanner in = new Scanner(System.in);
+        return in.hasNextLine() ? in.nextLine() : "no";
+    }
+}`,
+sortTpl: `public static void sort(Comparable[] a) {
+    for (int i = 1; i < a.length; i++) {
+        for (int j = i; j > 0; j--) {
+            // the one step Arrays can't do itself
+            if (a[j - 1].compareTo(a[j]) <= 0) break;
+            swap(a, j, j - 1);          // fixed step
+        }
+    }
+}`,
+duck: `public class Duck implements Comparable<Duck> {
+    String name;
+    int weight;
+
+    public Duck(String name, int weight) {
+        this.name = name;
+        this.weight = weight;
+    }
+
+    // negative: I go first; zero: tie; positive: I go later
+    public int compareTo(Duck other) {
+        return Integer.compare(this.weight, other.weight);
+    }
+
+    public String toString() {
+        return name + " weighs " + weight;
+    }
+}
+
+Duck[] ducks = { new Duck("Daffy", 8), new Duck("Dewey", 2),
+                 new Duck("Howard", 7), new Duck("Louie", 2),
+                 new Duck("Donald", 10), new Duck("Huey", 2) };
+Arrays.sort(ducks);   // the template calls compareTo() for us`,
+frame: `public class MyFrame extends JFrame {
+
+    public MyFrame(String title) {
+        super(title);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(300, 300);
+        setVisible(true);
+    }
+
+    // JFrame's update algorithm calls paint() whenever it redraws.
+    // By default it draws nothing: it's a hook.
+    @Override
+    public void paint(Graphics g) {
+        super.paint(g);
+        g.drawString("Hello from the paint() hook", 60, 150);
+    }
+
+    public static void main(String[] args) {
+        new MyFrame("Template Method in Swing");
+    }
+}`,
+alist: `public class StringArrayList extends AbstractList<String> {
+    private final String[] items;
+
+    public StringArrayList(String[] items) {
+        this.items = items;
+    }
+
+    // The two primitive operations AbstractList asks for
+    @Override public String get(int index) { return items[index]; }
+    @Override public int size()            { return items.length; }
+
+    // Optional: allow replacing an element
+    @Override public String set(int index, String value) {
+        String old = items[index];
+        items[index] = value;
+        return old;
+    }
+}
+
+String[] ducks = { "Mallard", "Redhead", "Rubber", "Decoy" };
+List<String> list = new StringArrayList(ducks);
+List<String> middle = list.subList(1, 3);   // template method: uses get() and size()
+System.out.println(middle);                 // [Redhead, Rubber]`
+};
+
+const CORE = {
+pseudo: `abstract class CaffeineBeverage {
+  final prepareRecipe() {              // template method
+    boilWater()
+    brew()                             // subclass step
+    pourInCup()
+    if customerWantsCondiments() {     // hook
+      addCondiments()                  // subclass step
+    }
+  }
+  abstract brew()
+  abstract addCondiments()
+  boilWater() { print "Boiling water" }
+  pourInCup() { print "Pouring into cup" }
+  customerWantsCondiments() { return true }   // default
+}
+
+class Tea extends CaffeineBeverage {
+  brew()          { print "Steeping the tea" }
+  addCondiments() { print "Adding lemon" }
+}
+
+class Coffee extends CaffeineBeverage {
+  brew()          { print "Dripping coffee through filter" }
+  addCondiments() { print "Adding sugar and milk" }
+  customerWantsCondiments() { return askCustomer("Milk and sugar?") }
+}
+
+// Client
+drink = new Tea()
+drink.prepareRecipe()`,
+java: `public abstract class CaffeineBeverage {
+    // Template method: final so the order can't change
+    public final void prepareRecipe() {
+        boilWater();
+        brew();
+        pourInCup();
+        if (customerWantsCondiments()) {
+            addCondiments();
+        }
+    }
+
+    protected abstract void brew();
+    protected abstract void addCondiments();
+
+    private void boilWater() { System.out.println("Boiling water"); }
+    private void pourInCup() { System.out.println("Pouring into cup"); }
+
+    // Hook with a default
+    protected boolean customerWantsCondiments() { return true; }
+}
+
+public class Tea extends CaffeineBeverage {
+    protected void brew()          { System.out.println("Steeping the tea"); }
+    protected void addCondiments() { System.out.println("Adding lemon"); }
+}
+
+public class Coffee extends CaffeineBeverage {
+    private final boolean wantsExtras;
+    public Coffee(boolean wantsExtras) { this.wantsExtras = wantsExtras; }
+
+    protected void brew()          { System.out.println("Dripping coffee through filter"); }
+    protected void addCondiments() { System.out.println("Adding sugar and milk"); }
+    @Override
+    protected boolean customerWantsCondiments() { return wantsExtras; }
+}
+
+public class BeverageTestDrive {
+    public static void main(String[] args) {
+        CaffeineBeverage tea = new Tea();
+        CaffeineBeverage coffee = new Coffee(false);
+        tea.prepareRecipe();      // boil, steep, pour, lemon
+        coffee.prepareRecipe();   // boil, drip, pour (no extras)
+    }
+}`,
+python: `from abc import ABC, abstractmethod
+
+class CaffeineBeverage(ABC):
+    def prepare_recipe(self):            # template method (don't override)
+        self.boil_water()
+        self.brew()
+        self.pour_in_cup()
+        if self.customer_wants_condiments():
+            self.add_condiments()
+
+    @abstractmethod
+    def brew(self): ...
+    @abstractmethod
+    def add_condiments(self): ...
+
+    def boil_water(self): print("Boiling water")
+    def pour_in_cup(self): print("Pouring into cup")
+
+    def customer_wants_condiments(self):  # hook with a default
+        return True
+
+class Tea(CaffeineBeverage):
+    def brew(self): print("Steeping the tea")
+    def add_condiments(self): print("Adding lemon")
+
+class Coffee(CaffeineBeverage):
+    def __init__(self, wants_extras=True):
+        self.wants_extras = wants_extras
+    def brew(self): print("Dripping coffee through filter")
+    def add_condiments(self): print("Adding sugar and milk")
+    def customer_wants_condiments(self):   # overriding the hook
+        return self.wants_extras
+
+for drink in (Tea(), Coffee(wants_extras=False)):
+    drink.prepare_recipe()`,
+cpp: `#include <iostream>
+#include <memory>
+#include <vector>
+
+class CaffeineBeverage {
+public:
+    virtual ~CaffeineBeverage() = default;
+    // Non-virtual: subclasses cannot replace the algorithm
+    void prepareRecipe() {
+        boilWater();
+        brew();
+        pourInCup();
+        if (customerWantsCondiments()) addCondiments();
+    }
+protected:
+    virtual void brew() = 0;                       // primitive operations
+    virtual void addCondiments() = 0;
+    virtual bool customerWantsCondiments() { return true; }   // hook
+private:
+    void boilWater() { std::cout << "Boiling water\\n"; }
+    void pourInCup() { std::cout << "Pouring into cup\\n"; }
+};
+
+class Tea : public CaffeineBeverage {
+protected:
+    void brew() override { std::cout << "Steeping the tea\\n"; }
+    void addCondiments() override { std::cout << "Adding lemon\\n"; }
+};
+
+class Coffee : public CaffeineBeverage {
+    bool wantsExtras;
+public:
+    explicit Coffee(bool extras) : wantsExtras(extras) {}
+protected:
+    void brew() override { std::cout << "Dripping coffee through filter\\n"; }
+    void addCondiments() override { std::cout << "Adding sugar and milk\\n"; }
+    bool customerWantsCondiments() override { return wantsExtras; }
+};
+
+int main() {
+    std::vector<std::unique_ptr<CaffeineBeverage>> drinks;
+    drinks.push_back(std::make_unique<Tea>());
+    drinks.push_back(std::make_unique<Coffee>(false));
+    for (auto& d : drinks) d->prepareRecipe();
+}`,
+js: `class CaffeineBeverage {
+  constructor() {
+    if (new.target === CaffeineBeverage) throw new Error("abstract class");
+  }
+  // Template method: subclasses should not override this
+  prepareRecipe() {
+    this.boilWater();
+    this.brew();
+    this.pourInCup();
+    if (this.customerWantsCondiments()) this.addCondiments();
+  }
+  brew() { throw new Error("subclass must implement brew()"); }
+  addCondiments() { throw new Error("subclass must implement addCondiments()"); }
+  boilWater() { console.log("Boiling water"); }
+  pourInCup() { console.log("Pouring into cup"); }
+  customerWantsCondiments() { return true; }      // hook
+}
+
+class Tea extends CaffeineBeverage {
+  brew() { console.log("Steeping the tea"); }
+  addCondiments() { console.log("Adding lemon"); }
+}
+
+class Coffee extends CaffeineBeverage {
+  constructor(wantsExtras = true) { super(); this.wantsExtras = wantsExtras; }
+  brew() { console.log("Dripping coffee through filter"); }
+  addCondiments() { console.log("Adding sugar and milk"); }
+  customerWantsCondiments() { return this.wantsExtras; }
+}
+
+for (const drink of [new Tea(), new Coffee(false)]) drink.prepareRecipe();`
+};
+
+document.querySelectorAll('.code-block[data-code]').forEach(el => { el.innerHTML = hl(CODE[el.dataset.code], el.dataset.lang); });
+
+const LANGS = [['pseudo','Pseudocode'],['java','Java'],['python','Python'],['cpp','C++'],['js','JavaScript']];
+let curLang = 'java';
+try { curLang = localStorage.getItem('ch8-lang') || 'java'; } catch (e) {}
+const langBar = $('#langBar');
+langBar.insertAdjacentHTML('beforeend', LANGS.map(([k, n]) => `<button class="lang-tab" data-lang="${k}">${n}</button>`).join(''));
+const showLang = k => {
+  curLang = k;
+  $('#coreCode').innerHTML = hl(CORE[k], k);
+  langBar.querySelectorAll('.lang-tab').forEach(b => b.classList.toggle('active', b.dataset.lang === k));
+  try { localStorage.setItem('ch8-lang', k); } catch (e) {}
+};
+langBar.addEventListener('click', e => { const b = e.target.closest('.lang-tab'); if (b) showLang(b.dataset.lang); });
+showLang(CORE[curLang] ? curLang : 'java');
+
+document.querySelectorAll('.copy-btn').forEach(b => b.addEventListener('click', async () => {
+  const k = b.dataset.copy;
+  const txt = k === 'core' ? CORE[curLang] : CODE[k];
+  try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; }
+  catch (e) { b.textContent = 'Copy blocked'; }
+  setTimeout(() => b.textContent = 'Copy', 1400);
+}));
+
+/* ---------- Static content ---------- */
+const RECIPES = [
+  ['Starbuzz Coffee', [['Boil some water','same','same'],['Brew coffee in boiling water','like','alike'],['Pour coffee in cup','same','same'],['Add sugar and milk','like','alike']]],
+  ['Starbuzz Tea', [['Boil some water','same','same'],['Steep tea in boiling water','like','alike'],['Pour tea in cup','same','same'],['Add lemon','like','alike']]]
+];
+$('#recipes').innerHTML = RECIPES.map(([t, steps]) => `<div class="recipe"><h4>${t} recipe</h4><ol>${steps.map(([s, c, l]) => `<li class="${c}">${s}<em>${l}</em></li>`).join('')}</ol></div>`).join('');
+
+const BULLETS = [
+  'A template method lays out the steps of an algorithm and lets subclasses supply the implementation of some of those steps.',
+  'The Template Method Pattern is a powerful tool for code reuse: shared steps live once in the superclass.',
+  'The abstract class can hold concrete methods, abstract methods and hooks.',
+  'Abstract methods must be implemented by every subclass.',
+  'Hooks do nothing, or something sensible by default, in the abstract class. Subclasses may override them.',
+  'To stop subclasses from changing the algorithm, declare the template method final.',
+  'The Hollywood Principle says to keep decision making in high-level modules, which decide how and when to call low-level ones.',
+  'Real-world template methods often do not look like the textbook version, as Arrays.sort() and compareTo() show.',
+  'Strategy and Template Method both encapsulate algorithms: Strategy uses composition, Template Method uses inheritance.',
+  'Factory Method is a specialization of Template Method.'
+];
+$('#bullets').innerHTML = BULLETS.map(b => `<li>${esc(b).replace(/(Arrays\.sort\(\)|compareTo\(\)|final)/g, '<code>$1</code>')}</li>`).join('');
+
+/* ---------- Quizzes ---------- */
+const mkQuiz = (q, i, prefix) => `<div class="quiz-card" data-q="${prefix}${i}"><div class="quiz-q">${i + 1}. ${q.q}</div><div class="quiz-options">${
+  q.o.map((o, j) => `<button class="quiz-option" data-j="${j}">${'ABCD'[j]}) ${o}</button>`).join('')}</div><div class="quiz-explanation"></div></div>`;
+const QUICK = [{q:'In CaffeineBeverage, which method is the template method?', o:['brew()','boilWater()','prepareRecipe()','addCondiments()'], a:2, e:['brew() is a primitive operation a subclass fills in.','boilWater() is a concrete step shared by all drinks.','Correct! It defines the order of the steps and calls the others.','addCondiments() is a primitive operation a subclass fills in.']}];
+const MASTER = [
+  {q:'Why is prepareRecipe() declared final?', o:['So it runs faster','So subclasses cannot change the order or skip steps','So it can be called without an object','Because abstract classes require it'], a:1, e:['final is about design, not speed here.','Correct! The superclass keeps control of the algorithm\'s structure.','That would be static, not final.','Abstract classes have no such rule.']},
+  {q:'brew() and addCondiments() in CaffeineBeverage are…', o:['Hooks with empty defaults','Concrete operations','Abstract primitive operations every subclass must implement','Template methods'], a:2, e:['Hooks have a default; these have no body.','Concrete operations have a shared body, like boilWater().','Correct! Every beverage must say how it brews and what it adds.','There is only one template method: prepareRecipe().']},
+  {q:'What makes customerWantsCondiments() a hook?', o:['It is abstract','It has a default implementation that subclasses may override','It is final','It is called by the client'], a:1, e:['An abstract method would force every subclass to implement it.','Correct! It returns true unless a subclass decides otherwise.','A final method could not be overridden at all.','The template method calls it, not the client.']},
+  {q:'When should a step be a hook rather than an abstract method?', o:['When every subclass must provide it','When the step is optional or has a sensible default','When it must never change','When it creates objects'], a:1, e:['That is when to make it abstract.','Correct! Hooks spare subclasses work they don\'t need.','Then make it a final concrete method.','That describes Factory Method\'s primitive step.']},
+  {q:'"Don\'t call us, we\'ll call you" means…', o:['Low-level components drive the high-level flow','High-level components decide when and how low-level components are used','Subclasses should never inherit methods','Clients must call every step themselves'], a:1, e:['That is the dependency rot the principle prevents.','Correct! Coffee and Tea wait for CaffeineBeverage to call them.','Inheriting helpers is fine; circular dependencies are what to avoid.','The template method calls the steps, not the client.']},
+  {q:'In Arrays.sort(), which part plays the role of the subclass step?', o:['The merge or insertion loop','swap()','The compareTo() method of the elements','Arrays.clone()'], a:2, e:['That loop is the fixed algorithm.','swap() is a fixed helper inside Arrays.','Correct! The elements supply the one step the algorithm can\'t do itself.','Cloning is part of the fixed helper.']},
+  {q:'Which statement best separates Strategy from Template Method?', o:['Strategy uses inheritance; Template Method uses composition','Strategy encapsulates a whole algorithm and is composed in; Template Method lets subclasses fill in steps of one algorithm','They are the same pattern','Template Method can change behavior at runtime; Strategy cannot'], a:1, e:['It is the other way round.','Correct! Composition and whole algorithms versus inheritance and steps.','Their intent and mechanism differ.','Strategy is the one that swaps behavior at runtime.']},
+  {q:'Which pattern is a specialization of Template Method whose step creates and returns objects?', o:['Observer','Decorator','Factory Method','Command'], a:2, e:['Observer is about notifications.','Decorator wraps objects to add behavior.','Correct! orderPizza() is a template method; createPizza() is its factory step.','Command wraps a request as an object.']}
+];
+$('#quickQuiz').innerHTML = QUICK.map((q, i) => mkQuiz(q, i, 'k')).join('').replace('1. ', '');
+$('#masterQuiz').innerHTML = MASTER.map((q, i) => mkQuiz(q, i, 'm')).join('');
+let score = 0, answered = 0;
+document.addEventListener('click', e => {
+  const b = e.target.closest('.quiz-option'); if (!b || b.disabled) return;
+  const card = b.closest('.quiz-card'), id = card.dataset.q, isM = id[0] === 'm';
+  const q = (isM ? MASTER : QUICK)[+id.slice(1)], j = +b.dataset.j;
+  card.querySelectorAll('.quiz-option').forEach(o => { o.disabled = true; if (+o.dataset.j === q.a) o.classList.add('correct'); });
+  if (j !== q.a) b.classList.add('wrong');
+  const ex = card.querySelector('.quiz-explanation'); ex.textContent = q.e[j]; ex.style.display = 'block';
+  if (isM) { answered++; if (j === q.a) score++; $('#score').textContent = `Score: ${score} / ${MASTER.length}` + (answered === MASTER.length ? (score === MASTER.length ? ' · perfect!' : ' · review the sections you missed') : ''); }
+});
+
+/* ---------- Animation ---------- */
+const svg = $('#animSvg');
+const BOX = {client:[20,50], tmpl:[195,50], base:[370,50], sub:[545,50]};
+const W = 155, H = 74;
+const LABELS = {
+  story: {client:['Customer','orders a tea'], tmpl:['Recipe card','the fixed steps'], base:['Shared station','kettle and cups'], sub:['Tea specialist','knows tea']},
+  structure: {client:['BeverageTestDrive','new Tea()'], tmpl:['prepareRecipe()','final'], base:['CaffeineBeverage','boilWater, pourInCup'], sub:['Tea','brew, addCondiments']}
+};
+const ROLES = {client:'Client', tmpl:'Template method', base:'AbstractClass', sub:'ConcreteClass'};
+const cx = k => BOX[k][0] + W / 2, mid = BOX.client[1] + H / 2, top = BOX.client[1], bot = BOX.client[1] + H;
+const EDGES = {
+  call: `M${BOX.client[0] + W} ${mid} L${BOX.tmpl[0]} ${mid}`,
+  base: `M${BOX.tmpl[0] + W} ${mid} L${BOX.base[0]} ${mid}`,
+  sub: `M${cx('tmpl')} ${top} C ${cx('tmpl')} 2, ${cx('sub')} 2, ${cx('sub')} ${top}`,
+  hook: `M${cx('tmpl')} ${bot} C ${cx('tmpl')} 172, ${cx('sub')} 172, ${cx('sub')} ${bot}`
+};
+svg.innerHTML = `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--muted)"/></marker></defs>` +
+  Object.entries(EDGES).map(([k, d]) => `<path class="anim-edge" id="e-${k}" d="${d}" marker-end="url(#ah)"/>`).join('') +
+  Object.entries(BOX).map(([k, [x, y]]) => `<g><rect class="anim-box" id="b-${k}" x="${x}" y="${y}" width="${W}" height="${H}" rx="12"/>
+    <text class="anim-role" x="${x + 12}" y="${y + 19}">${ROLES[k]}</text>
+    <text class="anim-label" id="l-${k}" x="${x + 12}" y="${y + 42}"></text>
+    <text class="anim-sub" id="s-${k}" x="${x + 12}" y="${y + 60}"></text></g>`).join('') +
+  `<g class="anim-packet" id="pkt"><circle r="7"/><text id="pktTxt" y="-12" text-anchor="middle"></text></g>`;
+const setLabels = mode => Object.keys(BOX).forEach(k => { $('#l-' + k).textContent = LABELS[mode][k][0]; $('#s-' + k).textContent = LABELS[mode][k][1]; });
+
+const STEPS = {
+  story: [
+    {box:['client','tmpl'], edge:'call', pkt:'make tea', phase:'Request', title:'A customer orders a tea', cap:'Nobody tells the barista the steps. The recipe card already has them, in order.', code:'CaffeineBeverage tea = new Tea(); tea.prepareRecipe();'},
+    {box:['tmpl','base'], edge:'base', pkt:'boil', made:['base'], phase:'Shared step', title:'Step 1 is the same for everyone', cap:'Boiling water happens at the shared station, the same way for every drink.', code:'boilWater();   // in CaffeineBeverage'},
+    {box:['tmpl','sub'], edge:'sub', pkt:'brew', made:['sub'], phase:'Blank filled', title:'Step 2 is a blank on the card', cap:'The card says "brew". The tea specialist fills that blank by steeping a bag.', code:'brew();   // Tea: "Steeping the tea"'},
+    {box:['tmpl','base'], edge:'base', pkt:'pour', phase:'Shared step', title:'Step 3 is shared again', cap:'Pouring into a cup never changes, so it stays at the shared station.', code:'pourInCup();   // in CaffeineBeverage'},
+    {box:['tmpl','sub'], edge:'hook', pkt:'extras?', phase:'Hook', title:'The card asks: any extras?', cap:'This is optional. By default the answer is yes, but a specialist can override it and ask the customer.', code:'if (customerWantsCondiments()) ...'},
+    {box:['tmpl','sub'], edge:'sub', pkt:'lemon', phase:'Blank filled', title:'Step 4: the specialist adds lemon', cap:'The card controlled the order the whole time. The specialist only answered when called.', code:'addCondiments();   // Tea: "Adding lemon"'}
+  ],
+  structure: [
+    {box:['client','tmpl'], edge:'call', pkt:'prepareRecipe()', phase:'Call', title:'Client calls the template method', cap:'The client holds a CaffeineBeverage reference. It does not know or care that it is a Tea.', code:'CaffeineBeverage tea = new Tea(); tea.prepareRecipe();'},
+    {box:['tmpl','base'], edge:'base', pkt:'boilWater()', made:['base'], phase:'Concrete op', title:'A concrete operation runs in the superclass', cap:'boilWater() is implemented once in CaffeineBeverage and shared by every subclass.', code:'boilWater();  →  "Boiling water"'},
+    {box:['tmpl','sub'], edge:'sub', pkt:'brew()', made:['sub'], phase:'Primitive op', title:'A primitive operation runs in the subclass', cap:'brew() is abstract in CaffeineBeverage. Polymorphism sends the call to Tea\'s version.', code:'brew();  →  Tea.brew()  →  "Steeping the tea"'},
+    {box:['tmpl','base'], edge:'base', pkt:'pourInCup()', phase:'Concrete op', title:'Back to the superclass', cap:'The template method alternates freely. The subclass never sees the order.', code:'pourInCup();  →  "Pouring into cup"'},
+    {box:['tmpl','sub'], edge:'hook', pkt:'hook()', phase:'Hook', title:'The template asks the hook', cap:'customerWantsCondiments() returns true by default. Tea does not override it, so the default wins.', code:'if (customerWantsCondiments())  →  true'},
+    {box:['tmpl','sub'], edge:'sub', pkt:'addCondiments()', phase:'Primitive op', title:'The last step runs in the subclass', cap:'Tea adds lemon. The algorithm is done, and it never left CaffeineBeverage\'s control.', code:'addCondiments();  →  "Adding lemon"'}
+  ]
+};
+let mode = 'story', step = -1, timer = null, playing = false;
+const pkt = $('#pkt');
+const dots = () => { $('#animDots').innerHTML = STEPS[mode].map((_, i) => `<span class="${i <= step ? 'on' : ''}"></span>`).join(''); };
+const movePacket = (edge, label) => {
+  const p = $('#e-' + edge), len = p.getTotalLength();
+  $('#pktTxt').textContent = label; pkt.style.opacity = 1;
+  const t0 = performance.now(), dur = reduce ? 1 : 900;
+  const tick = now => {
+    const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    const pt = p.getPointAtLength(len * e);
+    pkt.setAttribute('transform', `translate(${pt.x},${pt.y})`);
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+};
+const render = () => {
+  const s = STEPS[mode][step];
+  document.querySelectorAll('.anim-box').forEach(b => b.classList.remove('active', 'made'));
+  document.querySelectorAll('.anim-edge').forEach(e => e.classList.remove('flash'));
+  STEPS[mode].slice(0, step + 1).forEach(x => (x.made || []).forEach(m => $('#b-' + m).classList.add('made')));
+  s.box.forEach(b => $('#b-' + b).classList.add('active'));
+  $('#e-' + s.edge).classList.add('flash');
+  movePacket(s.edge, s.pkt);
+  $('#animPhase').textContent = s.phase;
+  $('#animNum').textContent = `Step ${step + 1} of ${STEPS[mode].length}`;
+  $('#animTitle').textContent = s.title;
+  $('#animCap').textContent = s.cap;
+  $('#animCode').textContent = 'In code: ' + s.code;
+  dots();
+};
+const reset = () => {
+  clearInterval(timer); playing = false; step = -1; pkt.style.opacity = 0;
+  document.querySelectorAll('.anim-box').forEach(b => b.classList.remove('active', 'made'));
+  document.querySelectorAll('.anim-edge').forEach(e => e.classList.remove('flash'));
+  $('#animPhase').textContent = 'Ready'; $('#animNum').textContent = '';
+  $('#animTitle').textContent = 'See it in action';
+  $('#animCap').textContent = 'Press Play. Watch which box each call goes to: the shared superclass or the subclass.';
+  $('#animCode').textContent = '';
+  $('#animPlay').style.display = ''; $('#animPause').style.display = 'none'; $('#animReplay').style.display = 'none';
+  setLabels(mode); dots();
+};
+const advance = () => {
+  if (step >= STEPS[mode].length - 1) { clearInterval(timer); playing = false; $('#animPause').style.display = 'none'; $('#animReplay').style.display = ''; $('#animPlay').style.display = 'none'; return; }
+  step++; render();
+  if (step === STEPS[mode].length - 1) advance();
+};
+const play = () => {
+  playing = true; $('#animPlay').style.display = 'none'; $('#animPause').style.display = ''; $('#animPause').textContent = '❚❚ Pause'; $('#animPause').setAttribute('aria-pressed', 'false');
+  if (step < 0) advance();
+  clearInterval(timer); timer = setInterval(advance, 2800);
+};
+$('#animPlay').addEventListener('click', play);
+$('#animPause').addEventListener('click', () => {
+  if (playing) { clearInterval(timer); playing = false; $('#animPause').textContent = '▶ Resume'; $('#animPause').setAttribute('aria-pressed', 'true'); }
+  else play();
+});
+$('#animReplay').addEventListener('click', () => { reset(); play(); });
+$('#animMode').addEventListener('change', e => { mode = e.target.value; reset(); });
+reset();
+
+/* ---------- Beverage machine lab ---------- */
+const BEV = {
+  coffee: {name:'Coffee', brew:'Dripping coffee through filter', cond:'Adding sugar and milk', ask:'Would you like milk and sugar with your coffee (y/n)?', color:'#6f4423', extra:'milk'},
+  tea: {name:'Tea', brew:'Steeping the tea', cond:'Adding lemon', ask:'Would you like lemon with your tea (y/n)?', color:'#b9782a', extra:'lemon'},
+  custom: {name:'HotCocoa', brew:'', cond:'', ask:'', color:'#4a2a18', extra:'marsh'}
+};
+let bev = 'coffee', override = true, answer = 'y', running = false;
+const stats = {runs: 0, base: 0, sub: 0, hook: 0};
+const cur = () => {
+  if (bev !== 'custom') return BEV[bev];
+  const raw = $('#cName').value.replace(/[^A-Za-z0-9_]/g, '');
+  const name = /^[A-Za-z_]/.test(raw) ? raw : 'MyBeverage';
+  return {...BEV.custom, name, brew: $('#cBrew').value.trim() || 'Brewing', cond: $('#cCond').value.trim() || 'Adding extras', ask: `Would you like extras with your ${name} (y/n)?`};
+};
+const TM = [
+  {k:'h', c:'final void prepareRecipe() {', cls:'plain'},
+  {k:'boil', c:'boilWater();', who:'base', ind:1},
+  {k:'brew', c:'brew();', who:'sub', ind:1},
+  {k:'pour', c:'pourInCup();', who:'base', ind:1},
+  {k:'hook', c:'if (customerWantsCondiments()) {', who:'hook', ind:1},
+  {k:'cond', c:'addCondiments();', who:'sub', ind:2},
+  {k:'e1', c:'}', cls:'plain', ind:1},
+  {k:'e2', c:'}', cls:'plain'}
+];
+const whoText = r => {
+  const n = cur().name;
+  if (r.who === 'base') return 'CaffeineBeverage';
+  if (r.who === 'sub') return n;
+  if (r.who === 'hook') return override ? 'hook · ' + n : 'hook · default';
+  return '';
+};
+const drawRows = () => {
+  $('#tmRows').innerHTML = TM.map((r, i) => `<div class="tm-row ${r.cls || ''}" id="tm-${r.k}"><span class="ln">${i + 1}</span><span class="c" style="padding-left:${(r.ind || 0) * 1.2}rem">${esc(r.c)}</span>${r.who ? `<span class="who ${r.who}">${esc(whoText(r))}</span>` : '<span></span>'}</div>`).join('');
+};
+const drawClasses = () => {
+  const n = cur().name;
+  $('#subName').textContent = n;
+  $('#baseMethods').innerHTML = [
+    ['prepareRecipe','prepareRecipe()','final'],['boilWater','boilWater()','concrete'],['pourInCup','pourInCup()','concrete'],
+    ['brewA','brew()','abstract'],['condA','addCondiments()','abstract'],['hookBase','customerWantsCondiments()','hook → true']
+  ].map(([k, t, s]) => `<div class="mth" id="m-${k}"><span>${t}</span><small>${s}</small></div>`).join('');
+  $('#subMethods').innerHTML = [
+    ['brew','brew()','override'],['cond','addCondiments()','override'],['hookSub','customerWantsCondiments()', override ? 'override' : 'not overridden']
+  ].map(([k, t, s]) => `<div class="mth ${k === 'hookSub' && !override ? 'ghost' : ''}" id="m-${k}"><span>${t}</span><small>${s}</small></div>`).join('');
+};
+const drawStats = () => {
+  $('#labStats').innerHTML = `<span>drinks made <b>${stats.runs}</b></span><span>superclass calls <b>${stats.base}</b></span><span>subclass calls <b>${stats.sub}</b></span><span>hook calls <b>${stats.hook}</b></span><span>lines of algorithm in ${esc(cur().name)} <b>0</b></span>`;
+};
+const out = [];
+const log = (t, cls = '') => {
+  out.push(`<div class="${cls}">${esc(t)}</div>`); if (out.length > 120) out.shift();
+  const c = $('#console'); c.innerHTML = out.join(''); c.scrollTop = c.scrollHeight;
+};
+const lit = (row, mth) => {
+  document.querySelectorAll('.tm-row.running').forEach(r => { r.classList.remove('running'); r.classList.add('done'); });
+  document.querySelectorAll('.mth.lit').forEach(m => m.classList.remove('lit'));
+  if (row) $('#tm-' + row).classList.add('running');
+  if (mth) $('#m-' + mth).classList.add('lit');
+};
+const cup = {
+  reset() { const l = $('#liquid'); l.setAttribute('y', 120); l.setAttribute('height', 0); $('#steam').classList.remove('on'); $('#extra').classList.remove('on'); $('#kettle').classList.remove('on'); },
+  fill(color) { const l = $('#liquid'); l.setAttribute('fill', color); l.setAttribute('y', 52); l.setAttribute('height', 68); $('#steam').classList.add('on'); },
+  extra(kind) {
+    const g = $('#extra');
+    g.innerHTML = kind === 'milk' ? '<ellipse cx="75" cy="56" rx="30" ry="6" fill="#f3e3cf"/><path d="M52 58 q12 6 24 0 t24 0" stroke="#e9cfae" stroke-width="3" fill="none"/>'
+      : kind === 'lemon' ? '<circle cx="88" cy="56" r="12" fill="#f5d43c" stroke="#e2b714" stroke-width="2"/><path d="M88 44v24M76 56h24M80 48l16 16M96 48l-16 16" stroke="#fff6b0" stroke-width="1.2"/>'
+      : '<rect x="56" y="50" width="11" height="9" rx="3" fill="#fff"/><rect x="72" y="52" width="11" height="9" rx="3" fill="#fde7f0"/><rect x="88" y="49" width="11" height="9" rx="3" fill="#fff"/>';
+    g.classList.add('on');
+  }
+};
+const refreshLab = () => { drawRows(); drawClasses(); drawStats(); };
+const setPressed = (sel, attr, v) => document.querySelectorAll(sel + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset[attr] === v));
+$('#bevSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || running) return;
+  bev = b.dataset.b; setPressed('#bevSeg', 'b', bev);
+  $('#customBox').style.display = bev === 'custom' ? '' : 'none';
+  cup.reset(); refreshLab();
+  log(`// now using: CaffeineBeverage drink = new ${cur().name}();`, 'm');
+});
+['#cName', '#cBrew', '#cCond'].forEach(s => $(s).addEventListener('input', () => { if (!running) refreshLab(); }));
+$('#hookOverride').addEventListener('change', e => {
+  override = e.target.checked;
+  document.querySelectorAll('#answerSeg button').forEach(b => b.disabled = !override || running);
+  $('#answerSeg').style.opacity = override ? 1 : .45;
+  refreshLab();
+});
+$('#answerSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; answer = b.dataset.a; setPressed('#answerSeg', 'a', answer); });
+
+const brew = async () => {
+  if (running) return;
+  running = true; $('#brewBtn').disabled = true;
+  ['#hookOverride', '#cName', '#cBrew', '#cCond'].forEach(s => $(s).disabled = true);
+  document.querySelectorAll('#bevSeg button, #answerSeg button').forEach(b => b.disabled = true);
+  const d = cur(); refreshLab(); cup.reset();
+  log(`> ${d.name.charAt(0).toLowerCase() + d.name.slice(1)}.prepareRecipe()`, 'm');
+  lit('h', 'prepareRecipe'); await sleep(600);
+  lit('boil', 'boilWater'); $('#kettle').classList.add('on'); stats.base++; log('Boiling water'); drawStats(); await sleep(800);
+  $('#kettle').classList.remove('on');
+  lit('brew', 'brew'); stats.sub++; log(d.brew); drawStats(); await sleep(800);
+  lit('pour', 'pourInCup'); stats.base++; log('Pouring into cup'); cup.fill(d.color); drawStats(); await sleep(900);
+  stats.hook++;
+  let wants = true;
+  if (override) {
+    lit('hook', 'hookSub'); wants = answer === 'y';
+    log(`${d.ask} ${answer}`, 'u'); log(`  ${d.name}.customerWantsCondiments() returned ${wants}`);
+  } else {
+    lit('hook', 'hookBase');
+    log(`  ${d.name} did not override the hook: default returns true`, 'u');
+  }
+  drawStats(); await sleep(900);
+  if (wants) {
+    lit('cond', 'cond'); stats.sub++; log(d.cond); cup.extra(d.extra); drawStats(); await sleep(800);
+  } else {
+    lit(null, null); $('#tm-cond').classList.add('skipped'); log('  (addCondiments() skipped by the hook)'); await sleep(500);
+  }
+  lit(null, null);
+  stats.runs++; drawStats();
+  log(`Your ${d.name} is ready.`, 'm');
+  running = false; $('#brewBtn').disabled = false;
+  ['#hookOverride', '#cName', '#cBrew', '#cCond'].forEach(s => $(s).disabled = false);
+  document.querySelectorAll('#bevSeg button').forEach(b => b.disabled = false);
+  document.querySelectorAll('#answerSeg button').forEach(b => b.disabled = !override);
+};
+$('#brewBtn').addEventListener('click', brew);
+$('#tryOverride').addEventListener('click', () => {
+  const n = cur().name;
+  log(`$ javac ${n}.java`, 'm');
+  log(`${n}.java:3: error: prepareRecipe() in ${n} cannot override prepareRecipe() in CaffeineBeverage`, 'e');
+  log('    void prepareRecipe() {', 'e');
+  log('  overridden method is final', 'e');
+  log('// The template is locked. Subclasses fill in steps; they cannot rewrite the order.');
+});
+$('#resetLab').addEventListener('click', () => { out.length = 0; $('#console').innerHTML = ''; if (!running) { cup.reset(); refreshLab(); } log('Console cleared. Pick a beverage and press prepareRecipe().'); });
+refreshLab();
+log('Machine ready. Pick a beverage and press prepareRecipe().');
+
+/* ---------- Sorting lab ---------- */
+const START = [['Daffy',8],['Dewey',2],['Howard',7],['Louie',2],['Donald',10],['Huey',2]];
+const CMP = {
+  w: (a, b) => Math.sign(a[1] - b[1]),
+  wd: (a, b) => Math.sign(b[1] - a[1]),
+  n: (a, b) => Math.sign(a[0].localeCompare(b[0]))
+};
+const SROWS = [
+  {k:'outer', c:'for (int i = 1; i < a.length; i++)', who:'base', w:'Arrays'},
+  {k:'inner', c:'for (int j = i; j > 0; j--)', who:'base', w:'Arrays', ind:1},
+  {k:'cmp', c:'if (a[j-1].compareTo(a[j]) <= 0) break;', who:'sub', w:'Duck', ind:2},
+  {k:'swap', c:'swap(a, j, j-1);', who:'base', w:'Arrays', ind:2}
+];
+$('#sortRows').innerHTML = SROWS.map((r, i) => `<div class="tm-row" id="sr-${r.k}"><span class="ln">${i + 1}</span><span class="c" style="padding-left:${(r.ind || 0) * 1.2}rem">${esc(r.c)}</span><span class="who ${r.who}">${r.w}</span></div>`).join('');
+let ducks = START.map(d => [...d]), events = [], ev = 0, sTimer = null, cmps = 0, swaps = 0;
+const build = () => {
+  const a = ducks.map(d => [...d]), f = CMP[$('#cmpSel').value], list = [];
+  for (let i = 1; i < a.length; i++) {
+    list.push({t:'outer', i});
+    for (let j = i; j > 0; j--) {
+      const r = f(a[j - 1], a[j]);
+      list.push({t:'cmp', j, r, l:a[j - 1][0], rt:a[j][0]});
+      if (r <= 0) break;
+      [a[j - 1], a[j]] = [a[j], a[j - 1]];
+      list.push({t:'swap', j});
+    }
+  }
+  list.push({t:'done'});
+  return list;
+};
+const drawDucks = (hiCmp = [], hiSwap = [], sorted = false) => {
+  const max = Math.max(...ducks.map(d => d[1]));
+  $('#ducks').innerHTML = ducks.map((d, i) => `<div class="duck ${hiCmp.includes(i) ? 'cmp' : ''} ${hiSwap.includes(i) ? 'swap' : ''} ${sorted ? 'sorted' : ''}"><div class="bar" style="height:${Math.round(20 + 130 * d[1] / max)}px">${d[1]}</div><div class="nm">${d[0]}</div></div>`).join('');
+};
+const sStats = () => { $('#sStats').innerHTML = `<span>compareTo() calls <b>${cmps}</b></span><span>swaps <b>${swaps}</b></span>`; };
+const sLit = k => SROWS.forEach(r => $('#sr-' + r.k).classList.toggle('running', r.k === k));
+const sReset = (shuffle = false) => {
+  clearInterval(sTimer); sTimer = null; $('#sPlay').textContent = '▶ Play';
+  if (shuffle) { for (let i = ducks.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ducks[i], ducks[j]] = [ducks[j], ducks[i]]; } }
+  events = build(); ev = 0; cmps = 0; swaps = 0;
+  sLit(null); drawDucks(); sStats();
+  $('#sCall').textContent = 'nothing yet, press Step'; $('#sRes').textContent = '–'; $('#sDo').textContent = '–';
+};
+const sStep = () => {
+  if (ev >= events.length) return false;
+  const e = events[ev++];
+  if (e.t === 'outer') {
+    sLit('outer'); drawDucks([e.i]);
+    $('#sCall').textContent = `next unsorted duck: ${ducks[e.i][0]} (i = ${e.i})`; $('#sRes').textContent = '–'; $('#sDo').textContent = 'walk it left until it is in place';
+  } else if (e.t === 'cmp') {
+    cmps++; sLit('cmp'); drawDucks([e.j - 1, e.j]);
+    const a = ducks[e.j - 1], b = ducks[e.j];
+    $('#sCall').textContent = `${a[0].toLowerCase()}.compareTo(${b[0].toLowerCase()})`;
+    $('#sRes').textContent = e.r > 0 ? `${e.r}  (positive: ${a[0]} goes later)` : e.r < 0 ? `${e.r}  (negative: ${a[0]} goes first)` : '0  (a tie)';
+    $('#sDo').textContent = e.r > 0 ? 'swap them, then keep walking left' : 'break: this duck is in place';
+  } else if (e.t === 'swap') {
+    swaps++; sLit('swap');
+    [ducks[e.j - 1], ducks[e.j]] = [ducks[e.j], ducks[e.j - 1]];
+    drawDucks([], [e.j - 1, e.j]);
+    $('#sDo').textContent = `swapped: ${ducks[e.j - 1][0]} now comes before ${ducks[e.j][0]}`;
+  } else {
+    sLit(null); drawDucks([], [], true);
+    $('#sCall').textContent = 'sort() finished'; $('#sRes').textContent = '–';
+    $('#sDo').textContent = ducks.map(d => `${d[0]} ${d[1]}`).join(' · ');
+  }
+  sStats();
+  return ev < events.length;
+};
+$('#sStep').addEventListener('click', () => { if (sTimer) { clearInterval(sTimer); sTimer = null; $('#sPlay').textContent = '▶ Play'; } sStep(); });
+$('#sPlay').addEventListener('click', () => {
+  if (sTimer) { clearInterval(sTimer); sTimer = null; $('#sPlay').textContent = '▶ Play'; return; }
+  if (ev >= events.length) sReset();
+  $('#sPlay').textContent = '❚❚ Pause';
+  sTimer = setInterval(() => { if (!sStep()) { clearInterval(sTimer); sTimer = null; $('#sPlay').textContent = '▶ Play'; } }, reduce ? 150 : 750);
+});
+$('#sShuffle').addEventListener('click', () => sReset(true));
+$('#sReset').addEventListener('click', () => { ducks = START.map(d => [...d]); sReset(); });
+$('#cmpSel').addEventListener('change', () => sReset());
+sReset();
+
+/* claude:export rows for the quiz */
+addEventListener('claude:export', e => e.detail?.setRows?.('#masterQuiz', MASTER.map((q, i) => ({Question: `${i + 1}. ${q.q}`, Answer: q.o[q.a], Why: q.e[q.a]}))));
+}
+</script>
+</body>
+</html>

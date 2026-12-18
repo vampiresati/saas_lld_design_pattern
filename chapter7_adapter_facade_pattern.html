@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 7 · The Adapter and Facade Patterns</title>
+<meta name="claude:search" content="A study guide for Chapter 7 of Head First Design Patterns, Being Adaptive, which teaches the Adapter and Facade Patterns and the Principle of Least Knowledge, laid out as a dark lesson page with a sidebar of sections. The reader steps through travel plugs, the duck and turkey adapter, object versus class adapters, the Enumeration to Iterator adapter, the home theater facade, animated walkthroughs, code in five languages and quizzes. It includes an adapter lab that traces translated calls, a home theater simulator comparing thirteen manual calls with one watchMovie() call, and a count-the-friends checker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sidebar-w:280px;
+  --void:#05060a;--bg:#0a0c12;--panel:#11141c;--panel-solid:#141822;
+  --ink:#f5f6f8;--body:#b4bac8;--muted:#7a8294;
+  --accent:#ff6a3d;--accent-2:#f5c15a;--accent-soft:rgba(255,106,61,.12);
+  --line:rgba(255,255,255,.075);--line-strong:rgba(255,255,255,.12);
+  --sidebar-bg:#080a10;--sidebar-text:#9aa3b5;
+  --code-bg:#0a0d14;--success:#3dd68c;--danger:#ff5d6a;--warning:#f5c15a;--info:#6cb6ff;
+  --behavioral:#3dd68c;
+  --display:'Syne',sans-serif;--main:'DM Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+  --radius:14px;--radius-sm:10px;
+  --shadow:0 0 0 1px rgba(255,255,255,.04),0 12px 40px rgba(0,0,0,.45);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --strong:#fff;--analogy-strong:#ffe7b0;
+  --k-kw:#ff8f6b;--k-cls:#7dd3fc;--k-fn:#86efac;--k-str:#fde68a;--k-cm:#6b7280;--k-num:#c4b5fd;--k-var:#e8e4dc;
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --void:#f4f2ee;--bg:#f4f2ee;--panel:#ffffff;--panel-solid:#ffffff;
+  --ink:#14161c;--body:#3b4150;--muted:#6a7180;
+  --accent:#d9481c;--accent-2:#b7791f;--accent-soft:rgba(217,72,28,.09);
+  --line:rgba(15,23,42,.09);--line-strong:rgba(15,23,42,.16);
+  --sidebar-bg:#ffffff;--sidebar-text:#4b5262;
+  --code-bg:#f7f6f3;--success:#15803d;--danger:#c81e2c;--warning:#b45309;--info:#0369a1;
+  --behavioral:#15803d;
+  --shadow:0 0 0 1px rgba(15,23,42,.06),0 10px 30px rgba(15,23,42,.07);
+  --strong:#14161c;--analogy-strong:#9a3412;
+  --k-kw:#c2410c;--k-cls:#0369a1;--k-fn:#15803d;--k-str:#a16207;--k-cm:#8a909c;--k-num:#7c3aed;--k-var:#1f2430;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:var(--main);background:var(--void);color:var(--ink);line-height:1.7;overflow-x:clip;font-size:16px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.86em;background:var(--accent-soft);color:var(--k-kw);padding:.08em .38em;border-radius:5px;overflow-wrap:anywhere}
+#space{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 55% at 15% -10%,rgba(255,106,61,.10),transparent 50%),
+  radial-gradient(ellipse 60% 45% at 90% 10%,rgba(108,182,255,.07),transparent 45%),
+  radial-gradient(ellipse 70% 50% at 50% 100%,rgba(61,214,140,.05),transparent 50%)}
+:root[data-theme=light] #space{opacity:.5}
+
+/* Sidebar */
+#sidebar{width:var(--sidebar-w);background:var(--sidebar-bg);color:var(--sidebar-text);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;display:flex;flex-direction:column;border-right:1px solid var(--line);transition:transform .35s var(--ease)}
+#sidebar::-webkit-scrollbar{width:3px}#sidebar::-webkit-scrollbar-thumb{background:rgba(128,128,128,.35)}
+.sb-head{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid var(--line)}
+.sb-kicker{font-size:.7rem;font-weight:700;color:var(--accent);margin-bottom:.35rem}
+.sb-title{font-family:var(--display);font-size:1.35rem;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
+.sb-sub{font-size:.8rem;color:var(--muted);margin-top:.25rem}
+.sb-tools{display:flex;gap:.4rem;margin-top:.9rem}
+.theme-btn{flex:1;font:600 .78rem var(--main);padding:.45rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--sidebar-text);cursor:pointer;min-height:36px}
+.theme-btn[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.progress{padding:.85rem 1.25rem;border-bottom:1px solid var(--line)}
+.progress-label{font-size:.72rem;color:var(--muted);margin-bottom:.4rem;display:flex;justify-content:space-between}
+.progress-track{background:var(--line-strong);border-radius:4px;height:3px;overflow:hidden}
+.progress-fill{background:linear-gradient(90deg,var(--accent),var(--accent-2));height:100%;width:0;transition:width .5s var(--ease)}
+#sidebar nav{padding:.4rem 0 2rem;flex:1}
+.nav-section{padding:.7rem 1.25rem .25rem;font-size:.72rem;font-weight:700;color:var(--muted);opacity:.75;margin-top:.55rem}
+.nav-link{display:flex;align-items:center;gap:.55rem;margin:1px .65rem;padding:.48rem .7rem;font-size:.84rem;color:var(--sidebar-text);text-decoration:none;border-radius:8px;line-height:1.35;transition:background .15s,color .15s}
+.nav-link:hover{background:var(--accent-soft);color:var(--ink)}
+.nav-link.active{color:var(--ink);background:linear-gradient(90deg,rgba(255,106,61,.16),rgba(255,106,61,.05));box-shadow:inset 2px 0 0 var(--accent)}
+.nav-dot{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;flex-shrink:0;opacity:.55}
+.nav-dot.visited{background:var(--accent);border-color:var(--accent);opacity:1}
+.nav-badge{margin-left:auto;font-size:.62rem;padding:1px 6px;border-radius:4px;font-weight:700}
+.b-bh{background:rgba(61,214,140,.16);color:var(--behavioral)}
+.b-st{background:rgba(108,182,255,.16);color:var(--info)}
+.b-ex{background:rgba(245,193,90,.16);color:var(--accent-2)}
+.b-qz{background:rgba(255,106,61,.16);color:var(--accent)}
+#menu{display:none;position:fixed;top:12px;left:12px;z-index:120;font:700 .9rem var(--main);padding:.6rem 1rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:44px;cursor:pointer;box-shadow:var(--shadow)}
+
+/* Main */
+#main{margin-left:var(--sidebar-w);position:relative;z-index:1;padding-bottom:5rem}
+.wrap{max-width:980px;padding:0 3rem}
+.hero{min-height:min(92vh,860px);display:flex;flex-direction:column;justify-content:center;padding:3rem 3rem 3.5rem;max-width:980px}
+.hero-kicker{font-size:.85rem;font-weight:700;color:var(--accent);margin-bottom:.85rem}
+.hero-chip{display:inline-flex;align-self:flex-start;margin-bottom:1rem;font:.74rem var(--mono);color:var(--body);padding:.42rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--accent-soft)}
+.hero-brand{font-family:var(--display);font-size:clamp(2.4rem,6.4vw,5.2rem);font-weight:800;letter-spacing:-.045em;line-height:.92;color:var(--strong);margin-bottom:1.2rem}
+.hero-brand span{background:linear-gradient(105deg,var(--strong) 15%,#ffb195 55%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-lead{font-size:clamp(1.02rem,1.5vw,1.18rem);color:var(--body);max-width:34rem;margin-bottom:1.9rem;line-height:1.6}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.85rem}
+.btn{font:700 .92rem var(--main);padding:.82rem 1.35rem;border-radius:999px;border:1px solid transparent;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;transition:transform .25s var(--ease),background .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--accent);color:#1a0b06}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+.btn-ghost:hover{border-color:var(--accent);background:var(--accent-soft)}
+.hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-top:3rem;max-width:720px}
+.hero-stats div{border-top:1px solid var(--line-strong);padding-top:.7rem}
+.hero-stats b{display:block;font-family:var(--display);font-size:1.6rem;color:var(--strong);line-height:1.1}
+.hero-stats span{font-size:.82rem;color:var(--muted)}
+@keyframes heroIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero>*{animation:heroIn .7s var(--ease) both}.hero>*:nth-child(2){animation-delay:.06s}.hero>*:nth-child(3){animation-delay:.12s}.hero>*:nth-child(4){animation-delay:.22s}.hero>*:nth-child(5){animation-delay:.32s}
+
+.guide-section,.pattern-section{margin-bottom:3.5rem;scroll-margin-top:24px}
+.section-eyebrow{font-size:.8rem;font-weight:700;color:var(--accent);margin-bottom:.4rem}
+.section-title{font-family:var(--display);font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:700;letter-spacing:-.03em;line-height:1.08;color:var(--strong);margin-bottom:.35rem}
+.section-rule{height:2px;width:64px;background:linear-gradient(90deg,var(--accent),transparent);margin:.8rem 0 1.4rem;border-radius:2px}
+.guide-section p,.pattern-body p{color:var(--body);margin-bottom:.9rem;max-width:70ch}
+.guide-section h3{font-family:var(--display);font-size:1.25rem;color:var(--strong);margin:1.8rem 0 .6rem;letter-spacing:-.01em}
+.guide-section ul{margin:0 0 1rem 1.2rem;color:var(--body)}
+.guide-section li{margin-bottom:.35rem}
+strong{color:var(--strong)}
+
+.card,.pattern-section,.anim-widget,.quiz-card,.remote-lab{background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card{padding:1.3rem 1.4rem;margin:1rem 0}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+
+/* Pattern section */
+.pattern-section{padding:0;overflow:hidden}
+.pattern-header{display:flex;gap:1.2rem;align-items:flex-start;padding:1.8rem 1.8rem 1.4rem;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(61,214,140,.06),transparent)}
+.pattern-icon{width:58px;height:58px;flex-shrink:0;border-radius:14px;display:grid;place-items:center;font:800 1.3rem var(--display);background:rgba(61,214,140,.14);color:var(--behavioral);border:1px solid rgba(61,214,140,.35)}
+.pattern-number{font-size:.8rem;font-weight:600;color:var(--muted)}
+.pattern-name{font-family:var(--display);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;letter-spacing:-.03em;color:var(--strong);line-height:1.1}
+.pattern-tagline{color:var(--body);margin-top:.3rem}
+.chip{display:inline-block;font-size:.74rem;font-weight:700;padding:.18rem .6rem;border-radius:999px;margin-right:.35rem}
+.badge-int{background:rgba(245,193,90,.14);color:var(--accent-2)}
+.badge-bh{background:rgba(61,214,140,.14);color:var(--behavioral)}
+.badge-ch{background:var(--accent-soft);color:var(--accent)}
+.pattern-body{padding:1.6rem 1.8rem .6rem}
+.pattern-step{margin-bottom:2rem}
+.step-label{display:flex;align-items:center;gap:.75rem;font-family:var(--display);font-size:1.12rem;font-weight:700;color:var(--strong);margin-bottom:.8rem}
+.step-label::after{content:'';flex:1;height:1px;background:var(--line)}
+
+.analogy{background:linear-gradient(135deg,rgba(245,193,90,.09),rgba(255,106,61,.05));border:1px solid rgba(245,193,90,.22);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:1rem;color:var(--body);font-style:italic}
+.analogy strong{font-style:normal;color:var(--analogy-strong)}
+.definition{font-family:var(--display);font-size:clamp(1.15rem,2vw,1.4rem);line-height:1.4;color:var(--strong);border-left:3px solid var(--accent);padding:.4rem 0 .4rem 1.1rem;margin:1rem 0 1.2rem;max-width:44rem}
+.callout{padding:1rem 1.2rem;border-radius:var(--radius-sm);margin:1rem 0;font-size:.93rem;max-width:72ch}
+.callout.info{background:rgba(108,182,255,.1);border-left:3px solid var(--info);color:var(--body)}
+.callout.warning{background:rgba(245,193,90,.1);border-left:3px solid var(--warning);color:var(--body)}
+.callout.danger{background:rgba(255,93,106,.09);border-left:3px solid var(--danger);color:var(--body)}
+.callout.success{background:rgba(61,214,140,.09);border-left:3px solid var(--success);color:var(--body)}
+.callout b{color:var(--strong)}
+
+.uml-diagram{font-family:var(--mono);font-size:.8rem;line-height:1.45;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-cls)}
+
+/* Code */
+.code-wrap{position:relative;margin:.6rem 0 1rem}
+.code-lang-bar{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.55rem}
+.cl-label{font-size:.78rem;color:var(--muted);margin-right:.3rem}
+.lang-tab{font:600 .8rem var(--main);padding:.4rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:36px}
+.lang-tab:hover{border-color:var(--accent)}
+.lang-tab.active{background:var(--accent);border-color:var(--accent);color:#1a0b06}
+.code-block{font-family:var(--mono);font-size:.82rem;line-height:1.6;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-var);tab-size:4}
+.code-block .kw{color:var(--k-kw)}.code-block .cls{color:var(--k-cls)}.code-block .fn{color:var(--k-fn)}
+.code-block .str{color:var(--k-str)}.code-block .cm{color:var(--k-cm);font-style:italic}.code-block .num{color:var(--k-num)}
+.code-title{font:600 .78rem var(--mono);color:var(--muted);margin-bottom:.35rem}
+.copy-btn{position:absolute;top:.5rem;right:.5rem;font:600 .74rem var(--main);padding:.3rem .7rem;border-radius:7px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--body);cursor:pointer;opacity:.85}
+.copy-btn:hover{color:var(--accent);border-color:var(--accent)}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.compare h4{font-size:.88rem;margin-bottom:.4rem}
+.bad h4{color:var(--danger)}.good h4{color:var(--success)}
+
+/* Tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:.75rem 0}
+th{padding:.6rem 1rem;text-align:left;font-weight:700;font-size:.8rem;border-bottom:2px solid var(--line-strong);color:var(--muted)}
+td{padding:.7rem 1rem;border-bottom:1px solid var(--line);vertical-align:top;color:var(--body)}
+tr:last-child td{border-bottom:none}
+.col-benefit{color:var(--success)!important}.col-cost{color:var(--warning)!important}.col-hurt{color:var(--danger)!important}
+td code{white-space:nowrap}
+.checklist{list-style:none;margin:0!important}
+.checklist li{position:relative;padding-left:1.7rem;margin-bottom:.55rem;color:var(--body)}
+.checklist li::before{content:'✓';position:absolute;left:0;top:0;color:var(--success);font-weight:700}
+
+/* Industry */
+.industry-box{border:1px solid rgba(108,182,255,.25);background:rgba(108,182,255,.06);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:.8rem}
+.industry-box .co{font-weight:700;color:var(--info);margin-bottom:.35rem}
+.industry-box p{margin:0}
+
+/* Flow rows */
+.flow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:stretch;margin:1rem 0}
+.flow-step{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem .95rem;position:relative}
+.flow-step .n{font:700 .8rem var(--mono);color:var(--accent)}
+.flow-step b{display:block;color:var(--strong);font-size:.95rem;line-height:1.3;margin:.15rem 0 .3rem}
+.flow-step span{font-size:.84rem;color:var(--body);line-height:1.45;display:block}
+.flow-step .role{margin-top:.5rem;font:600 .74rem var(--mono);color:var(--behavioral)}
+
+/* Vendor classes */
+.vendors{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;margin:1rem 0}
+.vendor{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:.65rem .75rem;font:.76rem/1.5 var(--mono);color:var(--body)}
+.vendor b{display:block;color:var(--k-cls);font-size:.84rem;border-bottom:1px solid var(--line);padding-bottom:.3rem;margin-bottom:.3rem}
+
+/* Animation */
+.anim-widget{padding:1.2rem 1.2rem .4rem;margin:.75rem 0;background:var(--panel)}
+.anim-mode-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem}
+.anim-mode-label{font-size:.8rem;color:var(--muted)}
+.anim-mode-select{font:600 1rem var(--main);padding:.45rem .7rem;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:40px}
+.anim-svg{width:100%;height:auto;display:block;user-select:none}
+.anim-box{fill:var(--panel-solid);stroke:var(--line-strong);stroke-width:1.5;transition:stroke .25s,fill .25s,opacity .25s}
+.anim-box.active{stroke:var(--accent);stroke-width:2.5;filter:drop-shadow(0 0 8px rgba(255,106,61,.45))}
+.anim-box.made{fill:rgba(61,214,140,.12);stroke:var(--success)}
+.anim-label{font:700 13px var(--main);fill:var(--ink)}
+.anim-sub{font:11px var(--main);fill:var(--muted)}
+.anim-role{font:600 10.5px var(--mono);fill:var(--behavioral)}
+.anim-edge{stroke:var(--line-strong);stroke-width:2;fill:none;stroke-linecap:round;transition:stroke .25s}
+.anim-edge.flash{stroke:var(--accent);stroke-width:2.8}
+.anim-packet{opacity:0;transition:opacity .2s}
+.anim-packet circle{fill:var(--accent)}
+.anim-packet text{font:700 11px var(--mono);fill:var(--accent-2)}
+.anim-teach{border-top:1px solid var(--line);padding:.85rem 0 .4rem;margin-top:.4rem;min-height:120px}
+.anim-teach-meta{display:flex;gap:.6rem;align-items:center;font-size:.76rem}
+.anim-phase{font-weight:700;padding:.12rem .55rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.anim-step-num{color:var(--muted)}
+.anim-teach-title{font-family:var(--display);font-weight:700;color:var(--strong);font-size:1.05rem;margin:.35rem 0 .15rem}
+.anim-caption{color:var(--body);font-size:.93rem}
+.anim-code-hint{font:.8rem var(--mono);color:var(--k-fn);margin-top:.35rem;min-height:1.2em}
+.anim-controls{display:flex;align-items:center;gap:.6rem;padding:.4rem 0 .9rem;flex-wrap:wrap}
+.anim-controls button{font:700 .85rem var(--main);padding:.55rem 1rem;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#1a0b06;cursor:pointer;min-height:40px}
+.anim-controls button.secondary{background:transparent;color:var(--accent)}
+.anim-step-dots{display:flex;gap:5px;margin-left:.25rem}
+.anim-step-dots span{width:7px;height:7px;border-radius:50%;background:var(--line-strong)}
+.anim-step-dots span.on{background:var(--accent)}
+
+/* Remote lab */
+.remote-lab{display:grid;grid-template-columns:280px minmax(0,1fr);gap:1.4rem;padding:1.3rem;margin:1rem 0}
+.remote{background:linear-gradient(180deg,#1c212d,#10131a);border:1px solid rgba(255,255,255,.1);border-radius:28px;padding:1.1rem .9rem 1.2rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 40px rgba(0,0,0,.4);color:#e8ebf2}
+.remote-top{display:flex;justify-content:space-between;align-items:center;font:600 .7rem var(--mono);color:#8b93a5;margin:0 .3rem .8rem}
+.remote-led{width:9px;height:9px;border-radius:50%;background:#2a2f3a;transition:background .1s,box-shadow .1s}
+.remote-led.on{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.slot{display:grid;grid-template-columns:22px minmax(0,1fr) 48px 48px;gap:.4rem;align-items:center;padding:.28rem .25rem;border-bottom:1px dashed rgba(255,255,255,.07)}
+.slot .num{font:700 .72rem var(--mono);color:#6b7385}
+.slot .lbl{font-size:.74rem;line-height:1.2;color:#c9cfdb;overflow:hidden;text-overflow:ellipsis}
+.slot .lbl.empty{color:#5d6475;font-style:italic}
+.rbtn{height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.12);font:700 .72rem var(--main);cursor:pointer;color:#fff;transition:transform .08s}
+.rbtn:active{transform:scale(.94)}
+.rbtn.on{background:#1f6b48}.rbtn.off{background:#7a2a30}
+.rbtn.undo{width:100%;margin-top:.9rem;background:#3a2a10;color:var(--accent-2);border-color:rgba(245,193,90,.35);font-size:.85rem}
+.undo-readout{font:.7rem var(--mono);color:#8b93a5;text-align:center;margin-top:.45rem}
+.house{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;align-content:start}
+.device{border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem;background:var(--panel);transition:border-color .3s,background .3s,box-shadow .3s}
+.device.live{border-color:rgba(61,214,140,.45);background:rgba(61,214,140,.07)}
+.device.flash{box-shadow:0 0 0 2px var(--accent)}
+.device .dn{font-weight:700;color:var(--strong);font-size:.9rem;line-height:1.25}
+.device .dc{font:.72rem var(--mono);color:var(--muted)}
+.device .ds{font-size:.85rem;color:var(--body);margin-top:.3rem;display:flex;align-items:center;gap:.4rem}
+.device .ds i{width:9px;height:9px;border-radius:50%;background:var(--line-strong);flex-shrink:0}
+.device.live .ds i{background:var(--success);box-shadow:0 0 8px var(--success)}
+.console{margin-top:.9rem;background:#07090e;color:#b9f5d0;font:.78rem/1.55 var(--mono);border-radius:10px;border:1px solid rgba(255,255,255,.08);padding:.7rem .9rem;height:170px;overflow-y:auto}
+.console .u{color:#f5c15a}.console .m{color:#7dd3fc}
+.lab-tools{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.lab-tools button{font:600 .8rem var(--main);padding:.45rem .85rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:40px}
+.lab-tools button:hover{border-color:var(--accent);color:var(--accent)}
+.lab-note{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+
+/* Queue */
+.queue{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1rem}
+.job{font:600 .76rem var(--mono);padding:.4rem .65rem;border-radius:8px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(255,106,61,.3)}
+.arrow{color:var(--muted);font-weight:700}
+.thread{font:600 .76rem var(--mono);padding:.4rem .65rem;border-radius:8px;background:rgba(61,214,140,.1);color:var(--behavioral);border:1px solid rgba(61,214,140,.3)}
+
+/* Quiz */
+.quiz-card{padding:1.35rem;margin-top:1rem;background:var(--panel)}
+.quiz-q{font-weight:600;font-size:1rem;color:var(--strong);margin-bottom:1rem}
+.quiz-options{display:flex;flex-direction:column;gap:.5rem}
+.quiz-option{text-align:left;font:500 .92rem var(--main);padding:.7rem 1rem;border-radius:var(--radius-sm);border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:44px;transition:border-color .15s,background .15s}
+.quiz-option:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft);color:var(--strong)}
+.quiz-option.correct{background:rgba(61,214,140,.12);border-color:var(--success);color:var(--success)}
+.quiz-option.wrong{background:rgba(255,93,106,.1);border-color:var(--danger);color:var(--danger)}
+.quiz-option:disabled{cursor:default}
+.quiz-explanation{margin-top:.75rem;padding:.75rem 1rem;background:var(--accent-soft);border-radius:var(--radius-sm);font-size:.88rem;color:var(--body);display:none}
+.quiz-score{font-family:var(--display);font-size:1.3rem;color:var(--strong);margin-top:1rem}
+
+.bullets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;list-style:none;margin:1rem 0!important}
+.bullets li{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem 1rem;font-size:.92rem;color:var(--body);margin:0}
+.toolbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.toolbox .card{margin:0}
+.toolbox h4{font-family:var(--display);color:var(--strong);margin-bottom:.4rem}
+.toolbox ul{margin:0 0 0 1.1rem;font-size:.9rem}
+footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padding-top:1.2rem;margin-top:3rem}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:1100px){.remote-lab{grid-template-columns:minmax(0,1fr)}.remote{max-width:360px;width:100%;margin:0 auto}}
+@media (max-width:900px){
+  #sidebar{transform:translateX(-100%);box-shadow:var(--shadow)}
+  body.nav-open #sidebar{transform:none}
+  #menu{display:block}
+  #main{margin-left:0}
+  .wrap{padding:0 1.1rem}
+  .hero{padding:5rem 1.1rem 2.5rem;min-height:auto}
+  .pattern-header,.pattern-body{padding-left:1.1rem;padding-right:1.1rem}
+  .grid-2,.grid-3,.compare,.bullets,.toolbox{grid-template-columns:minmax(0,1fr)}
+  .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--muted)}.stack td:empty{display:none}.pattern-header{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* Chapter 7 additions */
+.pattern-icon.st-icon{background:rgba(108,182,255,.14);color:var(--info);border-color:rgba(108,182,255,.35)}
+.pattern-section.st .pattern-header{background:linear-gradient(180deg,rgba(108,182,255,.07),transparent)}
+.badge-st{background:rgba(108,182,255,.14);color:var(--info)}
+.output-block{color:var(--k-fn)}
+.mapping{display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);gap:.45rem .6rem;align-items:center;margin:1rem 0;max-width:560px}
+.mapping .t,.mapping .a{font:500 .82rem var(--mono);padding:.5rem .7rem;border-radius:8px;border:1px solid var(--line);background:var(--code-bg)}
+.mapping .t{color:var(--k-fn)}.mapping .a{color:var(--k-cls)}
+.mapping .x{color:var(--danger)!important;border-color:rgba(255,93,106,.35)!important}
+.mapping .ar{text-align:center;color:var(--muted);font-weight:700}
+.mapping .hd{font-size:.74rem;font-weight:700;color:var(--muted)}
+
+/* Adapter lab */
+.lab{background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.3rem;margin:1rem 0}
+.lab-pick{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;margin-bottom:1rem}
+.lab-pick label{display:flex;flex-direction:column;gap:.3rem;font-size:.78rem;font-weight:600;color:var(--muted)}
+.lab-pick select,.lab-pick input{font:600 .95rem var(--main);padding:.45rem .7rem;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel);color:var(--ink);min-height:40px}
+.plug{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1.15fr) 28px minmax(0,1fr);gap:.4rem;align-items:stretch}
+.pcol{border:1px solid var(--line);border-radius:12px;padding:.8rem .85rem;background:var(--panel);transition:border-color .3s,box-shadow .3s}
+.pcol.flash{box-shadow:0 0 0 2px var(--accent)}
+.pcol.adapter{border-style:dashed;border-color:rgba(108,182,255,.45);background:rgba(108,182,255,.05)}
+.pcol.adapter.none{border-color:var(--line);background:var(--panel)}
+.pcol.adapter.bad{border-color:rgba(255,93,106,.5);background:rgba(255,93,106,.05)}
+.pcol .pk{font:700 .7rem var(--mono);color:var(--behavioral);margin-bottom:.15rem}
+.pcol .pn{font-weight:700;color:var(--strong);line-height:1.25;margin-bottom:.15rem;font-size:.95rem}
+.pcol .pi{font:.74rem var(--mono);color:var(--muted);margin-bottom:.55rem}
+.plug-arrow{display:grid;place-items:center;color:var(--muted);font-weight:700}
+.mbtn{display:block;width:100%;text-align:left;font:600 .8rem var(--mono);padding:.5rem .65rem;margin-bottom:.4rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--k-fn);cursor:pointer;min-height:40px}
+.mbtn:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.mbtn:disabled{opacity:.45;cursor:not-allowed}
+.mchip{display:block;font:500 .78rem var(--mono);padding:.42rem .6rem;margin-bottom:.4rem;border-radius:8px;border:1px solid var(--line);color:var(--k-cls);background:var(--code-bg);transition:border-color .2s,background .2s}
+.mchip.hit{border-color:var(--accent);background:var(--accent-soft)}
+.mrow{font:500 .76rem/1.45 var(--mono);padding:.4rem .55rem;margin-bottom:.35rem;border-radius:8px;background:var(--code-bg);border:1px solid var(--line);color:var(--body);transition:border-color .2s,background .2s}
+.mrow b{color:var(--k-fn);font-weight:600}.mrow i{font-style:normal;color:var(--k-cls)}
+.mrow.x i{color:var(--danger)}
+.mrow.hit{border-color:var(--accent);background:var(--accent-soft)}
+.pstate{font:.74rem/1.5 var(--mono);color:var(--body);margin-top:.5rem;border-top:1px dashed var(--line);padding-top:.45rem}
+.pstate .cur{color:var(--accent);font-weight:700}
+.pstate s{opacity:.5}
+.verdict{font-size:.86rem;color:var(--body);margin:.8rem 0 0}
+
+/* Theater lab */
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{font:700 .82rem var(--main);padding:.45rem .9rem;border-radius:999px;border:0;background:transparent;color:var(--body);cursor:pointer;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#1a0b06}
+.theater{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:1.2rem;margin-top:1rem}
+.house.th{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.counters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:.2rem 0 .8rem}
+.counters div{border:1px solid var(--line);border-radius:10px;padding:.55rem .7rem;background:var(--panel)}
+.counters b{display:block;font-family:var(--display);font-size:1.45rem;color:var(--strong);line-height:1.1}
+.counters span{font-size:.74rem;color:var(--muted)}
+.facade-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.fbtn{font:700 .86rem var(--mono);padding:.75rem .8rem;border-radius:10px;border:1px solid rgba(108,182,255,.4);background:rgba(108,182,255,.08);color:var(--info);cursor:pointer;min-height:48px;text-align:left}
+.fbtn:hover:not(:disabled){border-color:var(--info);background:rgba(108,182,255,.16)}
+.fbtn:disabled{opacity:.5;cursor:wait}
+.hw-list{display:flex;flex-direction:column;gap:.35rem;max-height:430px;overflow-y:auto;padding-right:.2rem}
+.hw{display:grid;grid-template-columns:26px minmax(0,1fr);gap:.4rem;align-items:center;text-align:left;font:500 .78rem var(--mono);padding:.45rem .6rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--k-fn);cursor:pointer;min-height:38px}
+.hw .n{color:var(--muted);font-weight:700}
+.hw:hover{border-color:var(--accent)}
+.hw.done{border-color:rgba(61,214,140,.45);background:rgba(61,214,140,.07)}
+.hw.done .n{color:var(--success)}
+.ready{margin-top:.7rem;padding:.6rem .8rem;border-radius:10px;font-size:.86rem;font-weight:600;border:1px solid var(--line);color:var(--muted)}
+.ready.on{border-color:var(--success);color:var(--success);background:rgba(61,214,140,.08)}
+
+/* Least knowledge */
+.lk{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1rem;align-items:start}
+.lk-tabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.8rem}
+.lk-tabs button{font:600 .78rem var(--main);padding:.4rem .75rem;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:36px}
+.lk-tabs button.active{background:var(--accent);border-color:var(--accent);color:#1a0b06}
+.lk-tabs button.ok::after{content:' ✓';color:var(--success)}
+.lk-tabs button.active.ok::after{color:#1a0b06}
+.lk-q{font-weight:600;color:var(--strong);margin:.2rem 0 .6rem}
+.lk-ans{display:flex;gap:.5rem;flex-wrap:wrap}
+.lk-ans .quiz-option{flex:1 1 160px}
+.calls{list-style:none;margin:.8rem 0 0!important;display:none}
+.calls li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:.6rem;padding:.5rem .6rem;border-radius:8px;border:1px solid var(--line);margin-bottom:.35rem;font-size:.84rem;color:var(--body)}
+.calls li code{white-space:normal}
+.calls li.ok{border-left:3px solid var(--success)}
+.calls li.bad{border-left:3px solid var(--danger)}
+.friends{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.7rem}
+.friends span{font:600 .74rem var(--mono);padding:.25rem .55rem;border-radius:999px;border:1px solid var(--line-strong);color:var(--body)}
+.friends span.stranger{border-color:rgba(255,93,106,.5);color:var(--danger)}
+.friends span.friend{border-color:rgba(61,214,140,.5);color:var(--success)}
+
+/* Which pattern */
+.which{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.which .quiz-card{margin:0}
+.which .quiz-options{flex-direction:row;flex-wrap:wrap}
+.which .quiz-option{flex:1 1 90px;text-align:center}
+
+@media (max-width:1100px){.theater,.lk{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.plug{grid-template-columns:minmax(0,1fr)}.plug-arrow{transform:rotate(90deg);height:22px}.which,.facade-btns{grid-template-columns:minmax(0,1fr)}.counters{grid-template-columns:repeat(3,minmax(0,1fr))}.counters b{font-size:1.2rem}.mapping{grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr)}}
+.console .e{color:#ff8a94}
+.lk .code-block{font-size:.76rem;padding:1rem}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="space"></div>
+<button id="menu" aria-controls="sidebar" aria-expanded="false">☰ Sections</button>
+
+<aside id="sidebar">
+  <div class="sb-head">
+    <a href="index.html" style="display:inline-block;font-size:.8rem;font-weight:600;color:var(--muted);text-decoration:none;margin-bottom:.7rem">← All lessons</a>
+    <div class="sb-kicker">Head First Design Patterns</div>
+    <div class="sb-title">Chapter 7 · Adapter &amp; Facade</div>
+    <div class="sb-sub">Being adaptive · one lesson, one page</div>
+    <div class="sb-tools">
+      <button class="theme-btn" data-t="dark" aria-pressed="false">Dark</button>
+      <button class="theme-btn" data-t="light" aria-pressed="false">Light</button>
+    </div>
+  </div>
+  <div class="progress">
+    <div class="progress-label"><span>Progress</span><span id="prog-txt">0%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+  </div>
+  <nav id="nav"></nav>
+</aside>
+
+<main id="main">
+  <header class="hero" id="top">
+    <div class="hero-kicker">Head First Design Patterns · Chapter 7</div>
+    <div class="hero-chip">Target · Adapter · Adaptee · Facade · Least Knowledge</div>
+    <h1 class="hero-brand">Being <span>Adaptive</span></h1>
+    <p class="hero-lead">Two patterns that wrap objects to change the interface you see. An <strong>Adapter</strong> converts an interface into the one your code already expects. A <strong>Facade</strong> puts one simple interface in front of a crowd of complicated classes.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#s1">Start learning</a>
+      <a class="btn btn-ghost" href="#s5">Try the adapter lab</a>
+      <a class="btn btn-ghost" href="#s8">Run the home theater</a>
+    </div>
+    <div class="hero-stats">
+      <div><b>2</b><span>new patterns: Adapter and Facade</span></div>
+      <div><b>3</b><span>adapter roles: target, adapter, adaptee</span></div>
+      <div><b>13</b><span>subsystem calls behind one watchMovie()</span></div>
+      <div><b>4</b><span>kinds of "friends" you may call</span></div>
+    </div>
+  </header>
+
+  <div class="wrap">
+
+  <!-- S1 -->
+  <section class="guide-section" id="s1">
+    <div class="section-eyebrow">Section 1 · Adapters all around us</div>
+    <h2 class="section-title">A square peg, a round hole</h2>
+    <div class="section-rule"></div>
+    <p>Take a laptop bought in the US on a trip to London. The laptop's plug has flat parallel prongs; the wall socket wants three chunky rectangular pins. Neither side is going to change. You buy a small <strong>travel adapter</strong>: one face accepts your US plug, the other face fits the British socket, and electricity flows through it.</p>
+    <p>That little block is the whole idea of this chapter in miniature. The adapter does not make your laptop any better, and it does not rebuild the wall. It just sits in the middle and makes one interface look like another. Some travel adapters are a bit of plastic and metal that pass current straight through. Others contain a transformer that steps the voltage up or down. Software adapters come in both flavours too: some only rename calls, some do real translation work.</p>
+    <h3>The same problem in code</h3>
+    <p>Suppose your system is already written against one interface, and you now need to plug in a class library from a new vendor. The vendor designed its classes differently. You don't want to rewrite your working code, and you can't edit the vendor's code. So you write a third thing: a class that implements the interface you expect and, inside, talks to the vendor's interface.</p>
+    <div class="flow">
+      <div class="flow-step"><span class="n">1</span><b>Your existing system</b><span>Calls methods on the interface it was written for.</span><div class="role">no code changes</div></div>
+      <div class="flow-step"><span class="n">2</span><b>The adapter</b><span>Implements the interface you expect and turns each call into calls the vendor understands.</span><div class="role">new code</div></div>
+      <div class="flow-step"><span class="n">3</span><b>The vendor class</b><span>Does the real work through its own, different interface.</span><div class="role">no code changes</div></div>
+    </div>
+    <div class="callout info"><b>The adapter is a middleman.</b> It receives requests from the client and converts them into requests that make sense to the vendor's classes. All of the "translation" knowledge lives in that one class, so neither side has to learn about the other.</div>
+  </section>
+
+  <!-- S2 -->
+  <section class="guide-section" id="s2">
+    <div class="section-eyebrow">Section 2 · Ducks and turkeys</div>
+    <h2 class="section-title">A turkey in a duck costume</h2>
+    <div class="section-rule"></div>
+    <p>The ducks from Chapter 1 come back in a simpler form. A <code>Duck</code> can <code>quack()</code> and <code>fly()</code>. A new bird arrives: the <code>Turkey</code>, which can <code>gobble()</code> and fly, but only in short hops. You are running low on duck objects and want to hand some turkeys to code that only knows how to work with ducks.</p>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">The interface the client expects</div><div class="code-block" data-code="duck" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">The interface we actually have</div><div class="code-block" data-code="turkey" data-lang="java"></div></div>
+    </div>
+    <p>The client code takes a <code>Duck</code> and calls <code>quack()</code>. A <code>WildTurkey</code> has no <code>quack()</code>, so the compiler won't let you pass it in. The fix is a <code>TurkeyAdapter</code>.</p>
+    <h3>Writing the TurkeyAdapter, step by step</h3>
+    <div class="flow">
+      <div class="flow-step"><span class="n">1</span><b>Implement the target</b><span>The adapter says <code>implements Duck</code>, because that is the type the client wants.</span></div>
+      <div class="flow-step"><span class="n">2</span><b>Hold the adaptee</b><span>Take a <code>Turkey</code> in the constructor and keep it in a field. That's composition.</span></div>
+      <div class="flow-step"><span class="n">3</span><b>Translate each method</b><span><code>quack()</code> becomes <code>gobble()</code>. Easy.</span></div>
+      <div class="flow-step"><span class="n">4</span><b>Make up the difference</b><span>A turkey's flight is short, so one duck <code>fly()</code> calls the turkey's <code>fly()</code> five times.</span></div>
+    </div>
+    <div class="code-wrap"><button class="copy-btn" data-copy="turkeyAdapter">Copy</button><div class="code-block" data-code="turkeyAdapter" data-lang="java"></div></div>
+    <h3>Test drive</h3>
+    <p>The test method <code>testDuck()</code> only accepts a <code>Duck</code>. We hand it a real mallard, then the wrapped turkey.</p>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">DuckTestDrive.java</div><div class="code-block" data-code="testDrive" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">Console output</div><div class="code-block output-block" data-code="testOut" data-lang="text"></div></div>
+    </div>
+    <div class="callout success"><b>Notice what didn't change:</b> <code>testDuck()</code> has no idea a turkey is involved. It got something that IS-A <code>Duck</code> and it called duck methods. The disguise is complete.</div>
+    <h3>Going the other way: a DuckAdapter</h3>
+    <p>You can also adapt in reverse, letting a duck stand in where a <code>Turkey</code> is required. Gobbling becomes quacking. Flying is the interesting part: a duck flies much further than a turkey, so a faithful adapter should <em>not</em> fly the duck on every call. One option is to let it fly only on every fifth request.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="duckAdapter">Copy</button><div class="code-block" data-code="duckAdapter" data-lang="java"></div></div>
+    <div class="callout warning"><b>Adapting is about meaning, not just names.</b> Renaming <code>gobble()</code> to <code>quack()</code> is trivial. Deciding how one long duck flight relates to several short turkey hops is a design decision the adapter has to make on purpose.</div>
+  </section>
+
+  <!-- ADAPTER PATTERN -->
+  <section class="pattern-section st" id="p-adapter">
+    <div class="pattern-header">
+      <div class="pattern-icon st-icon">Ad</div>
+      <div>
+        <div class="pattern-number">Structural Pattern · Chapter 7</div>
+        <h2 class="pattern-name">Adapter Pattern</h2>
+        <div class="pattern-tagline">Wrap an object so it shows the interface your client expects, and translate each call on the way through.</div>
+        <div style="margin-top:.55rem">
+          <span class="chip badge-int">Beginner–Intermediate</span><span class="chip badge-st">Structural</span><span class="chip badge-ch">Also known as Wrapper</span>
+        </div>
+      </div>
+    </div>
+    <div class="pattern-body">
+      <div class="pattern-step">
+        <div class="step-label">① What Is It?</div>
+        <div class="analogy"><strong>A travel plug adapter.</strong> Your laptop's plug stays the same, the foreign wall socket stays the same, and a small block in the middle makes them fit. The laptop never needs to know which country it's in.</div>
+        <div class="definition">The Adapter Pattern converts the interface of a class into another interface the clients expect. Adapter lets classes work together that couldn't otherwise because of incompatible interfaces.</div>
+        <p>There are three parts. The <strong>Target</strong> is the interface the client is coded against. The <strong>Adaptee</strong> is the existing class with the wrong interface. The <strong>Adapter</strong> implements the Target and holds a reference to the Adaptee, forwarding and converting every call.</p>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">② The Problem It Solves</div>
+        <p>You have working client code and a useful class whose methods have the wrong names, the wrong parameters, or a slightly different meaning. Changing the client means touching many call sites. Changing the class may be impossible because it belongs to a vendor, a library or legacy code. Either way, the two can't talk directly.</p>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">③ The Solution</div>
+        <p>Write one class that sits between them. The client keeps calling the Target interface. The adapter receives those calls and turns each one into one or more calls on the adaptee, then hands back the result. The client and the adaptee stay decoupled: neither knows the other exists. If the vendor changes later, only the adapter changes.</p>
+        <div class="flow">
+          <div class="flow-step"><span class="n">1</span><b>Client calls the target</b><span>It calls <code>request()</code> on what it believes is a Target.</span></div>
+          <div class="flow-step"><span class="n">2</span><b>Adapter translates</b><span>It turns the request into <code>specificRequest()</code> calls on the adaptee.</span></div>
+          <div class="flow-step"><span class="n">3</span><b>Result flows back</b><span>The client gets its answer and never learns an adapter was involved.</span></div>
+        </div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">④ Structure (object adapter)</div>
+<div class="uml-diagram">+----------+   request()   +----------------------+
+|  Client  |--------------&gt;|    &lt;&lt;interface&gt;&gt;     |
++----------+               |        Target        |
+  sees only the Target     |----------------------|
+                           | request()            |
+                           +----------^-----------+
+                                      | implements
+                           +----------+-----------+   adaptee   +---------------------+
+                           |       Adapter        |------------&gt;|       Adaptee       |
+                           |----------------------|  (HAS-A)    |---------------------|
+                           | request() {          |             | specificRequest()   |
+                           |   adaptee            |             +---------------------+
+                           |    .specificRequest()|
+                           | }                    |
+                           +----------------------+</div>
+        <div class="scroll"><table class="stack" style="margin-top:1rem">
+          <thead><tr><th>Participant</th><th>Responsibility</th><th>Duck example</th><th>Iterator example</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Client</strong></td><td>Written against the Target interface only</td><td><code>testDuck()</code></td><td>new code that loops with an Iterator</td></tr>
+            <tr><td><strong>Target</strong></td><td>The interface the client expects</td><td><code>Duck</code></td><td><code>Iterator</code></td></tr>
+            <tr><td><strong>Adapter</strong></td><td>Implements Target, wraps the adaptee and translates calls</td><td><code>TurkeyAdapter</code></td><td><code>EnumerationIterator</code></td></tr>
+            <tr><td><strong>Adaptee</strong></td><td>The existing class with an incompatible interface</td><td><code>WildTurkey</code></td><td>a legacy <code>Enumeration</code></td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:1rem">Two good OO habits show up here. The adapter uses <strong>composition</strong>, so it works with the adaptee class and any of its subclasses. And the client is bound to an <strong>interface</strong>, so you can swap in different adapters for different back ends without touching it.</p>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">▶ See It In Action</div>
+        <div class="anim-widget" id="animA"></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑤ Code</div>
+        <div class="code-lang-bar lang-bar" data-core="A"><span class="cl-label">Language:</span></div>
+        <div class="code-wrap"><button class="copy-btn" data-copy="coreA">Copy</button><div class="code-block" id="coreA"></div></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑥ Real Industry Example</div>
+        <div class="industry-box"><div class="co">Java collections: Enumeration and Iterator (from the book)</div>
+          <p>Old classes such as <code>Vector</code> and <code>Hashtable</code> hand out an <code>Enumeration</code>. Newer code wants an <code>Iterator</code>. A small adapter bridges the two, and the JDK itself ships <code>Collections.enumeration()</code> for the opposite direction. Section 4 builds one.</p></div>
+        <div class="industry-box"><div class="co">Java I/O: InputStreamReader</div>
+          <p><code>InputStreamReader</code> takes a byte-based <code>InputStream</code> and presents it as a character-based <code>Reader</code>. Code written for readers can consume any byte stream. Likewise <code>Arrays.asList()</code> lets an array be used where a <code>List</code> is required.</p></div>
+        <div class="industry-box"><div class="co">Payment and cloud SDK wrappers</div>
+          <p>Teams often define their own <code>PaymentGateway</code> or <code>BlobStore</code> interface and write one adapter per provider (Stripe, PayPal, S3, GCS). Business code calls the team's interface; switching vendors means writing a new adapter, not editing checkout logic.</p></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑦ Trade-offs</div>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th class="col-benefit">✓ Benefit</th><th class="col-cost">⚠ Cost</th><th class="col-hurt">When it hurts</th></tr></thead>
+          <tbody>
+            <tr><td>Reuse an existing class without editing it or its clients</td><td>One more class and one more hop on every call</td><td>You own both sides and could simply rename the methods</td></tr>
+            <tr><td>Interface changes are contained in one place</td><td>Work grows with the size of the Target interface</td><td>A huge target interface where most methods have no sensible mapping</td></tr>
+            <tr><td>Client and adaptee stay decoupled; swap adapters freely</td><td>Some methods can't be supported (e.g. <code>remove()</code> on an Enumeration)</td><td>Callers who can't tolerate a method that throws "unsupported"</td></tr>
+            <tr><td>Object adapters work with the adaptee's subclasses too</td><td>Class adapters need multiple inheritance</td><td>Long chains of adapters on adapters, which hide what really runs</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑧ When to Use It</div>
+        <ul class="checklist">
+          <li>You want to use an existing class, but its interface doesn't match the one your code needs</li>
+          <li>You are integrating a third-party or legacy library you are not allowed to change</li>
+          <li>You want to support several vendors behind one interface of your own</li>
+          <li>Old and new parts of a system expect different interfaces (consider a two-way adapter)</li>
+        </ul>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑨ Quick Quiz</div>
+        <div id="quickA"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S3 -->
+  <section class="guide-section" id="s3" style="margin-top:3.5rem">
+    <div class="section-eyebrow">Section 3 · Two kinds of adapter</div>
+    <h2 class="section-title">Object adapters and class adapters</h2>
+    <div class="section-rule"></div>
+    <p>Everything so far has been an <strong>object adapter</strong>: the adapter <em>has</em> an adaptee and forwards calls to it. There is a second form, the <strong>class adapter</strong>, where the adapter <em>is</em> both a Target and an Adaptee at the same time, by inheriting from both. That needs multiple inheritance, which Java does not allow for classes, so the book only sketches it. In C++ (or Python) you can write one.</p>
+<div class="uml-diagram">  Class adapter                                    Object adapter
+
++--------+   +-----------+   +-------------------+     +--------+   +-------------+
+| Client |--&gt;|  Target   |   |      Adaptee      |     | Client |--&gt;|   Target    |
++--------+   | request() |   | specificRequest() |     +--------+   | request()   |
+             +-----^-----+   +---------^---------+                  +------^------+
+                   |   extends BOTH    |                                   | implements
+                   +---------+---------+                            +------+------+  has-a  +-------------------+
+                             |                                      |   Adapter   |--------&gt;|      Adaptee      |
+                      +------+------+                               | request()   |         | specificRequest() |
+                      |   Adapter   |                               +-------------+         +-------------------+
+                      | request()   |
+                      +-------------+</div>
+    <div class="compare" style="margin-top:1rem">
+      <div class="good"><h4>Object adapter (composition, Java)</h4><div class="code-wrap"><div class="code-block" data-code="objAdapter" data-lang="java"></div></div></div>
+      <div class="good"><h4>Class adapter (inheritance, C++)</h4><div class="code-wrap"><div class="code-block" data-code="classAdapter" data-lang="cpp"></div></div></div>
+    </div>
+    <h3>How they compare</h3>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Question</th><th>Object adapter</th><th>Class adapter</th></tr></thead>
+      <tbody>
+        <tr><td>How does it reach the adaptee?</td><td>Holds a reference and delegates</td><td>Inherits the adaptee's methods and calls them on itself</td></tr>
+        <tr><td>Works with adaptee subclasses?</td><td>Yes. Pass any subclass to the constructor.</td><td>No. It is tied to the one class it extends.</td></tr>
+        <tr><td>Can it override adaptee behavior?</td><td>Not directly; it can only wrap calls</td><td>Yes, it is a subclass and can override methods</td></tr>
+        <tr><td>Objects at runtime</td><td>Two: the adapter and the adaptee</td><td>One: the adapter is the adaptee</td></tr>
+        <tr><td>Language needs</td><td>Any OO language</td><td>Multiple inheritance (C++, Python)</td></tr>
+        <tr><td>Design principle it leans on</td><td>Favor composition over inheritance</td><td>Inheritance, for less forwarding code</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout info"><b>Rule of thumb:</b> prefer the object adapter. It is more flexible, it is possible in every language, and anything you add to it works for the adaptee and all its subclasses. Reach for a class adapter only when you really need to override part of the adaptee and your language supports it.</div>
+    <h3>Questions people usually ask</h3>
+    <ul>
+      <li><strong>How much work is an adapter?</strong> Roughly as much as the size of the Target interface. That still beats hunting down and rewriting every client call site.</li>
+      <li><strong>Does an adapter always wrap exactly one class?</strong> No. Most examples show one adaptee, but an adapter may need several objects to fulfil the Target. (That begins to look like a Facade; the difference is intent, covered in Section 11.)</li>
+      <li><strong>What if old code wants the old interface and new code wants the new one?</strong> Write a <strong>two-way adapter</strong> that implements both interfaces, so one object can serve either side.</li>
+    </ul>
+    <div class="code-wrap"><div class="code-title">A two-way adapter</div><div class="code-block" data-code="twoWay" data-lang="java"></div></div>
+  </section>
+
+  <!-- S4 -->
+  <section class="guide-section" id="s4">
+    <div class="section-eyebrow">Section 4 · A real-world adapter</div>
+    <h2 class="section-title">Making an Enumeration look like an Iterator</h2>
+    <div class="section-rule"></div>
+    <p>Early Java collections (<code>Vector</code>, <code>Stack</code>, <code>Hashtable</code>) give you their elements through an <code>Enumeration</code>. Later collections use <code>Iterator</code>, which does the same job and also lets you remove items. If your new code is written for iterators but some legacy code still hands you enumerations, you need an adapter.</p>
+    <h3>Step 1: map the methods</h3>
+    <p>Before writing anything, line up the Target (what the client calls) against the Adaptee (what we actually have).</p>
+    <div class="mapping">
+      <div class="hd">Iterator (target)</div><div></div><div class="hd">Enumeration (adaptee)</div>
+      <div class="t">hasNext()</div><div class="ar">→</div><div class="a">hasMoreElements()</div>
+      <div class="t">next()</div><div class="ar">→</div><div class="a">nextElement()</div>
+      <div class="t">remove()</div><div class="ar">→</div><div class="a x">nothing to call</div>
+    </div>
+    <p>Two methods map straight across. The third, <code>remove()</code>, has no partner: an Enumeration is read-only.</p>
+    <h3>Step 2: decide what to do about remove()</h3>
+    <p>There is no honest way to remove an element through an Enumeration. The adapter's best option is to refuse clearly, by throwing <code>UnsupportedOperationException</code>. The <code>Iterator</code> contract explicitly allows this, so it isn't cheating. It does mean the adapter is <strong>imperfect</strong>: callers must be ready for that exception, and the adapter's documentation should say so.</p>
+    <h3>Step 3: write the adapter</h3>
+    <div class="code-wrap"><button class="copy-btn" data-copy="enumIter">Copy</button><div class="code-block" data-code="enumIter" data-lang="java"></div></div>
+    <h3>And in the other direction</h3>
+    <p>Some old code still <em>wants</em> an Enumeration, while your modern <code>ArrayList</code> only offers an Iterator. Flip the roles: the Target is now <code>Enumeration</code>, the adaptee is an <code>Iterator</code>, and there is no awkward method left over.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="iterEnum">Copy</button><div class="code-block" data-code="iterEnum" data-lang="java"></div></div>
+    <div class="callout warning"><b>Adapter or Decorator?</b> Some real travel adapters also add surge protection or a little indicator light. Converting the plug is adapting. Adding surge protection while keeping the same plug shape would be <strong>decorating</strong>: the interface stays the same but behavior is added.</div>
+  </section>
+
+  <!-- S5 LAB -->
+  <section class="guide-section" id="s5">
+    <div class="section-eyebrow">Section 5 · Plug things together</div>
+    <h2 class="section-title">Adapter lab</h2>
+    <div class="section-rule"></div>
+    <p>Pick the interface your client is written for, then pick the object you actually have. The lab finds the right adapter (or tells you why none makes sense), shows its code and the method mapping, and lets you call the client's methods. The trace shows each call entering the adapter and being translated for the adaptee.</p>
+    <div class="lab">
+      <div class="lab-pick">
+        <label>Client expects (Target)<select id="adTarget"></select></label>
+        <label>Object you have (Adaptee)<select id="adAdaptee"></select></label>
+        <div class="lab-tools" style="margin:0"><button id="adRoutine">Run the client's routine</button><button id="adReset">Reset</button></div>
+      </div>
+      <div class="plug">
+        <div class="pcol" id="adClient"></div>
+        <div class="plug-arrow" aria-hidden="true">→</div>
+        <div class="pcol adapter" id="adAdapter"></div>
+        <div class="plug-arrow" aria-hidden="true">→</div>
+        <div class="pcol" id="adObj"></div>
+      </div>
+      <p class="verdict" id="adVerdict"></p>
+      <div class="console" id="adConsole" aria-live="polite"></div>
+      <div class="code-wrap" style="margin-top:1rem"><div class="code-title" id="adCodeTitle">The adapter class</div><div class="code-block" id="adCode"></div></div>
+      <div class="lab-note">Try Iterator + Vector and press <code>remove()</code>. Then try Duck + Enumeration to see a pairing no adapter can rescue.</div>
+    </div>
+  </section>
+
+  <!-- S6 -->
+  <section class="guide-section" id="s6">
+    <div class="section-eyebrow">Section 6 · And now for something different</div>
+    <h2 class="section-title">Home Sweet Home Theater</h2>
+    <div class="section-rule"></div>
+    <p>The second pattern in this chapter also changes an interface, but for a different reason: to make it <strong>simpler</strong>. The book's example is a home theater you have wired up yourself: a streaming player, a projector, a motorised screen, surround sound with an amplifier and tuner, dimmable lights and, of course, a popcorn machine.</p>
+    <div class="vendors" id="components"></div>
+    <h3>Watching a movie the hard way</h3>
+    <p>To watch one film, your code has to drive six different classes in the right order:</p>
+    <div class="code-wrap"><div class="code-block" data-code="hardWay" data-lang="java"></div></div>
+    <div class="callout danger"><b>And it gets worse.</b> When the movie ends you need a similar list in reverse. Listening to the radio needs yet another sequence. Replace the amplifier with a new model and every one of these sequences may need to change. Every client that wants a movie has to know all of it.</div>
+  </section>
+
+  <!-- FACADE PATTERN -->
+  <section class="pattern-section st" id="p-facade">
+    <div class="pattern-header">
+      <div class="pattern-icon st-icon">Fa</div>
+      <div>
+        <div class="pattern-number">Structural Pattern · Chapter 7</div>
+        <h2 class="pattern-name">Facade Pattern</h2>
+        <div class="pattern-tagline">Give a complicated subsystem one simple front door, without locking the side doors.</div>
+        <div style="margin-top:.55rem">
+          <span class="chip badge-int">Beginner</span><span class="chip badge-st">Structural</span><span class="chip badge-ch">Pairs with Least Knowledge</span>
+        </div>
+      </div>
+    </div>
+    <div class="pattern-body">
+      <div class="pattern-step">
+        <div class="step-label">① What Is It?</div>
+        <div class="analogy"><strong>A hotel concierge.</strong> You say "I'd like a nice evening out." The concierge books the restaurant, orders the taxi, reserves theatre seats and arranges a late checkout. You talk to one person. If you really want to phone the restaurant yourself, nothing stops you.</div>
+        <div class="definition">The Facade Pattern provides a unified interface to a set of interfaces in a subsystem. Facade defines a higher-level interface that makes the subsystem easier to use.</div>
+        <p>A facade is an ordinary class that holds references to the subsystem's components and offers a few high-level methods, such as <code>watchMovie()</code>. Each method delegates to the right components in the right order.</p>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">② The Problem It Solves</div>
+        <p>A subsystem with many classes and many small methods is powerful but hard to use. Every client must learn all of it, repeat the same call sequences, and change whenever the subsystem changes. The client ends up tightly coupled to a crowd of classes.</p>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">③ The Solution</div>
+        <p>Put a facade in front. Clients call the facade's few methods; the facade knows the sequence. The subsystem classes are <strong>not hidden</strong>: a client that needs fine control can still call them directly. The facade simply means most clients don't have to.</p>
+        <ul class="checklist">
+          <li><b>Simplifies:</b> one call instead of thirteen</li>
+          <li><b>Decouples:</b> clients depend on the facade, not on every component, so upgrading components only changes the facade</li>
+          <li><b>May add smarts:</b> the facade knows that the popper must be on before it can pop</li>
+        </ul>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">④ Structure</div>
+<div class="uml-diagram">+--------------+        +-----------------------+
+|    Client    |-------&gt;|   HomeTheaterFacade   |   unified, easier interface
+| one "friend" |        |-----------------------|
++--------------+        | watchMovie(movie)     |
+                        | endMovie()            |
+                        | listenToRadio(freq)   |
+                        | endRadio()            |
+                        +-----------+-----------+
+                                    | composes and delegates to
+  .- - - - - - - - - - - - - - - - -v- - - - - - - - - - - - - - - - - -.
+  :  Amplifier   Tuner   StreamingPlayer   Projector                     :
+  :  Screen   TheaterLights   PopcornPopper          (subsystem classes) :
+  '- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -'
+        still public: advanced clients may call them directly</div>
+        <div class="scroll"><table class="stack" style="margin-top:1rem">
+          <thead><tr><th>Participant</th><th>Responsibility</th><th>In the book</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Client</strong></td><td>Uses the facade's simple methods</td><td><code>HomeTheaterTestDrive</code></td></tr>
+            <tr><td><strong>Facade</strong></td><td>Knows which subsystem classes handle a request and in what order; delegates to them</td><td><code>HomeTheaterFacade</code></td></tr>
+            <tr><td><strong>Subsystem classes</strong></td><td>Do the real work; know nothing about the facade</td><td><code>Amplifier</code>, <code>Projector</code>, <code>PopcornPopper</code>…</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">▶ See It In Action</div>
+        <div class="anim-widget" id="animF"></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑤ Code</div>
+        <div class="code-lang-bar lang-bar" data-core="F"><span class="cl-label">Language:</span></div>
+        <div class="code-wrap"><button class="copy-btn" data-copy="coreF">Copy</button><div class="code-block" id="coreF"></div></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑥ Real Industry Example</div>
+        <div class="industry-box"><div class="co">SLF4J and logging facades</div>
+          <p>Application code calls a small logging API. Behind it sits Logback, Log4j or java.util.logging with all their appenders, layouts and configuration. The name says it: Simple Logging Facade for Java.</p></div>
+        <div class="industry-box"><div class="co">jQuery, fetch wrappers and SDK clients</div>
+          <p><code>$.ajax()</code> once hid the messy XMLHttpRequest dance across browsers. Cloud SDKs do the same today: one <code>s3.upload(file)</code> call hides multipart chunking, retries, signing and checksums.</p></div>
+        <div class="industry-box"><div class="co">Service layers and API gateways</div>
+          <p>An <code>OrderService.placeOrder()</code> method that talks to inventory, payment, shipping and email is a facade over those subsystems. An API gateway that exposes one endpoint over many microservices plays the same role at the network level.</p></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑦ Trade-offs</div>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th class="col-benefit">✓ Benefit</th><th class="col-cost">⚠ Cost</th><th class="col-hurt">When it hurts</th></tr></thead>
+          <tbody>
+            <tr><td>Clients learn a few methods instead of a whole subsystem</td><td>The facade only covers common cases</td><td>Clients that need unusual combinations still go around it</td></tr>
+            <tr><td>Clients are decoupled from component classes; upgrades touch only the facade</td><td>An extra class to maintain alongside the subsystem</td><td>The facade grows into a "god object" that does everything</td></tr>
+            <tr><td>Call sequences and ordering rules live in one place</td><td>Hides detail, which can make debugging less obvious</td><td>Teams start believing the subsystem is private and duplicate it</td></tr>
+            <tr><td>Helps follow the Principle of Least Knowledge</td><td>You may need several facades, or layers of them</td><td>A facade over a subsystem that is already simple adds nothing</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑧ When to Use It</div>
+        <ul class="checklist">
+          <li>A subsystem is complex and most clients only need a few common tasks</li>
+          <li>Many clients repeat the same sequence of calls</li>
+          <li>You want to shield clients from changes inside a subsystem</li>
+          <li>You want to layer a system: each layer talks to the next through a facade</li>
+        </ul>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑨ Quick Quiz</div>
+        <div id="quickF"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S7 -->
+  <section class="guide-section" id="s7" style="margin-top:3.5rem">
+    <div class="section-eyebrow">Section 7 · Building the facade</div>
+    <h2 class="section-title">Constructing HomeTheaterFacade</h2>
+    <div class="section-rule"></div>
+    <h3>Step 1: compose the subsystem</h3>
+    <p>The facade keeps a field for every component it will use. The components are handed in through the constructor; the facade does not create them.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="facadeCtor">Copy</button><div class="code-block" data-code="facadeCtor" data-lang="java"></div></div>
+    <h3>Step 2: write the simplified methods</h3>
+    <p>Each high-level method is just the old manual sequence moved into one place. Every individual task is still done by the component responsible for it; the facade only decides the order.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="facadeMethods">Copy</button><div class="code-block" data-code="facadeMethods" data-lang="java"></div></div>
+    <h3>Step 3: showtime</h3>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">HomeTheaterTestDrive.java</div><div class="code-block" data-code="facadeTest" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">Console output</div><div class="code-block output-block" data-code="facadeOut" data-lang="text"></div></div>
+    </div>
+    <div class="callout info"><b>Usually the client is handed a facade.</b> The test drive builds the components itself only to keep the example short. In a real program something else (a factory, a DI container) assembles the facade, and the client just receives it.</div>
+    <h3>What a facade is, and isn't</h3>
+    <ul>
+      <li><strong>It does not lock anything away.</strong> The subsystem classes stay public. A facade offers a simpler path; it doesn't block the detailed one.</li>
+      <li><strong>It may add a little intelligence.</strong> Knowing the right order of calls, or that the popper must be on before popping, is behavior the facade contributes.</li>
+      <li><strong>You can have more than one.</strong> A <code>MovieFacade</code> and a <code>MusicFacade</code> over the same components is perfectly fine.</li>
+      <li><strong>It decouples.</strong> Swap the projector for one with different methods and only the facade changes. Clients coded to <code>watchMovie()</code> don't notice.</li>
+    </ul>
+  </section>
+
+  <!-- S8 LAB -->
+  <section class="guide-section" id="s8">
+    <div class="section-eyebrow">Section 8 · Lights, camera, facade</div>
+    <h2 class="section-title">Home theater lab</h2>
+    <div class="section-rule"></div>
+    <p>First try starting a movie by hand: press the subsystem calls yourself and see how many classes you need to know. Then switch to the facade and do the same with one button. The counters compare the two.</p>
+    <div class="lab">
+      <div class="lab-pick">
+        <div class="seg" role="group" aria-label="How the client talks to the theater">
+          <button id="modeHand" aria-pressed="true">Without a facade (by hand)</button>
+          <button id="modeFacade" aria-pressed="false">With HomeTheaterFacade</button>
+        </div>
+        <label>Movie<input id="movie" value="Raiders of the Lost Ark" maxlength="40"></label>
+        <div class="lab-tools" style="margin:0"><button id="thReset">Reset theater</button></div>
+      </div>
+      <div class="counters">
+        <div><b id="cCalls">0</b><span>calls the client made</span></div>
+        <div><b id="cClasses">0</b><span>classes the client knows</span></div>
+        <div><b id="cSub">0</b><span>subsystem calls performed</span></div>
+      </div>
+      <div class="theater">
+        <div>
+          <div id="handPanel">
+            <div class="hw-list" id="hwList"></div>
+          </div>
+          <div id="facadePanel" style="display:none">
+            <div class="facade-btns">
+              <button class="fbtn" data-f="watchMovie">watchMovie(movie)</button>
+              <button class="fbtn" data-f="endMovie">endMovie()</button>
+              <button class="fbtn" data-f="listenToRadio">listenToRadio(98.6)</button>
+              <button class="fbtn" data-f="endRadio">endRadio()</button>
+            </div>
+            <p class="lab-note">The client holds one reference: <code>homeTheater</code>. Everything else is the facade's business.</p>
+          </div>
+          <div class="ready" id="ready">Movie not ready yet.</div>
+        </div>
+        <div>
+          <div class="house th" id="theater"></div>
+          <div class="console" id="thConsole" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="lab-note">In hand mode the calls can be pressed in any order. Try <code>popper.pop()</code> before <code>popper.on()</code>, or <code>player.play()</code> before the player is on. The facade never makes those mistakes.</div>
+    </div>
+  </section>
+
+  <!-- S9 -->
+  <section class="guide-section" id="s9">
+    <div class="section-eyebrow">Section 9 · A new design principle</div>
+    <h2 class="section-title">The Principle of Least Knowledge</h2>
+    <div class="section-rule"></div>
+    <div class="definition">Principle of Least Knowledge: talk only to your immediate friends.</div>
+    <p>For any object, watch two things: <strong>how many</strong> classes it interacts with, and <strong>how</strong> it got hold of them. When objects reach deep into each other, a change in one class ripples out to classes that seemed unrelated. The system becomes fragile, costly to maintain and hard for newcomers to understand.</p>
+    <h3>Who counts as a friend?</h3>
+    <p>Inside any method of an object, the principle says you should only call methods that belong to:</p>
+    <div class="grid-2">
+      <div class="card"><b>1. The object itself</b><br><span style="color:var(--body)">Its own methods: <code>this.updateDisplay()</code>.</span></div>
+      <div class="card"><b>2. Objects passed in as parameters</b><br><span style="color:var(--body)">Anything the caller handed you: <code>key.turns()</code>.</span></div>
+      <div class="card"><b>3. Objects the method creates</b><br><span style="color:var(--body)">Anything you instantiate right there: <code>new Doors().lock()</code>.</span></div>
+      <div class="card"><b>4. The object's components</b><br><span style="color:var(--body)">Objects held in instance variables (a HAS-A): <code>engine.start()</code>.</span></div>
+    </div>
+    <div class="callout warning"><b>What's missing from the list:</b> objects that were <em>returned</em> from calling some other method. Calling a method on the result of another call means you are talking to a stranger: some other object's internal part.</div>
+    <h3>Without and with the principle</h3>
+    <div class="compare">
+      <div class="bad"><h4>✗ Reaching through the station</h4><div class="code-wrap"><div class="code-block" data-code="lkWithout" data-lang="java"></div></div></div>
+      <div class="good"><h4>✓ Asking the station to do it</h4><div class="code-wrap"><div class="code-block" data-code="lkWith" data-lang="java"></div></div></div>
+    </div>
+    <p>In the first version the client depends on <code>WeatherStation</code> <em>and</em> <code>Thermometer</code>. In the second it only knows <code>WeatherStation</code>; the station forwards the request internally. If the station later gets its temperature from a web service instead of a thermometer, the client doesn't change.</p>
+    <h3>All four friends in one method</h3>
+    <div class="code-wrap"><button class="copy-btn" data-copy="car">Copy</button><div class="code-block" data-code="car" data-lang="java"></div></div>
+    <h3>Law of Demeter, costs and common sense</h3>
+    <ul>
+      <li><strong>Same idea, two names.</strong> The Law of Demeter is the same principle. The book prefers "least knowledge" because it is clearer, and because no principle is truly a law: use it where it helps.</li>
+      <li><strong>It has a cost.</strong> Following it strictly means writing more small "wrapper" methods that pass requests along. That adds code, development time and a bit of runtime overhead.</li>
+      <li><strong>Loopholes don't count.</strong> Moving the chained call into a helper method that takes the thermometer as a parameter obeys the letter of the rules but changes nothing real: the class still depends on <code>Thermometer</code>.</li>
+      <li><strong>Everyday violations.</strong> <code>System.out.println()</code> calls a method on an object fetched from <code>System</code>. Nobody wraps it, because <code>System.out</code> is stable and universal. Apply the principle where coupling actually hurts.</li>
+    </ul>
+    <h3>How the facade helps</h3>
+    <p>With the home theater facade, the client has exactly <strong>one friend</strong>: <code>HomeTheaterFacade</code>. The facade has its components as friends. If a subsystem grows so big that the facade itself needs too many friends, introduce more facades to form layers.</p>
+  </section>
+
+  <!-- S10 -->
+  <section class="guide-section" id="s10">
+    <div class="section-eyebrow">Section 10 · Practice the principle</div>
+    <h2 class="section-title">Count the friends</h2>
+    <div class="section-rule"></div>
+    <p>Each snippet is a single method. Decide whether it follows the Principle of Least Knowledge, then see every call classified against the four kinds of friend, plus the classes the method ends up depending on.</p>
+    <div class="lab">
+      <div class="lk-tabs" id="lkTabs"></div>
+      <div class="lk">
+        <div class="code-wrap" style="margin:0"><div class="code-title" id="lkTitle"></div><div class="code-block" id="lkCode"></div></div>
+        <div>
+          <div class="lk-q">Does this method follow the principle?</div>
+          <div class="lk-ans" id="lkAns"></div>
+          <div class="quiz-explanation" id="lkEx"></div>
+          <ul class="calls" id="lkCalls"></ul>
+          <div class="friends" id="lkFriends"></div>
+        </div>
+      </div>
+      <div class="lab-note" id="lkScore">0 of 7 checked</div>
+    </div>
+  </section>
+
+  <!-- S11 -->
+  <section class="guide-section" id="s11">
+    <div class="section-eyebrow">Section 11 · Three wrappers, three intents</div>
+    <h2 class="section-title">Adapter vs Facade vs Decorator</h2>
+    <div class="section-rule"></div>
+    <p>All three patterns wrap something, and on a class diagram they can look alike. What separates them is <strong>intent</strong>: why you are wrapping.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Pattern</th><th>Intent</th><th>Interface the client sees</th><th>Wraps</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Decorator</strong></td><td>Add responsibilities</td><td>The same interface as the wrapped object</td><td>One object (possibly in a stack of decorators)</td><td><code>new Whip(new Mocha(coffee))</code></td></tr>
+        <tr><td><strong>Adapter</strong></td><td>Convert an interface</td><td>A different interface: the one the client expects</td><td>One or more objects</td><td><code>new TurkeyAdapter(turkey)</code></td></tr>
+        <tr><td><strong>Facade</strong></td><td>Simplify an interface</td><td>A new, smaller, higher-level interface</td><td>A whole subsystem (or one very complex class)</td><td><code>homeTheater.watchMovie()</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout info"><b>It isn't about how many classes are wrapped.</b> An adapter can wrap several classes to produce one target interface, and a facade can sit in front of a single, very complicated class. Ask "am I converting, simplifying or adding behavior?" not "how many objects are inside?".</div>
+    <div class="grid-3">
+      <div class="card"><h4 style="font-family:var(--display);color:var(--strong)">Decorator says</h4><p style="margin:0">"Same plug, more features. I'm all about new responsibilities."</p></div>
+      <div class="card"><h4 style="font-family:var(--display);color:var(--strong)">Adapter says</h4><p style="margin:0">"I change the shape of the plug. If I do my job, nobody notices me."</p></div>
+      <div class="card"><h4 style="font-family:var(--display);color:var(--strong)">Facade says</h4><p style="margin:0">"Don't learn the whole control panel. Press my one button."</p></div>
+    </div>
+    <h3>Which pattern is it?</h3>
+    <p>Read each situation and choose the pattern whose <em>intent</em> fits.</p>
+    <div class="which" id="which"></div>
+  </section>
+
+  <!-- S12 -->
+  <section class="guide-section" id="s12">
+    <div class="section-eyebrow">Section 12 · Tools for your design toolbox</div>
+    <h2 class="section-title">Bullet points</h2>
+    <div class="section-rule"></div>
+    <ul class="bullets" id="bullets"></ul>
+    <h3>Where Adapter and Facade sit in your toolbox</h3>
+    <div class="toolbox">
+      <div class="card"><h4>OO basics</h4><ul><li>Abstraction</li><li>Encapsulation</li><li>Polymorphism</li><li>Inheritance</li></ul></div>
+      <div class="card"><h4>OO principles</h4><ul><li>Encapsulate what varies</li><li>Favor composition over inheritance</li><li>Program to interfaces, not implementations</li><li>Strive for loosely coupled designs</li><li>Open for extension, closed for modification</li><li>Depend on abstractions</li><li><b>New: talk only to your friends</b></li></ul></div>
+      <div class="card"><h4>Related patterns</h4><ul><li><b>Decorator</b>: also wraps, but keeps the interface and adds behavior</li><li><b>Command</b>: the remote's commands could call a facade</li><li><b>Abstract Factory</b>: can build the right adapter or facade for a platform</li><li><b>Iterator</b> (Chapter 9): the interface we adapted to</li></ul></div>
+    </div>
+  </section>
+
+  <!-- S13 -->
+  <section class="guide-section" id="s13">
+    <div class="section-eyebrow">Section 13 · Practice</div>
+    <h2 class="section-title">Chapter quiz</h2>
+    <div class="section-rule"></div>
+    <p>Ten questions covering the whole chapter. Your score updates as you answer.</p>
+    <div id="masterQuiz"></div>
+    <div class="quiz-score" id="score">Score: 0 / 10</div>
+    <footer>Study notes for Chapter 7 of <em>Head First Design Patterns</em>, 2nd edition, by Eric Freeman and Elisabeth Robson (O'Reilly, 2020). Java examples follow the book's scenarios; the Python, C++ and JavaScript versions are translations.</footer>
+  </section>
+  </div>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Theme ---------- */
+const root = document.documentElement;
+const setTheme = t => {
+  root.dataset.theme = t;
+  document.querySelectorAll('.theme-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+  try { localStorage.setItem('ch7-theme', t); } catch (e) {}
+};
+let saved = null; try { saved = localStorage.getItem('ch7-theme'); } catch (e) {}
+setTheme(saved || root.dataset.theme || 'dark');
+document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)));
+
+/* ---------- Nav ---------- */
+const NAV = [
+  ['Start', [['top','Overview','']]],
+  ['Adapter', [['s1','Adapters all around us','st'],['s2','Ducks and turkeys','st'],['p-adapter','Adapter Pattern','sp'],['s3','Object vs class adapters','sp'],['s4','Enumeration → Iterator','st'],['s5','Adapter lab','ex']]],
+  ['Facade', [['s6','Home Sweet Home Theater','st'],['p-facade','Facade Pattern','sp'],['s7','Building the facade','st'],['s8','Home theater lab','ex']]],
+  ['Principle', [['s9','Least Knowledge','st'],['s10','Count the friends','ex']]],
+  ['Wrap-up', [['s11','Adapter vs Facade vs Decorator','st'],['s12','Bullet points & toolbox','st'],['s13','Chapter quiz','qz']]]
+];
+const tag = {st:['b-st','HF'],sp:['b-st','ST'],ex:['b-ex','LAB'],qz:['b-qz','QZ']};
+$('#nav').innerHTML = NAV.map(([g, items]) => `<div class="nav-section">${g}</div>` + items.map(([id, t, k]) =>
+  `<a class="nav-link" href="#${id}" data-id="${id}"><span class="nav-dot"></span>${t}${k ? `<span class="nav-badge ${tag[k][0]}">${tag[k][1]}</span>` : ''}</a>`).join('')).join('');
+const ids = NAV.flatMap(g => g[1].map(i => i[0]));
+let visited = new Set();
+try { visited = new Set(JSON.parse(localStorage.getItem('ch7-visited') || '[]')); } catch (e) {}
+const paint = () => {
+  document.querySelectorAll('.nav-link').forEach(a => a.querySelector('.nav-dot').classList.toggle('visited', visited.has(a.dataset.id)));
+  const pct = Math.round(100 * ids.filter(i => visited.has(i)).length / ids.length);
+  $('#prog').style.width = pct + '%'; $('#prog-txt').textContent = pct + '%';
+};
+const navObs = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const id = e.target.id;
+    document.querySelectorAll('.nav-link').forEach(a => a.classList.toggle('active', a.dataset.id === id));
+    visited.add(id);
+    try { localStorage.setItem('ch7-visited', JSON.stringify([...visited])); } catch (err) {}
+    paint();
+  });
+}, {rootMargin: '-35% 0px -55% 0px'});
+ids.forEach(i => { const el = document.getElementById(i); if (el) navObs.observe(el); });
+paint();
+const menu = $('#menu');
+menu.addEventListener('click', () => { const o = document.body.classList.toggle('nav-open'); menu.setAttribute('aria-expanded', o); });
+$('#nav').addEventListener('click', e => { if (e.target.closest('a')) { document.body.classList.remove('nav-open'); menu.setAttribute('aria-expanded', false); } });
+
+/* ---------- Highlighter ---------- */
+const KW = {
+  java: 'public private protected class interface implements extends void new return if else for int static final null this import throws throw try catch while boolean float',
+  pseudo: 'interface class implements new return if else for each in repeat times throw',
+  python: 'from import class def return if else elif for in None self pass and not or lambda True False raise',
+  cpp: 'include class public private protected virtual void override return if else for int new const auto std using struct nullptr default bool',
+  js: 'class constructor return if else for of new const let this extends null throw'
+};
+const kwSets = Object.fromEntries(Object.entries(KW).map(([k, v]) => [k, new Set(v.split(' '))]));
+const hl = (src, lang) => {
+  if (lang === 'text') return esc(src);
+  const kws = kwSets[lang] || kwSets.java;
+  const cm = lang === 'python' ? '#.*' : '\\/\\/.*';
+  const re = new RegExp(`(${cm})|("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')|(\\b\\d+\\b)|([A-Za-z_]\\w*)|([\\s\\S])`, 'g');
+  let out = '', m;
+  while ((m = re.exec(src))) {
+    if (m[1]) out += `<span class="cm">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="str">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="num">${m[3]}</span>`;
+    else if (m[4]) {
+      const w = m[4], next = src.slice(re.lastIndex).match(/^\s*\(/);
+      if (kws.has(w)) out += `<span class="kw">${w}</span>`;
+      else if (/^[A-Z]/.test(w)) out += `<span class="cls">${w}</span>`;
+      else if (next) out += `<span class="fn">${w}</span>`;
+      else out += w;
+    } else out += esc(m[5]);
+  }
+  return out;
+};
+
+/* ---------- Code samples ---------- */
+const CODE = {
+duck: `public interface Duck {
+    void quack();
+    void fly();
+}
+
+public class MallardDuck implements Duck {
+    public void quack() { System.out.println("Quack"); }
+    public void fly()   { System.out.println("I'm flying"); }
+}`,
+turkey: `public interface Turkey {
+    void gobble();
+    void fly();          // only short hops
+}
+
+public class WildTurkey implements Turkey {
+    public void gobble() { System.out.println("Gobble gobble"); }
+    public void fly()    { System.out.println("I'm flying a short distance"); }
+}`,
+turkeyAdapter: `// 1. Implement the interface the client expects
+public class TurkeyAdapter implements Duck {
+    private final Turkey turkey;          // 2. hold the adaptee
+
+    public TurkeyAdapter(Turkey turkey) {
+        this.turkey = turkey;
+    }
+
+    // 3. translate: a quack is a gobble
+    public void quack() {
+        turkey.gobble();
+    }
+
+    // 4. make up the difference: five short hops = one duck flight
+    public void fly() {
+        for (int i = 0; i < 5; i++) {
+            turkey.fly();
+        }
+    }
+}`,
+testDrive: `public class DuckTestDrive {
+    public static void main(String[] args) {
+        Duck mallard = new MallardDuck();
+        Turkey turkey = new WildTurkey();
+        Duck disguised = new TurkeyAdapter(turkey);
+
+        System.out.println("The Turkey says...");
+        turkey.gobble();
+        turkey.fly();
+
+        System.out.println("\\nThe Duck says...");
+        testDuck(mallard);
+
+        System.out.println("\\nThe TurkeyAdapter says...");
+        testDuck(disguised);
+    }
+
+    // only knows about Duck
+    static void testDuck(Duck duck) {
+        duck.quack();
+        duck.fly();
+    }
+}`,
+testOut: `% java DuckTestDrive
+The Turkey says...
+Gobble gobble
+I'm flying a short distance
+
+The Duck says...
+Quack
+I'm flying
+
+The TurkeyAdapter says...
+Gobble gobble
+I'm flying a short distance
+I'm flying a short distance
+I'm flying a short distance
+I'm flying a short distance
+I'm flying a short distance`,
+duckAdapter: `// Now Turkey is the target and Duck is the adaptee
+public class DuckAdapter implements Turkey {
+    private final Duck duck;
+    private int flightRequests = 0;
+
+    public DuckAdapter(Duck duck) {
+        this.duck = duck;
+    }
+
+    public void gobble() {
+        duck.quack();
+    }
+
+    // A duck flies far; only fly on every fifth request
+    // so it behaves roughly like a turkey overall.
+    public void fly() {
+        flightRequests++;
+        if (flightRequests % 5 == 0) {
+            duck.fly();
+        }
+    }
+}`,
+objAdapter: `public class TurkeyAdapter implements Duck {
+    private final Turkey turkey;     // HAS-A adaptee
+
+    public TurkeyAdapter(Turkey turkey) {
+        this.turkey = turkey;        // any Turkey subclass works
+    }
+    public void quack() { turkey.gobble(); }
+    public void fly() {
+        for (int i = 0; i < 5; i++) turkey.fly();
+    }
+}
+
+Duck d = new TurkeyAdapter(new WildTurkey());`,
+classAdapter: `// Adapter IS-A Duck and IS-A WildTurkey
+class TurkeyClassAdapter : public Duck,
+                           private WildTurkey {
+public:
+    void quack() override { gobble(); }   // inherited
+    void fly() override {
+        for (int i = 0; i < 5; i++)
+            WildTurkey::fly();            // call the base
+    }
+};
+
+// one object, no separate adaptee
+Duck* d = new TurkeyClassAdapter();`,
+twoWay: `// Serves old code (Turkey) and new code (Duck) with one object
+public class TurkeyDuckAdapter implements Duck, Turkey {
+    private final WildTurkey turkey;
+
+    public TurkeyDuckAdapter(WildTurkey turkey) { this.turkey = turkey; }
+
+    // as a Turkey: pass straight through
+    public void gobble() { turkey.gobble(); }
+
+    // as a Duck: translate
+    public void quack()  { turkey.gobble(); }
+
+    // fly() is shared by both interfaces, so pick one meaning
+    public void fly()    { turkey.fly(); }
+}`,
+enumIter: `import java.util.Enumeration;
+import java.util.Iterator;
+
+// Target: Iterator. Adaptee: Enumeration.
+public class EnumerationIterator implements Iterator<Object> {
+    private final Enumeration<?> enumeration;
+
+    public EnumerationIterator(Enumeration<?> enumeration) {
+        this.enumeration = enumeration;      // composition
+    }
+
+    public boolean hasNext() {
+        return enumeration.hasMoreElements();
+    }
+
+    public Object next() {
+        return enumeration.nextElement();
+    }
+
+    // Enumeration is read-only: refuse clearly
+    public void remove() {
+        throw new UnsupportedOperationException(
+            "remove() is not supported by an Enumeration");
+    }
+}
+
+// usage
+Iterator<Object> it = new EnumerationIterator(vector.elements());
+while (it.hasNext()) {
+    System.out.println(it.next());
+}`,
+iterEnum: `// Target: Enumeration. Adaptee: Iterator.
+public class IteratorEnumeration<T> implements Enumeration<T> {
+    private final Iterator<T> iterator;
+
+    public IteratorEnumeration(Iterator<T> iterator) {
+        this.iterator = iterator;
+    }
+
+    public boolean hasMoreElements() {
+        return iterator.hasNext();
+    }
+
+    public T nextElement() {
+        return iterator.next();
+    }
+}
+
+// legacy API still wants an Enumeration
+legacyPrinter.print(new IteratorEnumeration<>(arrayList.iterator()));`,
+hardWay: `popper.on();                       // PopcornPopper
+popper.pop();
+lights.dim(10);                    // TheaterLights
+screen.down();                     // Screen
+projector.on();                    // Projector
+projector.setInput(player);
+projector.wideScreenMode();
+amp.on();                          // Amplifier
+amp.setStreamingPlayer(player);
+amp.setSurroundSound();
+amp.setVolume(5);
+player.on();                       // StreamingPlayer
+player.play(movie);                // ...finally!`,
+facadeCtor: `public class HomeTheaterFacade {
+    private final Amplifier amp;
+    private final Tuner tuner;
+    private final StreamingPlayer player;
+    private final Projector projector;
+    private final Screen screen;
+    private final TheaterLights lights;
+    private final PopcornPopper popper;
+
+    public HomeTheaterFacade(Amplifier amp, Tuner tuner,
+                             StreamingPlayer player, Projector projector,
+                             Screen screen, TheaterLights lights,
+                             PopcornPopper popper) {
+        this.amp = amp;
+        this.tuner = tuner;
+        this.player = player;
+        this.projector = projector;
+        this.screen = screen;
+        this.lights = lights;
+        this.popper = popper;
+    }
+
+    // simplified methods go here
+}`,
+facadeMethods: `public void watchMovie(String movie) {
+    System.out.println("Get ready to watch a movie...");
+    popper.on();                   // must be on before it can pop
+    popper.pop();
+    lights.dim(10);
+    screen.down();
+    projector.on();
+    projector.setInput(player);
+    projector.wideScreenMode();
+    amp.on();
+    amp.setStreamingPlayer(player);
+    amp.setSurroundSound();
+    amp.setVolume(5);
+    player.on();
+    player.play(movie);
+}
+
+public void endMovie() {
+    System.out.println("Shutting movie theater down...");
+    popper.off();
+    lights.on();
+    screen.up();
+    projector.off();
+    amp.off();
+    player.stop();
+    player.off();
+}
+
+public void listenToRadio(double frequency) {
+    tuner.on();
+    tuner.setFrequency(frequency);
+    amp.on();
+    amp.setVolume(5);
+    amp.setTuner(tuner);
+}
+
+public void endRadio() {
+    tuner.off();
+    amp.off();
+}`,
+facadeTest: `public class HomeTheaterTestDrive {
+    public static void main(String[] args) {
+        // components created here only for the demo
+        Amplifier amp = new Amplifier("Amplifier");
+        Tuner tuner = new Tuner("AM/FM Tuner", amp);
+        StreamingPlayer player = new StreamingPlayer("Streaming Player", amp);
+        Projector projector = new Projector("Projector", player);
+        Screen screen = new Screen("Theater Screen");
+        TheaterLights lights = new TheaterLights("Theater Ceiling Lights");
+        PopcornPopper popper = new PopcornPopper("Popcorn Popper");
+
+        HomeTheaterFacade homeTheater = new HomeTheaterFacade(
+            amp, tuner, player, projector, screen, lights, popper);
+
+        homeTheater.watchMovie("Raiders of the Lost Ark");
+        homeTheater.endMovie();
+    }
+}`,
+facadeOut: `Get ready to watch a movie...
+Popcorn Popper on
+Popcorn Popper popping popcorn!
+Theater Ceiling Lights dimming to 10%
+Theater Screen going down
+Projector on
+Projector input set to Streaming Player
+Projector in widescreen mode (16x9 aspect ratio)
+Amplifier on
+Amplifier setting Streaming player to Streaming Player
+Amplifier surround sound on (5 speakers, 1 subwoofer)
+Amplifier setting volume to 5
+Streaming Player on
+Streaming Player playing "Raiders of the Lost Ark"
+Shutting movie theater down...
+Popcorn Popper off
+Theater Ceiling Lights on
+Theater Screen going up
+Projector off
+Amplifier off
+Streaming Player stopped "Raiders of the Lost Ark"
+Streaming Player off`,
+lkWithout: `public float getTemp() {
+    // station is our component: fine.
+    // thermometer is a stranger returned by it.
+    Thermometer t = station.getThermometer();
+    return t.getTemperature();
+}`,
+lkWith: `public float getTemp() {
+    return station.getTemperature();
+}
+
+// inside WeatherStation
+public float getTemperature() {
+    return thermometer.getTemperature();
+}`,
+car: `public class Car {
+    private Engine engine;                 // a component
+
+    public void start(Key key) {           // key: a parameter
+        Doors doors = new Doors();         // doors: created here
+
+        boolean authorized = key.turns();  // ✓ parameter
+        if (authorized) {
+            engine.start();                // ✓ component
+            updateDashboardDisplay();      // ✓ the object itself
+            doors.lock();                  // ✓ object we created
+        }
+    }
+
+    public void updateDashboardDisplay() {
+        // update display
+    }
+}`
+};
+
+const CORE_A = {
+pseudo: `interface Duck {                      // Target
+  quack()
+  fly()
+}
+
+class WildTurkey {                     // Adaptee
+  gobble() { print "Gobble gobble" }
+  fly()    { print "I'm flying a short distance" }
+}
+
+class TurkeyAdapter implements Duck {  // Adapter
+  turkey                               // composed adaptee
+  constructor(turkey) { this.turkey = turkey }
+  quack() { turkey.gobble() }          // translate
+  fly()   { repeat 5 times: turkey.fly() }
+}
+
+// Client only knows Duck
+testDuck(duck) {
+  duck.quack()
+  duck.fly()
+}
+
+testDuck(new TurkeyAdapter(new WildTurkey()))`,
+java: `public interface Duck {                         // Target
+    void quack();
+    void fly();
+}
+
+public interface Turkey {
+    void gobble();
+    void fly();
+}
+
+public class WildTurkey implements Turkey {     // Adaptee
+    public void gobble() { System.out.println("Gobble gobble"); }
+    public void fly() { System.out.println("I'm flying a short distance"); }
+}
+
+public class TurkeyAdapter implements Duck {    // Adapter
+    private final Turkey turkey;
+
+    public TurkeyAdapter(Turkey turkey) { this.turkey = turkey; }
+
+    public void quack() { turkey.gobble(); }
+    public void fly() {
+        for (int i = 0; i < 5; i++) turkey.fly();
+    }
+}
+
+public class DuckTestDrive {                    // Client
+    static void testDuck(Duck duck) {
+        duck.quack();
+        duck.fly();
+    }
+    public static void main(String[] args) {
+        testDuck(new TurkeyAdapter(new WildTurkey()));
+    }
+}`,
+python: `from abc import ABC, abstractmethod
+
+class Duck(ABC):                              # Target
+    @abstractmethod
+    def quack(self): ...
+    @abstractmethod
+    def fly(self): ...
+
+class WildTurkey:                             # Adaptee
+    def gobble(self): print("Gobble gobble")
+    def fly(self):    print("I'm flying a short distance")
+
+class TurkeyAdapter(Duck):                    # Adapter
+    def __init__(self, turkey):
+        self.turkey = turkey
+
+    def quack(self):
+        self.turkey.gobble()
+
+    def fly(self):
+        for _ in range(5):
+            self.turkey.fly()
+
+def test_duck(duck: Duck):                    # Client
+    duck.quack()
+    duck.fly()
+
+test_duck(TurkeyAdapter(WildTurkey()))`,
+cpp: `#include <iostream>
+
+struct Duck {                                     // Target
+    virtual void quack() = 0;
+    virtual void fly() = 0;
+    virtual ~Duck() = default;
+};
+
+struct Turkey {
+    virtual void gobble() = 0;
+    virtual void fly() = 0;
+    virtual ~Turkey() = default;
+};
+
+struct WildTurkey : Turkey {                      // Adaptee
+    void gobble() override { std::cout << "Gobble gobble\\n"; }
+    void fly() override { std::cout << "I'm flying a short distance\\n"; }
+};
+
+class TurkeyAdapter : public Duck {               // Adapter
+    Turkey& turkey;
+public:
+    explicit TurkeyAdapter(Turkey& t) : turkey(t) {}
+    void quack() override { turkey.gobble(); }
+    void fly() override { for (int i = 0; i < 5; i++) turkey.fly(); }
+};
+
+void testDuck(Duck& duck) {                       // Client
+    duck.quack();
+    duck.fly();
+}
+
+int main() {
+    WildTurkey turkey;
+    TurkeyAdapter disguised(turkey);
+    testDuck(disguised);
+}`,
+js: `// Adaptee
+class WildTurkey {
+  gobble() { console.log("Gobble gobble"); }
+  fly()    { console.log("I'm flying a short distance"); }
+}
+
+// Adapter: exposes the Duck shape { quack, fly }
+class TurkeyAdapter {
+  constructor(turkey) { this.turkey = turkey; }
+  quack() { this.turkey.gobble(); }
+  fly() {
+    for (let i = 0; i < 5; i++) this.turkey.fly();
+  }
+}
+
+// Client: written for anything that quacks and flies
+function testDuck(duck) {
+  duck.quack();
+  duck.fly();
+}
+
+testDuck(new TurkeyAdapter(new WildTurkey()));`
+};
+
+const CORE_F = {
+pseudo: `// Subsystem classes (each with its own small API)
+class PopcornPopper  { on(); off(); pop() }
+class TheaterLights  { on(); dim(level) }
+class Screen         { up(); down() }
+class Projector      { on(); off(); setInput(src); wideScreenMode() }
+class Amplifier      { on(); off(); setStreamingPlayer(p); setSurroundSound(); setVolume(v) }
+class StreamingPlayer{ on(); off(); play(movie); stop() }
+
+class HomeTheaterFacade {              // Facade
+  constructor(amp, player, projector, screen, lights, popper) { ...store all... }
+
+  watchMovie(movie) {
+    popper.on(); popper.pop()
+    lights.dim(10)
+    screen.down()
+    projector.on(); projector.setInput(player); projector.wideScreenMode()
+    amp.on(); amp.setStreamingPlayer(player); amp.setSurroundSound(); amp.setVolume(5)
+    player.on(); player.play(movie)
+  }
+
+  endMovie() {
+    popper.off(); lights.on(); screen.up()
+    projector.off(); amp.off(); player.stop(); player.off()
+  }
+}
+
+// Client: one friend
+homeTheater.watchMovie("Raiders of the Lost Ark")
+homeTheater.endMovie()`,
+java: `public class HomeTheaterFacade {                 // Facade
+    private final Amplifier amp;
+    private final StreamingPlayer player;
+    private final Projector projector;
+    private final Screen screen;
+    private final TheaterLights lights;
+    private final PopcornPopper popper;
+
+    public HomeTheaterFacade(Amplifier amp, StreamingPlayer player,
+                             Projector projector, Screen screen,
+                             TheaterLights lights, PopcornPopper popper) {
+        this.amp = amp; this.player = player; this.projector = projector;
+        this.screen = screen; this.lights = lights; this.popper = popper;
+    }
+
+    public void watchMovie(String movie) {
+        popper.on();
+        popper.pop();
+        lights.dim(10);
+        screen.down();
+        projector.on();
+        projector.setInput(player);
+        projector.wideScreenMode();
+        amp.on();
+        amp.setStreamingPlayer(player);
+        amp.setSurroundSound();
+        amp.setVolume(5);
+        player.on();
+        player.play(movie);
+    }
+
+    public void endMovie() {
+        popper.off();
+        lights.on();
+        screen.up();
+        projector.off();
+        amp.off();
+        player.stop();
+        player.off();
+    }
+}
+
+// Client
+homeTheater.watchMovie("Raiders of the Lost Ark");
+homeTheater.endMovie();`,
+python: `class PopcornPopper:
+    def on(self):  print("Popcorn Popper on")
+    def off(self): print("Popcorn Popper off")
+    def pop(self): print("Popcorn Popper popping popcorn!")
+
+class TheaterLights:
+    def on(self):         print("Theater lights on")
+    def dim(self, level): print(f"Theater lights dimming to {level}%")
+
+class Screen:
+    def up(self):   print("Screen going up")
+    def down(self): print("Screen going down")
+
+# Projector, Amplifier and StreamingPlayer follow the same idea
+
+class HomeTheaterFacade:                       # Facade
+    def __init__(self, amp, player, projector, screen, lights, popper):
+        self.amp, self.player, self.projector = amp, player, projector
+        self.screen, self.lights, self.popper = screen, lights, popper
+
+    def watch_movie(self, movie):
+        print("Get ready to watch a movie...")
+        self.popper.on(); self.popper.pop()
+        self.lights.dim(10)
+        self.screen.down()
+        self.projector.on()
+        self.projector.set_input(self.player)
+        self.projector.wide_screen_mode()
+        self.amp.on()
+        self.amp.set_streaming_player(self.player)
+        self.amp.set_surround_sound()
+        self.amp.set_volume(5)
+        self.player.on()
+        self.player.play(movie)
+
+    def end_movie(self):
+        print("Shutting movie theater down...")
+        self.popper.off(); self.lights.on(); self.screen.up()
+        self.projector.off(); self.amp.off()
+        self.player.stop(); self.player.off()
+
+# Client
+home_theater.watch_movie("Raiders of the Lost Ark")
+home_theater.end_movie()`,
+cpp: `#include <iostream>
+#include <string>
+
+struct PopcornPopper {
+    void on()  { std::cout << "Popcorn Popper on\\n"; }
+    void off() { std::cout << "Popcorn Popper off\\n"; }
+    void pop() { std::cout << "Popcorn Popper popping popcorn!\\n"; }
+};
+struct TheaterLights {
+    void on() { std::cout << "Lights on\\n"; }
+    void dim(int level) { std::cout << "Lights dimming to " << level << "%\\n"; }
+};
+struct Screen {
+    void up()   { std::cout << "Screen going up\\n"; }
+    void down() { std::cout << "Screen going down\\n"; }
+};
+// Projector, Amplifier, StreamingPlayer: similar small classes
+
+class HomeTheaterFacade {                          // Facade
+    Amplifier& amp; StreamingPlayer& player; Projector& projector;
+    Screen& screen; TheaterLights& lights; PopcornPopper& popper;
+public:
+    HomeTheaterFacade(Amplifier& a, StreamingPlayer& p, Projector& pr,
+                      Screen& s, TheaterLights& l, PopcornPopper& pp)
+        : amp(a), player(p), projector(pr), screen(s), lights(l), popper(pp) {}
+
+    void watchMovie(const std::string& movie) {
+        popper.on(); popper.pop();
+        lights.dim(10);
+        screen.down();
+        projector.on(); projector.setInput(player); projector.wideScreenMode();
+        amp.on(); amp.setStreamingPlayer(player); amp.setSurroundSound(); amp.setVolume(5);
+        player.on(); player.play(movie);
+    }
+    void endMovie() {
+        popper.off(); lights.on(); screen.up();
+        projector.off(); amp.off(); player.stop(); player.off();
+    }
+};
+
+// Client
+// homeTheater.watchMovie("Raiders of the Lost Ark");`,
+js: `// Subsystem classes
+class PopcornPopper {
+  on()  { console.log("Popcorn Popper on"); }
+  off() { console.log("Popcorn Popper off"); }
+  pop() { console.log("Popcorn Popper popping popcorn!"); }
+}
+class TheaterLights {
+  on()       { console.log("Lights on"); }
+  dim(level) { console.log(\`Lights dimming to \${level}%\`); }
+}
+class Screen {
+  up()   { console.log("Screen going up"); }
+  down() { console.log("Screen going down"); }
+}
+// Projector, Amplifier, StreamingPlayer: similar small classes
+
+// Facade
+class HomeTheaterFacade {
+  constructor({ amp, player, projector, screen, lights, popper }) {
+    Object.assign(this, { amp, player, projector, screen, lights, popper });
+  }
+  watchMovie(movie) {
+    this.popper.on(); this.popper.pop();
+    this.lights.dim(10);
+    this.screen.down();
+    this.projector.on(); this.projector.setInput(this.player); this.projector.wideScreenMode();
+    this.amp.on(); this.amp.setStreamingPlayer(this.player);
+    this.amp.setSurroundSound(); this.amp.setVolume(5);
+    this.player.on(); this.player.play(movie);
+  }
+  endMovie() {
+    this.popper.off(); this.lights.on(); this.screen.up();
+    this.projector.off(); this.amp.off();
+    this.player.stop(); this.player.off();
+  }
+}
+
+// Client
+homeTheater.watchMovie("Raiders of the Lost Ark");
+homeTheater.endMovie();`
+};
+
+document.querySelectorAll('.code-block[data-code]').forEach(el => { el.innerHTML = hl(CODE[el.dataset.code], el.dataset.lang); });
+
+/* ---------- Language tabs (two pattern sections share one choice) ---------- */
+const CORES = {A: CORE_A, F: CORE_F};
+const LANGS = [['pseudo','Pseudocode'],['java','Java'],['python','Python'],['cpp','C++'],['js','JavaScript']];
+let curLang = 'java';
+try { curLang = localStorage.getItem('ch7-lang') || 'java'; } catch (e) {}
+document.querySelectorAll('.lang-bar').forEach(bar => {
+  bar.insertAdjacentHTML('beforeend', LANGS.map(([k, n]) => `<button class="lang-tab" data-lang="${k}">${n}</button>`).join(''));
+  bar.addEventListener('click', e => { const b = e.target.closest('.lang-tab'); if (b) showLang(b.dataset.lang); });
+});
+const showLang = k => {
+  curLang = k;
+  Object.entries(CORES).forEach(([c, src]) => { $('#core' + c).innerHTML = hl(src[k], k); });
+  document.querySelectorAll('.lang-bar .lang-tab').forEach(b => b.classList.toggle('active', b.dataset.lang === k));
+  try { localStorage.setItem('ch7-lang', k); } catch (e) {}
+};
+showLang(CORE_A[curLang] ? curLang : 'java');
+
+document.querySelectorAll('.copy-btn').forEach(b => b.addEventListener('click', async () => {
+  const k = b.dataset.copy;
+  const txt = k === 'coreA' ? CORE_A[curLang] : k === 'coreF' ? CORE_F[curLang] : CODE[k];
+  try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; }
+  catch (e) { b.textContent = 'Copy blocked'; }
+  setTimeout(() => b.textContent = 'Copy', 1400);
+}));
+
+/* ---------- Static content ---------- */
+const COMPONENTS = [
+  ['Amplifier','on()\noff()\nsetStreamingPlayer()\nsetTuner()\nsetStereoSound()\nsetSurroundSound()\nsetVolume()'],
+  ['Tuner','on()\noff()\nsetAm()\nsetFm()\nsetFrequency()'],
+  ['StreamingPlayer','on()\noff()\nplay()\npause()\nstop()\nsetSurroundAudio()\nsetTwoChannelAudio()'],
+  ['Projector','on()\noff()\nsetInput()\ntvMode()\nwideScreenMode()'],
+  ['Screen','up()\ndown()'],
+  ['TheaterLights','on()\noff()\ndim()'],
+  ['PopcornPopper','on()\noff()\npop()']
+];
+$('#components').innerHTML = COMPONENTS.map(([n, m]) => `<div class="vendor"><b>${n}</b>${m.replace(/\n/g, '<br>')}</div>`).join('');
+
+const BULLETS = [
+  'Reach for an Adapter when you want to use an existing class whose interface is not the one you need.',
+  'Reach for a Facade when you want to make a large interface, or a tangle of interfaces, simpler and more unified.',
+  'An Adapter changes an interface into the one a client expects.',
+  'A Facade decouples a client from a complex subsystem of components.',
+  'Writing an adapter can be quick or a lot of work; it depends on how big and complicated the target interface is.',
+  'A facade is built by composing it with the subsystem and delegating the real work to those components.',
+  'Adapters come in two forms: object adapters (composition) and class adapters (multiple inheritance).',
+  'A subsystem can have more than one facade, each aimed at a different kind of client.',
+  'Decorator wraps to add behavior, Adapter wraps to change the interface, Facade wraps a group of objects to simplify them.',
+  'Principle of Least Knowledge: only call methods on the object itself, its parameters, objects it creates and its components.'
+];
+$('#bullets').innerHTML = BULLETS.map(b => `<li>${esc(b)}</li>`).join('');
+
+/* ---------- Quizzes ---------- */
+const mkQuiz = (q, i, prefix) => `<div class="quiz-card" data-q="${prefix}${i}"><div class="quiz-q">${i + 1}. ${q.q}</div><div class="quiz-options">${
+  q.o.map((o, j) => `<button class="quiz-option" data-j="${j}">${'ABCD'[j]}) ${o}</button>`).join('')}</div><div class="quiz-explanation"></div></div>`;
+const QUICK_A = [{q:'In the duck and turkey example, which class is the adaptee?', o:['Duck','TurkeyAdapter','WildTurkey','DuckTestDrive'], a:2, e:['Duck is the target interface the client expects.','TurkeyAdapter is the adapter itself.','Correct! WildTurkey has the incompatible interface being adapted.','DuckTestDrive is the client.']}];
+const QUICK_F = [{q:'After you add HomeTheaterFacade, can a client still call amp.setVolume(11) directly?', o:['No, the facade makes the subsystem private','Yes, the subsystem classes stay available','Only through reflection','Only if the facade adds a getter for it'], a:1, e:['A facade simplifies; it does not lock the subsystem away.','Correct! The facade is an extra, easier path, not a wall.','No tricks needed: the classes are still ordinary public classes.','The client can hold its own reference to the amplifier.']}];
+const MASTER = [
+  {q:'An adapter\'s client is written against…', o:['The adaptee class','The target interface','The concrete adapter class','Both the target and the adaptee'], a:1, e:['If it knew the adaptee, it wouldn\'t need an adapter.','Correct! The client only sees the Target.','It holds the adapter, but only as a Target reference.','Client and adaptee stay decoupled.']},
+  {q:'Why does TurkeyAdapter.fly() call turkey.fly() five times?', o:['Java needs a loop in every adapter','Turkeys only fly short distances, so it makes up the difference','To slow the program down','So that quack() is called too'], a:1, e:['There is no such rule.','Correct! The adapter maps meaning, not just names.','Speed has nothing to do with it.','fly() and quack() are separate translations.']},
+  {q:'Why can\'t you write a class adapter in Java?', o:['Java has no interfaces','A class can\'t extend two classes in Java','Generics get in the way','Adapters must be final'], a:1, e:['Java has interfaces; that isn\'t the issue.','Correct! A class adapter subclasses both Target and Adaptee.','Generics are unrelated.','No such rule.']},
+  {q:'What is an advantage of an object adapter over a class adapter?', o:['It works with the adaptee and any of its subclasses','It uses fewer objects at runtime','It can override adaptee methods directly','It needs no delegation code'], a:0, e:['Correct! Composition accepts any subclass of the adaptee.','That\'s the class adapter\'s advantage.','That\'s also the class adapter\'s advantage.','Delegation is exactly what an object adapter writes.']},
+  {q:'What does EnumerationIterator.remove() do?', o:['Removes the element from the Vector','Silently does nothing','Throws UnsupportedOperationException','Calls nextElement()'], a:2, e:['An Enumeration has no way to remove.','Silently ignoring a request would hide bugs.','Correct! The Iterator contract allows this, so callers must be ready for it.','That would skip an element.']},
+  {q:'What is the intent of the Facade Pattern?', o:['Convert one interface into another','Add responsibilities to an object','Provide a simpler, unified interface to a subsystem','Make sure only one instance exists'], a:2, e:['That\'s Adapter.','That\'s Decorator.','Correct!','That\'s Singleton.']},
+  {q:'What really separates Adapter from Facade?', o:['How many classes they wrap','Their intent: convert versus simplify','Adapters can only wrap one object','Facades must wrap at least three classes'], a:1, e:['Either can wrap one class or many.','Correct! Ask why you are wrapping, not how much.','Adapters may wrap several adaptees.','No such rule.']},
+  {q:'Under the Principle of Least Knowledge, which is NOT a friend you may call?', o:['The object itself','An object passed in as a parameter','An object returned from another method call','A component held in an instance variable'], a:2, e:['Calling your own methods is fine.','Parameters are allowed.','Correct! That object is a stranger: someone else\'s internal part.','Components (HAS-A) are allowed.']},
+  {q:'What is a downside of following the Principle of Least Knowledge strictly?', o:['It forces multiple inheritance','More wrapper methods, more complexity and some runtime cost','It makes facades impossible','It breaks the Open-Closed Principle'], a:1, e:['It has nothing to do with inheritance.','Correct! It is a trade-off, which is why it isn\'t a "law".','Facades are one of its best tools.','The two principles get along fine.']},
+  {q:'How many facades can a subsystem have?', o:['Exactly one','One per subsystem class','As many as are useful','None, if its classes are public'], a:2, e:['Nothing limits it to one.','There is no such pairing.','Correct! Different clients may want different simplified views.','Public classes and facades coexist happily.']}
+];
+$('#quickA').innerHTML = QUICK_A.map((q, i) => mkQuiz(q, i, 'a')).join('').replace('1. ', '');
+$('#quickF').innerHTML = QUICK_F.map((q, i) => mkQuiz(q, i, 'f')).join('').replace('1. ', '');
+$('#masterQuiz').innerHTML = MASTER.map((q, i) => mkQuiz(q, i, 'm')).join('');
+
+const WHICH = [
+  {q:'Your code logs through your own <code>Logger.log(msg)</code>. The new monitoring vendor\'s SDK only offers <code>record(level, msg, timestamp)</code>.', a:0, e:'Adapter: the vendor class does the right job behind the wrong interface.'},
+  {q:'Onboarding needs calls to HR, payroll, IT accounts, badge access and email. You add one <code>onboard(employee)</code> method.', a:1, e:'Facade: one simple entry point over a whole subsystem.'},
+  {q:'Every call to a <code>DataSource</code> must be timed and logged, and callers must still see a <code>DataSource</code>.', a:2, e:'Decorator: same interface, extra responsibility.'},
+  {q:'A legacy report tool only accepts an <code>Enumeration</code>, but your data is in an <code>ArrayList</code>.', a:0, e:'Adapter: the IteratorEnumeration from Section 4.'},
+  {q:'A <code>GZIPOutputStream</code> wraps a file stream so writes are compressed; it is still an <code>OutputStream</code>.', a:2, e:'Decorator: the interface is unchanged, behavior is added.'},
+  {q:'A video library needs codec, buffer, audio-sync and subtitle classes. You expose just <code>play(file)</code> and <code>stop()</code>.', a:1, e:'Facade: a simpler, higher-level interface to many classes.'}
+];
+const PAT = ['Adapter','Facade','Decorator'];
+$('#which').innerHTML = WHICH.map((w, i) => `<div class="quiz-card" data-w="${i}"><div class="quiz-q" style="font-weight:500">${w.q}</div><div class="quiz-options">${PAT.map((p, j) => `<button class="quiz-option w-opt" data-j="${j}">${p}</button>`).join('')}</div><div class="quiz-explanation"></div></div>`).join('');
+$('#which').addEventListener('click', e => {
+  const b = e.target.closest('.w-opt'); if (!b || b.disabled) return;
+  const card = b.closest('.quiz-card'), w = WHICH[+card.dataset.w], j = +b.dataset.j;
+  card.querySelectorAll('.quiz-option').forEach(o => { o.disabled = true; if (+o.dataset.j === w.a) o.classList.add('correct'); });
+  if (j !== w.a) b.classList.add('wrong');
+  const ex = card.querySelector('.quiz-explanation'); ex.textContent = (j === w.a ? 'Correct! ' : 'Not quite. ') + w.e; ex.style.display = 'block';
+});
+
+let score = 0, answered = 0;
+document.addEventListener('click', e => {
+  const b = e.target.closest('.quiz-option'); if (!b || b.disabled || b.classList.contains('w-opt') || b.classList.contains('lk-opt')) return;
+  const card = b.closest('.quiz-card'); if (!card) return;
+  const id = card.dataset.q, kind = id[0];
+  const q = (kind === 'm' ? MASTER : kind === 'a' ? QUICK_A : QUICK_F)[+id.slice(1)], j = +b.dataset.j;
+  card.querySelectorAll('.quiz-option').forEach(o => { o.disabled = true; if (+o.dataset.j === q.a) o.classList.add('correct'); });
+  if (j !== q.a) b.classList.add('wrong');
+  const ex = card.querySelector('.quiz-explanation'); ex.textContent = q.e[j]; ex.style.display = 'block';
+  if (kind === 'm') { answered++; if (j === q.a) score++; $('#score').textContent = `Score: ${score} / ${MASTER.length}` + (answered === MASTER.length ? (score === MASTER.length ? ' · perfect!' : ' · review the sections you missed') : ''); }
+});
+
+/* ---------- Animations (one builder, two widgets) ---------- */
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const makeAnim = cfg => {
+  const p = cfg.prefix, host = $(cfg.root);
+  host.innerHTML = `<div class="anim-mode-bar"><label class="anim-mode-label" for="${p}Mode">Animation</label>
+    <select class="anim-mode-select" id="${p}Mode" aria-label="Choose animation type">${cfg.modes.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></div>
+    <svg class="anim-svg" id="${p}Svg" viewBox="0 0 720 ${cfg.h}" role="img" aria-label="${cfg.aria}"></svg>
+    <div class="anim-teach"><div class="anim-teach-meta"><span class="anim-phase" id="${p}Phase">Ready</span><span class="anim-step-num" id="${p}Num"></span></div>
+    <div class="anim-teach-title" id="${p}Title">See it in action</div><div class="anim-caption" id="${p}Cap"></div><div class="anim-code-hint" id="${p}Code"></div></div>
+    <div class="anim-controls"><button id="${p}Play">▶ Play animation</button><button class="secondary" id="${p}Pause" style="display:none" aria-pressed="false">❚❚ Pause</button>
+    <button class="secondary" id="${p}Replay" style="display:none">↻ Replay</button><div class="anim-step-dots" id="${p}Dots"></div></div>`;
+  const q = s => document.getElementById(p + s);
+  const svg = q('Svg');
+  svg.innerHTML = `<defs><marker id="${p}ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--muted)"/></marker></defs>` +
+    Object.entries(cfg.edges).map(([k, d]) => `<path class="anim-edge" id="${p}-e-${k}" d="${d}" marker-end="url(#${p}ah)"/>`).join('') +
+    Object.entries(cfg.boxes).map(([k, b]) => {
+      const small = b.h < 70, o = small ? [16, 33, 47] : [19, 42, 60];
+      return `<g><rect class="anim-box" id="${p}-b-${k}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="12"/>
+      <text class="anim-role" x="${b.x + 12}" y="${b.y + o[0]}">${b.role}</text>
+      <text class="anim-label" id="${p}-l-${k}" x="${b.x + 12}" y="${b.y + o[1]}"></text>
+      <text class="anim-sub" id="${p}-s-${k}" x="${b.x + 12}" y="${b.y + o[2]}"></text></g>`;
+    }).join('') +
+    `<g class="anim-packet" id="${p}-pkt"><circle r="7"/><text id="${p}-pktTxt" y="-12" text-anchor="middle"></text></g>`;
+  const pkt = document.getElementById(p + '-pkt');
+  let mode = cfg.modes[0][0], step = -1, timer = null, playing = false;
+  const setLabels = () => Object.keys(cfg.boxes).forEach(k => {
+    document.getElementById(`${p}-l-${k}`).textContent = cfg.labels[mode][k][0];
+    document.getElementById(`${p}-s-${k}`).textContent = cfg.labels[mode][k][1];
+  });
+  const dots = () => { q('Dots').innerHTML = cfg.steps[mode].map((_, i) => `<span class="${i <= step ? 'on' : ''}"></span>`).join(''); };
+  const movePacket = (edge, label, back) => {
+    const path = document.getElementById(`${p}-e-${edge}`), len = path.getTotalLength();
+    document.getElementById(p + '-pktTxt').textContent = label; pkt.style.opacity = 1;
+    const t0 = performance.now(), dur = reduce ? 1 : 900;
+    const tick = now => {
+      const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+      const pt = path.getPointAtLength(len * (back ? 1 - e : e));
+      pkt.setAttribute('transform', `translate(${pt.x},${pt.y})`);
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  const clear = () => {
+    svg.querySelectorAll('.anim-box').forEach(b => b.classList.remove('active', 'made'));
+    svg.querySelectorAll('.anim-edge').forEach(e => e.classList.remove('flash'));
+  };
+  const render = () => {
+    const s = cfg.steps[mode][step];
+    clear();
+    cfg.steps[mode].slice(0, step + 1).forEach(x => (x.made || []).forEach(m => document.getElementById(`${p}-b-${m}`).classList.add('made')));
+    s.box.forEach(b => document.getElementById(`${p}-b-${b}`).classList.add('active'));
+    document.getElementById(`${p}-e-${s.edge}`).classList.add('flash');
+    movePacket(s.edge, s.pkt, s.back);
+    q('Phase').textContent = s.phase;
+    q('Num').textContent = `Step ${step + 1} of ${cfg.steps[mode].length}`;
+    q('Title').textContent = s.title;
+    q('Cap').textContent = s.cap;
+    q('Code').textContent = 'In code: ' + s.code;
+    dots();
+  };
+  const show = (a, b, c) => { q('Play').style.display = a; q('Pause').style.display = b; q('Replay').style.display = c; };
+  const reset = () => {
+    clearInterval(timer); playing = false; step = -1; pkt.style.opacity = 0; clear();
+    q('Phase').textContent = 'Ready'; q('Num').textContent = '';
+    q('Title').textContent = 'See it in action';
+    q('Cap').textContent = 'Press Play. Watch the highlighted box, read the role labels, then the "In code" line.';
+    q('Code').textContent = '';
+    show('', 'none', 'none'); setLabels(); dots();
+  };
+  const advance = () => {
+    if (step >= cfg.steps[mode].length - 1) { clearInterval(timer); playing = false; show('none', 'none', ''); return; }
+    step++; render();
+    if (step === cfg.steps[mode].length - 1) advance();
+  };
+  const play = () => {
+    playing = true; show('none', '', 'none'); q('Pause').textContent = '❚❚ Pause'; q('Pause').setAttribute('aria-pressed', 'false');
+    if (step < 0) advance();
+    clearInterval(timer); timer = setInterval(advance, 2800);
+  };
+  q('Play').addEventListener('click', play);
+  q('Pause').addEventListener('click', () => {
+    if (playing) { clearInterval(timer); playing = false; q('Pause').textContent = '▶ Resume'; q('Pause').setAttribute('aria-pressed', 'true'); }
+    else play();
+  });
+  q('Replay').addEventListener('click', () => { reset(); play(); });
+  q('Mode').addEventListener('change', e => { mode = e.target.value; reset(); });
+  reset();
+};
+
+const mid = (b) => b.y + b.h / 2;
+const AB = {client:{x:20, y:40, w:165, h:74, role:'Client'}, adapter:{x:277, y:40, w:165, h:74, role:'Adapter (is a Target)'}, adaptee:{x:535, y:40, w:165, h:74, role:'Adaptee'}};
+makeAnim({
+  root: '#animA', prefix: 'aA', h: 150, aria: 'Client, Adapter and Adaptee boxes with calls moving between them',
+  modes: [['story','Real-life problem & solution (the travel plug)'],['structure','Structure walkthrough (TurkeyAdapter)']],
+  boxes: AB,
+  edges: {
+    e1: `M${AB.client.x + AB.client.w} ${mid(AB.client)} L${AB.adapter.x} ${mid(AB.adapter)}`,
+    e2: `M${AB.adapter.x + AB.adapter.w} ${mid(AB.adapter)} L${AB.adaptee.x} ${mid(AB.adaptee)}`
+  },
+  labels: {
+    story: {client:['US laptop','flat US prongs'], adapter:['Travel adapter','US in, UK out'], adaptee:['UK wall socket','three square pins']},
+    structure: {client:['testDuck()','expects a Duck'], adapter:['TurkeyAdapter','implements Duck'], adaptee:['WildTurkey','gobble(), fly()']}
+  },
+  steps: {
+    story: [
+      {box:['client','adapter'], edge:'e1', pkt:'plug in', phase:'Request', title:'The laptop plugs into a shape it knows', cap:'The laptop only knows the US plug. It pushes its prongs into the US-shaped face of the adapter.', code:'adapter.supplyPower();   // the Target interface'},
+      {box:['adapter','adaptee'], edge:'e2', pkt:'UK pins', phase:'Translate', title:'The adapter talks to the wall in its language', cap:'The other face of the adapter has the three pins the British socket expects. This is where the conversion happens.', code:'socket.deliverCurrent();   // the Adaptee interface'},
+      {box:['adaptee','adapter'], edge:'e2', back:true, pkt:'230 V', made:['adaptee'], phase:'Respond', title:'The socket does the real work', cap:'Power comes from the socket exactly as it always has. Nobody rewired the wall.', code:'return current;'},
+      {box:['adapter','client'], edge:'e1', back:true, pkt:'power', made:['adaptee','adapter','client'], phase:'Done', title:'The laptop charges, none the wiser', cap:'Neither the laptop nor the wall changed. All knowledge about both shapes lives in the adapter.', code:'laptop.charge(power);'}
+    ],
+    structure: [
+      {box:['client','adapter'], edge:'e1', pkt:'quack()', phase:'Request', title:'The client calls quack()', cap:'testDuck() holds a Duck reference. It has no idea the object is a TurkeyAdapter.', code:'duck.quack();'},
+      {box:['adapter','adaptee'], edge:'e2', pkt:'gobble()', made:['adaptee'], phase:'Translate', title:'quack() becomes gobble()', cap:'The adapter maps the target method onto the adaptee method with the same meaning.', code:'turkey.gobble();   // "Gobble gobble"'},
+      {box:['client','adapter'], edge:'e1', pkt:'fly()', phase:'Request', title:'The client calls fly()', cap:'Same client, same Duck interface. Nothing special on this side.', code:'duck.fly();'},
+      {box:['adapter','adaptee'], edge:'e2', pkt:'fly() ×5', made:['adaptee','adapter'], phase:'Translate', title:'One duck flight = five turkey hops', cap:'Here the adapter does more than rename: it calls the turkey five times to match what a duck would do.', code:'for (int i = 0; i < 5; i++) turkey.fly();'},
+      {box:['adapter','client'], edge:'e1', back:true, pkt:'done', made:['adaptee','adapter','client'], phase:'Done', title:'The client finishes, still believing it has a duck', cap:'Client and adaptee never met. Swap in a different adapter and testDuck() stays exactly the same.', code:'testDuck(new TurkeyAdapter(turkey));'}
+    ]
+  }
+});
+
+const FB = {
+  client:{x:15, y:128, w:150, h:74, role:'Client'},
+  facade:{x:225, y:128, w:180, h:74, role:'Facade'},
+  s1:{x:500, y:8, w:205, h:54, role:'Subsystem'}, s2:{x:500, y:72, w:205, h:54, role:'Subsystem'}, s3:{x:500, y:136, w:205, h:54, role:'Subsystem'},
+  s4:{x:500, y:200, w:205, h:54, role:'Subsystem'}, s5:{x:500, y:264, w:205, h:54, role:'Subsystem'}
+};
+const fEdge = k => `M${FB.facade.x + FB.facade.w} ${mid(FB.facade)} C ${FB.facade.x + FB.facade.w + 50} ${mid(FB.facade)}, ${FB[k].x - 50} ${mid(FB[k])}, ${FB[k].x} ${mid(FB[k])}`;
+makeAnim({
+  root: '#animF', prefix: 'aF', h: 326, aria: 'A client calls one facade method, and the facade calls five subsystem components in turn',
+  modes: [['story','Real-life problem & solution (the hotel concierge)'],['structure','Structure walkthrough (watchMovie)']],
+  boxes: FB,
+  edges: {
+    c: `M${FB.client.x + FB.client.w} ${mid(FB.client)} L${FB.facade.x} ${mid(FB.facade)}`,
+    s1: fEdge('s1'), s2: fEdge('s2'), s3: fEdge('s3'), s4: fEdge('s4'), s5: fEdge('s5')
+  },
+  labels: {
+    story: {client:['Hotel guest','"plan my evening"'], facade:['Concierge','one point of contact'], s1:['Restaurant','table for two'], s2:['Florist','roses to the room'], s3:['Taxi company','pick-up at 7 pm'], s4:['Theatre box office','two seats'], s5:['Babysitter','8 pm to midnight']},
+    structure: {client:['TestDrive','one friend'], facade:['HomeTheaterFacade','watchMovie(movie)'], s1:['PopcornPopper','on(), pop()'], s2:['TheaterLights','dim(10)'], s3:['Screen + Projector','down(), on(), wide'], s4:['Amplifier','on, input, surround, 5'], s5:['StreamingPlayer','on(), play(movie)']}
+  },
+  steps: {
+    story: [
+      {box:['client','facade'], edge:'c', pkt:'evening()', phase:'Request', title:'The guest makes one request', cap:'The guest doesn\'t phone five businesses. They ask the concierge for "a nice evening".', code:'concierge.planEvening(guest);'},
+      {box:['facade','s1'], edge:'s1', pkt:'book', made:['s1'], phase:'Delegate', title:'Concierge books the restaurant', cap:'The concierge knows which restaurant, what time, and how to call them.', code:'restaurant.reserve(2, "19:30");'},
+      {box:['facade','s2'], edge:'s2', pkt:'order', made:['s2'], phase:'Delegate', title:'Flowers ordered', cap:'Another supplier with a completely different way of taking orders.', code:'florist.deliver("roses", room);'},
+      {box:['facade','s3'], edge:'s3', pkt:'7 pm', made:['s3'], phase:'Delegate', title:'Taxi arranged', cap:'Order matters: the taxi must come after the dinner time is fixed.', code:'taxi.pickUp(hotel, "19:00");'},
+      {box:['facade','s4'], edge:'s4', pkt:'seats', made:['s4'], phase:'Delegate', title:'Theatre seats reserved', cap:'Each business keeps its own process. The concierge just knows them all.', code:'boxOffice.hold(2);'},
+      {box:['facade','s5'], edge:'s5', pkt:'sitter', made:['s5'], phase:'Delegate', title:'Babysitter booked', cap:'The guest can still phone the babysitter directly if they want; the concierge doesn\'t stop them.', code:'sitter.book("20:00", "00:00");'},
+      {box:['facade','client'], edge:'c', back:true, pkt:'all set', made:['s1','s2','s3','s4','s5','facade','client'], phase:'Done', title:'"Your evening is arranged"', cap:'One request in, one answer out. The guest knew one person instead of five businesses.', code:'// guest only ever talked to the concierge'}
+    ],
+    structure: [
+      {box:['client','facade'], edge:'c', pkt:'watchMovie()', phase:'Request', title:'The client calls one method', cap:'The client\'s only friend is the facade. It passes the movie title and nothing else.', code:'homeTheater.watchMovie("Raiders of the Lost Ark");'},
+      {box:['facade','s1'], edge:'s1', pkt:'on, pop', made:['s1'], phase:'Delegate', title:'Popcorn first', cap:'The facade knows the popper must be switched on before it can pop.', code:'popper.on(); popper.pop();'},
+      {box:['facade','s2'], edge:'s2', pkt:'dim(10)', made:['s2'], phase:'Delegate', title:'Lights down', cap:'Each task is still done by the component that owns it.', code:'lights.dim(10);'},
+      {box:['facade','s3'], edge:'s3', pkt:'down, on', made:['s3'], phase:'Delegate', title:'Screen and projector', cap:'Four calls on two classes, in the right order.', code:'screen.down(); projector.on(); projector.setInput(player); projector.wideScreenMode();'},
+      {box:['facade','s4'], edge:'s4', pkt:'surround', made:['s4'], phase:'Delegate', title:'Sound system', cap:'Input, surround mode and volume: details the client never has to learn.', code:'amp.on(); amp.setStreamingPlayer(player); amp.setSurroundSound(); amp.setVolume(5);'},
+      {box:['facade','s5'], edge:'s5', pkt:'play()', made:['s5'], phase:'Delegate', title:'Roll the film', cap:'The last step of thirteen. The client wrote none of them.', code:'player.on(); player.play(movie);'},
+      {box:['facade','client'], edge:'c', back:true, pkt:'showtime', made:['s1','s2','s3','s4','s5','facade','client'], phase:'Done', title:'Showtime', cap:'Thirteen subsystem calls, one client call. Upgrade the amplifier and only the facade changes.', code:'// later: homeTheater.endMovie();'}
+    ]
+  }
+});
+
+/* ---------- Shared console helper ---------- */
+const makeLog = sel => {
+  const out = [];
+  const log = (t, cls = '') => {
+    out.push(`<div class="${cls}">${esc(t)}</div>`); if (out.length > 160) out.shift();
+    const c = $(sel); c.innerHTML = out.join(''); c.scrollTop = c.scrollHeight;
+  };
+  log.clear = () => { out.length = 0; $(sel).innerHTML = ''; };
+  return log;
+};
+
+/* ---------- Adapter lab ---------- */
+const TARGETS = {
+  Duck: {v:'duck', m:['quack','fly']},
+  Turkey: {v:'turkey', m:['gobble','fly']},
+  Iterator: {v:'it', m:['hasNext','next','remove']},
+  Enumeration: {v:'en', m:['hasMoreElements','nextElement']}
+};
+const START_ITEMS = ['Strategy', 'Observer', 'Decorator', 'Factory'];
+const AD = {
+  mallard: {label:'MallardDuck', iface:'Duck', v:'duck', m:['quack','fly']},
+  turkey: {label:'WildTurkey', iface:'Turkey', v:'turkey', m:['gobble','fly']},
+  vector: {label:'vector.elements()', iface:'Enumeration', v:'enumeration', m:['hasMoreElements','nextElement'], coll:true},
+  list: {label:'list.iterator()', iface:'Iterator', v:'iterator', m:['hasNext','next','remove'], coll:true}
+};
+const lab = {items: [...START_ITEMS], idx: 0, canRemove: false, flights: 0};
+class JavaError extends Error {}
+// What each adaptee method really does
+const run = (key, m) => {
+  const out = [];
+  let ret;
+  if (m === 'quack') out.push('Quack');
+  else if (m === 'gobble') out.push('Gobble gobble');
+  else if (m === 'fly') out.push(key === 'mallard' ? "I'm flying" : "I'm flying a short distance");
+  else if (m === 'hasMoreElements' || m === 'hasNext') ret = lab.idx < lab.items.length;
+  else if (m === 'nextElement' || m === 'next') {
+    if (lab.idx >= lab.items.length) throw new JavaError('NoSuchElementException');
+    ret = '"' + lab.items[lab.idx++] + '"'; lab.canRemove = true;
+  } else if (m === 'remove') {
+    if (!lab.canRemove) throw new JavaError('IllegalStateException: call next() first');
+    const gone = lab.items.splice(--lab.idx, 1)[0]; lab.canRemove = false;
+    out.push(`(removed "${gone}" from the list)`);
+  }
+  return {out, ret};
+};
+// Adapters: rows describe the mapping; impl does the translation through ctx.call()
+const ADAPTERS = {
+  'Duck|Turkey': {name:'TurkeyAdapter', code:'turkeyAdapter', rows:{quack:'turkey.gobble()', fly:'turkey.fly() × 5'},
+    impl:{quack: c => c.call('gobble'), fly: c => { for (let i = 0; i < 5; i++) c.call('fly'); }}},
+  'Turkey|Duck': {name:'DuckAdapter', code:'duckAdapter', rows:{gobble:'duck.quack()', fly:'duck.fly() on every 5th call'},
+    impl:{gobble: c => c.call('quack'), fly: c => { lab.flights++; if (lab.flights % 5 === 0) c.call('fly'); else c.note(`flight request ${lab.flights % 5} of 5: the duck rests`); }}},
+  'Iterator|Enumeration': {name:'EnumerationIterator', code:'enumIter', rows:{hasNext:'enumeration.hasMoreElements()', next:'enumeration.nextElement()', remove:'throw UnsupportedOperationException'}, bad:['remove'],
+    impl:{hasNext: c => c.call('hasMoreElements'), next: c => c.call('nextElement'), remove: () => { throw new JavaError('UnsupportedOperationException'); }}},
+  'Enumeration|Iterator': {name:'IteratorEnumeration', code:'iterEnum', rows:{hasMoreElements:'iterator.hasNext()', nextElement:'iterator.next()'},
+    impl:{hasMoreElements: c => c.call('hasNext'), nextElement: c => c.call('next')}}
+};
+const WHY_NOT = {
+  bird: 'A bird flies and makes noise; a collection hands out elements. No method on one side means anything on the other, so an "adapter" would just be invented behavior. Adapters convert between interfaces that serve the same purpose.'
+};
+const adT = $('#adTarget'), adA = $('#adAdaptee');
+adT.innerHTML = Object.keys(TARGETS).map(k => `<option value="${k}">${k}</option>`).join('');
+adA.innerHTML = Object.entries(AD).map(([k, a]) => `<option value="${k}">${a.label}  (a ${a.iface})</option>`).join('');
+adT.value = 'Duck'; adA.value = 'turkey';
+const adLog = makeLog('#adConsole');
+const current = () => {
+  const t = adT.value, a = AD[adA.value], key = `${t}|${a.iface}`;
+  if (t === a.iface) return {kind:'direct', name:'No adapter needed', rows:Object.fromEntries(TARGETS[t].m.map(m => [m, `${a.v}.${m}()`]))};
+  if (ADAPTERS[key]) return {kind:'adapter', ...ADAPTERS[key]};
+  return {kind:'none', name:'No sensible adapter', rows:{}};
+};
+const flashEl = el => { if (!el) return; el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 650); };
+const drawAdapter = () => {
+  const t = adT.value, a = AD[adA.value], ad = current(), tm = TARGETS[t].m;
+  $('#adClient').innerHTML = `<div class="pk">Client · Target</div><div class="pn">${t}</div><div class="pi">${t} ${TARGETS[t].v} = …</div>` +
+    tm.map(m => `<button class="mbtn" data-m="${m}" ${ad.kind === 'none' ? 'disabled' : ''}>${TARGETS[t].v}.${m}()</button>`).join('');
+  const col = $('#adAdapter');
+  col.className = 'pcol adapter' + (ad.kind === 'direct' ? ' none' : ad.kind === 'none' ? ' bad' : '');
+  col.innerHTML = `<div class="pk">${ad.kind === 'adapter' ? 'Adapter · implements ' + t : ad.kind === 'direct' ? 'Direct call' : 'Mismatch'}</div><div class="pn">${ad.name}</div>` +
+    (ad.kind === 'none' ? `<div class="pi">${t} ≠ ${a.iface}</div>` :
+      tm.map(m => `<div class="mrow ${(ad.bad || []).includes(m) ? 'x' : ''}" data-row="${m}"><b>${m}()</b> → <i>${esc(ad.rows[m])}</i></div>`).join(''));
+  $('#adObj').innerHTML = `<div class="pk">Adaptee · ${a.iface}</div><div class="pn">${a.label}</div><div class="pi">${a.iface} ${a.v}</div>` +
+    a.m.map(m => `<span class="mchip" data-chip="${m}">${m}()</span>`).join('') +
+    (a.coll ? `<div class="pstate">${lab.items.length ? lab.items.map((x, i) => i === lab.idx ? `<span class="cur">▸${esc(x)}</span>` : i < lab.idx ? `<s>${esc(x)}</s>` : esc(x)).join(', ') : '(empty)'}${lab.idx >= lab.items.length && lab.items.length ? ' <span class="cur">▸end</span>' : ''}</div>` : '');
+  const verdict = {
+    direct: `The object already implements <code>${t}</code>, so the client can use it as is. Adapters are only for mismatched interfaces.`,
+    none: WHY_NOT.bird,
+    adapter: ad.name === 'EnumerationIterator' ? 'Two methods map straight across. <code>remove()</code> has no partner, so the adapter throws. Try it.' :
+      ad.name === 'DuckAdapter' ? 'Gobble maps to quack. A duck flies far, so this adapter only flies on every fifth request.' :
+      ad.name === 'TurkeyAdapter' ? 'Quack maps to gobble, and one fly() becomes five short turkey hops.' : 'A clean one-to-one mapping: nothing is left over.'
+  }[ad.kind];
+  $('#adVerdict').innerHTML = verdict;
+  $('#adCodeTitle').textContent = ad.kind === 'adapter' ? ad.name + '.java' : ad.kind === 'direct' ? 'No adapter class' : 'Why there is no class here';
+  $('#adCode').innerHTML = hl(ad.kind === 'adapter' ? CODE[ad.code] :
+    ad.kind === 'direct' ? `// ${a.label} already IS-A ${t}.\n${t} ${TARGETS[t].v} = ${a.v};      // just pass it in\n${TARGETS[t].v}.${tm[0]}();` :
+    `// Target ${t}: ${TARGETS[t].m.join('(), ')}()\n// Adaptee ${a.iface}: ${a.m.join('(), ')}()\n// No method has a matching meaning, so any mapping would be made up.\n// An adapter converts an interface; it can't invent a purpose.`, 'java');
+};
+const adCall = m => {
+  const t = adT.value, key = adA.value, a = AD[key], ad = current();
+  adLog(`> client: ${TARGETS[t].v}.${m}()`, 'm');
+  flashEl(document.querySelector(`[data-row="${m}"]`));
+  const ctx = {
+    call: am => {
+      adLog(`    ${ad.kind === 'adapter' ? ad.name + '.' + m + '() → ' : ''}${a.v}.${am}()`, 'u');
+      flashEl(document.querySelector(`[data-chip="${am}"]`));
+      const r = run(key, am);
+      r.out.forEach(o => adLog('    ' + o));
+      return r.ret;
+    },
+    note: txt => adLog('    ' + txt)
+  };
+  try {
+    const ret = ad.kind === 'direct' ? ctx.call(m) : ad.impl[m](ctx);
+    if (ret !== undefined) adLog(`  ← returns ${ret}`);
+    return ret;
+  } catch (err) {
+    if (!(err instanceof JavaError)) throw err;
+    adLog(`  ✗ throws ${err.message}`, 'e');
+    return null;
+  } finally { drawAdapterState(); }
+};
+const drawAdapterState = () => {
+  const ps = $('#adObj .pstate');
+  if (!ps) return;
+  ps.innerHTML = lab.items.length ? lab.items.map((x, i) => i === lab.idx ? `<span class="cur">▸${esc(x)}</span>` : i < lab.idx ? `<s>${esc(x)}</s>` : esc(x)).join(', ') + (lab.idx >= lab.items.length ? ' <span class="cur">▸end</span>' : '') : '(empty)';
+};
+const resetLabState = () => { lab.items = [...START_ITEMS]; lab.idx = 0; lab.canRemove = false; lab.flights = 0; };
+const onPick = () => { resetLabState(); drawAdapter(); adLog.clear(); const ad = current(); adLog(ad.kind === 'none' ? `${adT.value} and ${AD[adA.value].iface} can't be adapted sensibly.` : `Client wired to ${ad.kind === 'adapter' ? 'new ' + ad.name + '(' + AD[adA.value].v + ')' : AD[adA.value].label}. Press a method.`); };
+adT.addEventListener('change', onPick);
+adA.addEventListener('change', onPick);
+$('#adClient').addEventListener('click', e => { const b = e.target.closest('.mbtn'); if (b && !b.disabled) adCall(b.dataset.m); });
+$('#adReset').addEventListener('click', onPick);
+$('#adRoutine').addEventListener('click', () => {
+  const t = adT.value, ad = current();
+  if (ad.kind === 'none') { adLog('The client cannot run: no adapter fits.', 'e'); return; }
+  adLog(`--- client routine for ${t} ---`, 'm');
+  if (t === 'Duck') { adCall('quack'); adCall('fly'); }
+  else if (t === 'Turkey') { adCall('gobble'); for (let i = 0; i < 5; i++) adCall('fly'); }
+  else {
+    const [has, nxt] = t === 'Iterator' ? ['hasNext', 'next'] : ['hasMoreElements', 'nextElement'];
+    let guard = 0;
+    while (adCall(has) === true && guard++ < 12) adCall(nxt);
+  }
+});
+onPick();
+
+/* ---------- Home theater lab ---------- */
+const thLog = makeLog('#thConsole');
+const blank = () => ({popper:{on:false, popping:false}, lights:{level:100}, screen:{down:false}, projector:{on:false, input:null, wide:false},
+  amp:{on:false, src:null, surround:false, vol:0}, tuner:{on:false, freq:null}, player:{on:false, playing:null}});
+let TH = blank();
+const CLS = {popper:'PopcornPopper', lights:'TheaterLights', screen:'Screen', projector:'Projector', amp:'Amplifier', tuner:'Tuner', player:'StreamingPlayer'};
+const NAMES = {popper:'Popcorn Popper', lights:'Theater Ceiling Lights', screen:'Theater Screen', projector:'Projector', amp:'Amplifier', tuner:'AM/FM Tuner', player:'Streaming Player'};
+const movie = () => ($('#movie').value.trim() || 'Untitled');
+const W = (msg) => ({msg, warn:true});
+const OPS = {
+  'popper.on': () => { TH.popper.on = true; return 'Popcorn Popper on'; },
+  'popper.off': () => { TH.popper.on = false; TH.popper.popping = false; return 'Popcorn Popper off'; },
+  'popper.pop': () => TH.popper.on ? (TH.popper.popping = true, 'Popcorn Popper popping popcorn!') : W('Popcorn Popper is off. Nothing pops.'),
+  'lights.dim': () => { TH.lights.level = 10; return 'Theater Ceiling Lights dimming to 10%'; },
+  'lights.on': () => { TH.lights.level = 100; return 'Theater Ceiling Lights on'; },
+  'screen.down': () => { TH.screen.down = true; return 'Theater Screen going down'; },
+  'screen.up': () => { TH.screen.down = false; return 'Theater Screen going up'; },
+  'projector.on': () => { TH.projector.on = true; return 'Projector on'; },
+  'projector.off': () => { TH.projector = {on:false, input:null, wide:false}; return 'Projector off'; },
+  'projector.setInput': () => TH.projector.on ? (TH.projector.input = 'player', 'Projector input set to Streaming Player') : W('Projector is off. Input not set.'),
+  'projector.wideScreenMode': () => TH.projector.on ? (TH.projector.wide = true, 'Projector in widescreen mode (16x9 aspect ratio)') : W('Projector is off. Mode not set.'),
+  'amp.on': () => { TH.amp.on = true; return 'Amplifier on'; },
+  'amp.off': () => { TH.amp = {on:false, src:null, surround:false, vol:0}; return 'Amplifier off'; },
+  'amp.setStreamingPlayer': () => TH.amp.on ? (TH.amp.src = 'player', 'Amplifier setting Streaming player to Streaming Player') : W('Amplifier is off. Input not set.'),
+  'amp.setSurroundSound': () => TH.amp.on ? (TH.amp.surround = true, 'Amplifier surround sound on (5 speakers, 1 subwoofer)') : W('Amplifier is off. Surround not set.'),
+  'amp.setVolume': () => TH.amp.on ? (TH.amp.vol = 5, 'Amplifier setting volume to 5') : W('Amplifier is off. Volume not set.'),
+  'amp.setTuner': () => TH.amp.on ? (TH.amp.src = 'tuner', 'Amplifier setting tuner to AM/FM Tuner') : W('Amplifier is off. Input not set.'),
+  'tuner.on': () => { TH.tuner.on = true; return 'AM/FM Tuner on'; },
+  'tuner.off': () => { TH.tuner = {on:false, freq:null}; return 'AM/FM Tuner off'; },
+  'tuner.setFrequency': () => TH.tuner.on ? (TH.tuner.freq = 98.6, 'AM/FM Tuner setting FM frequency to 98.6') : W('Tuner is off. Frequency not set.'),
+  'player.on': () => { TH.player.on = true; return 'Streaming Player on'; },
+  'player.play': () => TH.player.on ? (TH.player.playing = movie(), `Streaming Player playing "${movie()}"`) : W('Streaming Player is off. Nothing plays.'),
+  'player.stop': () => { const was = TH.player.playing; TH.player.playing = null; return was ? `Streaming Player stopped "${was}"` : 'Streaming Player stopped'; },
+  'player.off': () => { TH.player = {on:false, playing:null}; return 'Streaming Player off'; }
+};
+const ARGS = {'lights.dim':'10', 'projector.setInput':'player', 'amp.setStreamingPlayer':'player', 'amp.setVolume':'5', 'amp.setTuner':'tuner', 'tuner.setFrequency':'98.6', 'player.play':'movie'};
+const HARD = ['popper.on','popper.pop','lights.dim','screen.down','projector.on','projector.setInput','projector.wideScreenMode','amp.on','amp.setStreamingPlayer','amp.setSurroundSound','amp.setVolume','player.on','player.play'];
+const SEQ = {
+  watchMovie: {intro:() => 'Get ready to watch a movie...', ops:HARD},
+  endMovie: {intro:() => 'Shutting movie theater down...', ops:['popper.off','lights.on','screen.up','projector.off','amp.off','player.stop','player.off']},
+  listenToRadio: {intro:() => 'Tuning in the radio...', ops:['tuner.on','tuner.setFrequency','amp.on','amp.setVolume','amp.setTuner']},
+  endRadio: {intro:() => 'Shutting down the radio...', ops:['tuner.off','amp.off']}
+};
+let thMode = 'hand', clientCalls = 0, subCalls = 0, known = new Set(), busy = false;
+const sig = k => `${k}(${ARGS[k] || ''})`;
+const drawTheater = () => {
+  const d = TH, rows = [
+    ['popper', d.popper.on, d.popper.popping ? 'On · popping' : d.popper.on ? 'On' : 'Off'],
+    ['lights', d.lights.level < 100, d.lights.level < 100 ? `Dimmed to ${d.lights.level}%` : 'Full brightness'],
+    ['screen', d.screen.down, d.screen.down ? 'Down' : 'Up'],
+    ['projector', d.projector.on, d.projector.on ? ['On', d.projector.input ? 'input: player' : 'no input', d.projector.wide ? '16x9' : ''].filter(Boolean).join(' · ') : 'Off'],
+    ['amp', d.amp.on, d.amp.on ? ['On', d.amp.src || 'no input', d.amp.surround ? 'surround' : '', d.amp.vol ? 'vol ' + d.amp.vol : ''].filter(Boolean).join(' · ') : 'Off'],
+    ['tuner', d.tuner.on, d.tuner.on ? (d.tuner.freq ? `FM ${d.tuner.freq}` : 'On') : 'Off'],
+    ['player', d.player.on, d.player.playing ? `Playing "${d.player.playing}"` : d.player.on ? 'On' : 'Off']
+  ];
+  $('#theater').innerHTML = rows.map(([k, live, txt]) => `<div class="device ${live ? 'live' : ''}" id="th-${k}"><div class="dn">${NAMES[k]}</div><div class="dc">${CLS[k]}</div><div class="ds"><i></i>${esc(txt)}</div></div>`).join('');
+  $('#cCalls').textContent = clientCalls; $('#cClasses').textContent = known.size; $('#cSub').textContent = subCalls;
+  const ok = d.popper.popping && d.lights.level === 10 && d.screen.down && d.projector.on && d.projector.input && d.projector.wide && d.amp.on && d.amp.src === 'player' && d.amp.surround && d.amp.vol === 5 && d.player.playing;
+  const radio = d.tuner.on && d.tuner.freq && d.amp.on && d.amp.src === 'tuner';
+  const r = $('#ready');
+  r.classList.toggle('on', !!(ok || radio));
+  r.textContent = ok ? `Showtime: "${d.player.playing}" is playing. The client made ${clientCalls} call${clientCalls === 1 ? '' : 's'} and had to know ${known.size} class${known.size === 1 ? '' : 'es'}.`
+    : radio ? `Radio on FM ${d.tuner.freq}. The client made ${clientCalls} call${clientCalls === 1 ? '' : 's'}.` : 'Movie not ready yet.';
+};
+const doOp = k => {
+  const res = OPS[k]();
+  const [obj] = k.split('.');
+  subCalls++;
+  thLog(`    ${sig(k)}`, 'u');
+  if (typeof res === 'object') thLog(`    ⚠ ${res.msg}`, 'e'); else thLog('    ' + res);
+  drawTheater();
+  const el = document.getElementById('th-' + obj); if (el) { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 450); }
+};
+$('#hwList').innerHTML = HARD.map((k, i) => `<button class="hw" data-k="${k}"><span class="n">${i + 1}</span><span>${sig(k)};</span></button>`).join('');
+$('#hwList').addEventListener('click', e => {
+  const b = e.target.closest('.hw'); if (!b) return;
+  const k = b.dataset.k;
+  clientCalls++; known.add(CLS[k.split('.')[0]]);
+  thLog(`> client: ${sig(k)}`, 'm');
+  b.classList.add('done');
+  doOp(k);
+});
+const facadeBtns = document.querySelectorAll('.fbtn');
+facadeBtns.forEach(b => b.addEventListener('click', () => {
+  if (busy) return;
+  const f = b.dataset.f, seq = SEQ[f];
+  clientCalls++; known.add('HomeTheaterFacade');
+  thLog(`> client: homeTheater.${f}(${f === 'watchMovie' ? '"' + movie() + '"' : f === 'listenToRadio' ? '98.6' : ''})`, 'm');
+  thLog('  ' + seq.intro());
+  drawTheater();
+  busy = true; facadeBtns.forEach(x => x.disabled = true);
+  let i = 0;
+  const next = () => {
+    if (i >= seq.ops.length) { busy = false; facadeBtns.forEach(x => x.disabled = false); thLog(`  ← ${f}() returned after ${seq.ops.length} subsystem calls`); return; }
+    doOp(seq.ops[i++]);
+    setTimeout(next, reduce ? 0 : 160);
+  };
+  next();
+}));
+const resetTheater = msg => {
+  TH = blank(); clientCalls = 0; subCalls = 0; known = new Set(); busy = false;
+  facadeBtns.forEach(x => x.disabled = false);
+  document.querySelectorAll('.hw').forEach(b => b.classList.remove('done'));
+  thLog.clear(); thLog(msg); drawTheater();
+};
+const setThMode = m => {
+  thMode = m;
+  $('#modeHand').setAttribute('aria-pressed', m === 'hand');
+  $('#modeFacade').setAttribute('aria-pressed', m === 'facade');
+  $('#handPanel').style.display = m === 'hand' ? '' : 'none';
+  $('#facadePanel').style.display = m === 'facade' ? '' : 'none';
+  resetTheater(m === 'hand' ? 'Hand mode: your client code holds all seven components. Press the calls to start a movie.' : 'Facade mode: your client holds one HomeTheaterFacade. Press watchMovie().');
+};
+$('#modeHand').addEventListener('click', () => setThMode('hand'));
+$('#modeFacade').addEventListener('click', () => setThMode('facade'));
+$('#thReset').addEventListener('click', () => setThMode(thMode));
+setThMode('hand');
+
+/* ---------- Least Knowledge checker ---------- */
+const LK_OPTS = ['Follows it', 'Violates it', 'Follows the letter, not the spirit'];
+const LK = [
+  {t:'House · chained call', code:`public class House {
+    WeatherStation station;
+
+    public float getTemp() {
+        return station.getThermometer().getTemperature();
+    }
+}`, a:1, ex:'getThermometer() is fine (station is a component), but getTemperature() is called on the object it returned. House now depends on Thermometer too.',
+   calls:[['station.getThermometer()','component (instance variable)',1],['….getTemperature()','object returned by another call: a stranger',0]], friends:[['WeatherStation',1],['Thermometer',0]]},
+  {t:'House · ask the station', code:`public class House {
+    WeatherStation station;
+
+    public float getTemp() {
+        return station.getTemperature();
+    }
+}`, a:0, ex:'House talks only to its component. WeatherStation hides how it measures temperature.',
+   calls:[['station.getTemperature()','component (instance variable)',1]], friends:[['WeatherStation',1]]},
+  {t:'House · helper loophole', code:`public class House {
+    WeatherStation station;
+
+    public float getTemp() {
+        Thermometer t = station.getThermometer();
+        return getTempHelper(t);
+    }
+
+    public float getTempHelper(Thermometer t) {
+        return t.getTemperature();
+    }
+}`, a:2, ex:'Every call is technically allowed (component, own method, parameter), yet House still knows about Thermometer. The coupling was moved, not removed.',
+   calls:[['station.getThermometer()','component',1],['getTempHelper(t)','the object itself',1],['t.getTemperature()','parameter of the helper',1]], friends:[['WeatherStation',1],['Thermometer',0]]},
+  {t:'Car · start(key)', code:`public class Car {
+    Engine engine;
+
+    public void start(Key key) {
+        Doors doors = new Doors();
+        if (key.turns()) {
+            engine.start();
+            updateDashboardDisplay();
+            doors.lock();
+        }
+    }
+}`, a:0, ex:'All four kinds of friend appear and nothing else: a parameter, a component, the object itself and an object created in the method.',
+   calls:[['key.turns()','parameter',1],['engine.start()','component',1],['updateDashboardDisplay()','the object itself',1],['doors.lock()','object created in this method',1]], friends:[['Key',1],['Engine',1],['Doors',1]]},
+  {t:'Invoice · tax', code:`public class Invoice {
+    Customer customer;
+
+    public double tax() {
+        return customer.getAddress()
+                       .getCountry()
+                       .getTaxRate() * subtotal();
+    }
+}`, a:1, ex:'A "train wreck" of calls. Invoice now breaks if Address or Country change. Better: customer.getTaxRate().',
+   calls:[['customer.getAddress()','component',1],['….getCountry()','returned object: stranger',0],['….getTaxRate()','returned object: stranger',0],['subtotal()','the object itself',1]], friends:[['Customer',1],['Address',0],['Country',0]]},
+  {t:'Printing a line', code:`public void announce() {
+    System.out.println("Movie starting");
+}`, a:1, ex:'Strictly, out is an object fetched from System, so this breaks the rule. Nobody wraps it, because System.out is stable. Principles guide; they are not laws.',
+   calls:[['System.out','static field of another class',0],['out.println(…)','object obtained from System: stranger',0]], friends:[['System',0],['PrintStream',0]]},
+  {t:'Client · by hand', code:`public void movieNight(HomeTheater ht, String movie) {
+    ht.getAmplifier().setVolume(5);
+    ht.getPlayer().on();
+    ht.getPlayer().play(movie);
+}`, a:1, ex:'ht is a parameter, but every real call goes to an object it returned. The client is coupled to Amplifier and StreamingPlayer.',
+   calls:[['ht.getAmplifier()','parameter',1],['….setVolume(5)','returned object: stranger',0],['ht.getPlayer()','parameter',1],['….on() / ….play(movie)','returned object: stranger',0]], friends:[['HomeTheater',1],['Amplifier',0],['StreamingPlayer',0]]},
+  {t:'Client · with the facade', code:`public void movieNight(HomeTheaterFacade theater, String movie) {
+    theater.watchMovie(movie);
+    // ...enjoy...
+    theater.endMovie();
+}`, a:0, ex:'One friend, passed in as a parameter. The facade deals with the subsystem.',
+   calls:[['theater.watchMovie(movie)','parameter',1],['theater.endMovie()','parameter',1]], friends:[['HomeTheaterFacade',1]]}
+];
+let lkCur = 0;
+const lkDone = new Map();
+$('#lkTabs').innerHTML = LK.map((s, i) => `<button data-i="${i}">${i + 1}. ${s.t}</button>`).join('');
+const lkShow = i => {
+  lkCur = i; const s = LK[i], got = lkDone.get(i);
+  $('#lkTabs').querySelectorAll('button').forEach(b => { b.classList.toggle('active', +b.dataset.i === i); b.classList.toggle('ok', lkDone.has(+b.dataset.i)); });
+  $('#lkTitle').textContent = s.t;
+  $('#lkCode').innerHTML = hl(s.code, 'java');
+  $('#lkAns').innerHTML = LK_OPTS.map((o, j) => `<button class="quiz-option lk-opt" data-j="${j}">${o}</button>`).join('');
+  $('#lkEx').style.display = 'none';
+  $('#lkCalls').style.display = 'none'; $('#lkCalls').innerHTML = ''; $('#lkFriends').innerHTML = '';
+  if (got !== undefined) lkReveal(got);
+};
+const lkReveal = j => {
+  const s = LK[lkCur];
+  $('#lkAns').querySelectorAll('.quiz-option').forEach(o => { o.disabled = true; if (+o.dataset.j === s.a) o.classList.add('correct'); if (+o.dataset.j === j && j !== s.a) o.classList.add('wrong'); });
+  $('#lkEx').textContent = (j === s.a ? 'Correct. ' : 'Not quite. ') + s.ex; $('#lkEx').style.display = 'block';
+  $('#lkCalls').innerHTML = s.calls.map(([c, why, ok]) => `<li class="${ok ? 'ok' : 'bad'}"><code>${esc(c)}</code><span>${ok ? '✓ ' : '✗ '}${esc(why)}</span></li>`).join('');
+  $('#lkCalls').style.display = 'block';
+  const strangers = s.friends.filter(f => !f[1]).length;
+  $('#lkFriends').innerHTML = `<span>Depends on ${s.friends.length} class${s.friends.length === 1 ? '' : 'es'}:</span>` + s.friends.map(([n, ok]) => `<span class="${ok ? 'friend' : 'stranger'}">${n}${ok ? '' : ' (stranger)'}</span>`).join('') + (strangers ? '' : '<span class="friend">no strangers</span>');
+};
+$('#lkTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) lkShow(+b.dataset.i); });
+$('#lkAns').addEventListener('click', e => {
+  const b = e.target.closest('.lk-opt'); if (!b || b.disabled) return;
+  const j = +b.dataset.j; lkDone.set(lkCur, j); lkReveal(j);
+  $('#lkTabs').querySelector(`[data-i="${lkCur}"]`).classList.add('ok');
+  const right = [...lkDone].filter(([i, v]) => LK[i].a === v).length;
+  $('#lkScore').textContent = `${lkDone.size} of ${LK.length} checked · ${right} correct`;
+});
+$('#lkScore').textContent = `0 of ${LK.length} checked`;
+lkShow(0);
+
+/* claude:export rows for the quiz */
+addEventListener('claude:export', e => e.detail?.setRows?.('#masterQuiz', MASTER.map((q, i) => ({Question: `${i + 1}. ${q.q}`, Answer: q.o[q.a], Why: q.e[q.a]}))));
+}
+</script>
+</body>
+</html>
