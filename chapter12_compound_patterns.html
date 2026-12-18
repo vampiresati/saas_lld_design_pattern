@@ -1,0 +1,2990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 12 · Compound Patterns</title>
+<meta name="claude:search" content="A study guide for Chapter 12 of Head First Design Patterns, Patterns of Patterns: Compound Patterns, laid out as a dark lesson page with a sidebar of sections. The reader rebuilds the duck simulator one pattern at a time, adding a goose adapter, a quack-counting decorator, an abstract duck factory, flocks built with Composite and Iterator, and a Quackologist observer, then meets Model-View-Controller as a compound pattern of Observer, Strategy and Composite through the DJ View beat machine, a heart monitor adapter and MVC on the web. It includes a duck simulator builder lab with a growing class diagram and an MVC beat lab with a BPM slider, pulsing views and a controller swap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sidebar-w:280px;
+  --void:#05060a;--bg:#0a0c12;--panel:#11141c;--panel-solid:#141822;
+  --ink:#f5f6f8;--body:#b4bac8;--muted:#7a8294;
+  --accent:#ff6a3d;--accent-2:#f5c15a;--accent-soft:rgba(255,106,61,.12);
+  --line:rgba(255,255,255,.075);--line-strong:rgba(255,255,255,.12);
+  --sidebar-bg:#080a10;--sidebar-text:#9aa3b5;
+  --code-bg:#0a0d14;--success:#3dd68c;--danger:#ff5d6a;--warning:#f5c15a;--info:#6cb6ff;
+  --behavioral:#3dd68c;
+  --display:'Syne',sans-serif;--main:'DM Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+  --radius:14px;--radius-sm:10px;
+  --shadow:0 0 0 1px rgba(255,255,255,.04),0 12px 40px rgba(0,0,0,.45);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --strong:#fff;--analogy-strong:#ffe7b0;
+  --k-kw:#ff8f6b;--k-cls:#7dd3fc;--k-fn:#86efac;--k-str:#fde68a;--k-cm:#6b7280;--k-num:#c4b5fd;--k-var:#e8e4dc;
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --void:#f4f2ee;--bg:#f4f2ee;--panel:#ffffff;--panel-solid:#ffffff;
+  --ink:#14161c;--body:#3b4150;--muted:#6a7180;
+  --accent:#d9481c;--accent-2:#b7791f;--accent-soft:rgba(217,72,28,.09);
+  --line:rgba(15,23,42,.09);--line-strong:rgba(15,23,42,.16);
+  --sidebar-bg:#ffffff;--sidebar-text:#4b5262;
+  --code-bg:#f7f6f3;--success:#15803d;--danger:#c81e2c;--warning:#b45309;--info:#0369a1;
+  --behavioral:#15803d;
+  --shadow:0 0 0 1px rgba(15,23,42,.06),0 10px 30px rgba(15,23,42,.07);
+  --strong:#14161c;--analogy-strong:#9a3412;
+  --k-kw:#c2410c;--k-cls:#0369a1;--k-fn:#15803d;--k-str:#a16207;--k-cm:#8a909c;--k-num:#7c3aed;--k-var:#1f2430;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:var(--main);background:var(--void);color:var(--ink);line-height:1.7;overflow-x:clip;font-size:16px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.86em;background:var(--accent-soft);color:var(--k-kw);padding:.08em .38em;border-radius:5px;overflow-wrap:anywhere}
+#space{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 55% at 15% -10%,rgba(255,106,61,.10),transparent 50%),
+  radial-gradient(ellipse 60% 45% at 90% 10%,rgba(108,182,255,.07),transparent 45%),
+  radial-gradient(ellipse 70% 50% at 50% 100%,rgba(61,214,140,.05),transparent 50%)}
+:root[data-theme=light] #space{opacity:.5}
+
+/* Sidebar */
+#sidebar{width:var(--sidebar-w);background:var(--sidebar-bg);color:var(--sidebar-text);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;display:flex;flex-direction:column;border-right:1px solid var(--line);transition:transform .35s var(--ease)}
+#sidebar::-webkit-scrollbar{width:3px}#sidebar::-webkit-scrollbar-thumb{background:rgba(128,128,128,.35)}
+.sb-head{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid var(--line)}
+.sb-kicker{font-size:.7rem;font-weight:700;color:var(--accent);margin-bottom:.35rem}
+.sb-title{font-family:var(--display);font-size:1.35rem;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
+.sb-sub{font-size:.8rem;color:var(--muted);margin-top:.25rem}
+.sb-tools{display:flex;gap:.4rem;margin-top:.9rem}
+.theme-btn{flex:1;font:600 .78rem var(--main);padding:.45rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--sidebar-text);cursor:pointer;min-height:36px}
+.theme-btn[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.progress{padding:.85rem 1.25rem;border-bottom:1px solid var(--line)}
+.progress-label{font-size:.72rem;color:var(--muted);margin-bottom:.4rem;display:flex;justify-content:space-between}
+.progress-track{background:var(--line-strong);border-radius:4px;height:3px;overflow:hidden}
+.progress-fill{background:linear-gradient(90deg,var(--accent),var(--accent-2));height:100%;width:0;transition:width .5s var(--ease)}
+#sidebar nav{padding:.4rem 0 2rem;flex:1}
+.nav-section{padding:.7rem 1.25rem .25rem;font-size:.72rem;font-weight:700;color:var(--muted);opacity:.75;margin-top:.55rem}
+.nav-link{display:flex;align-items:center;gap:.55rem;margin:1px .65rem;padding:.48rem .7rem;font-size:.84rem;color:var(--sidebar-text);text-decoration:none;border-radius:8px;line-height:1.35;transition:background .15s,color .15s}
+.nav-link:hover{background:var(--accent-soft);color:var(--ink)}
+.nav-link.active{color:var(--ink);background:linear-gradient(90deg,rgba(255,106,61,.16),rgba(255,106,61,.05));box-shadow:inset 2px 0 0 var(--accent)}
+.nav-dot{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;flex-shrink:0;opacity:.55}
+.nav-dot.visited{background:var(--accent);border-color:var(--accent);opacity:1}
+.nav-badge{margin-left:auto;font-size:.62rem;padding:1px 6px;border-radius:4px;font-weight:700}
+.b-bh{background:rgba(61,214,140,.16);color:var(--behavioral)}
+.b-st{background:rgba(108,182,255,.16);color:var(--info)}
+.b-ex{background:rgba(245,193,90,.16);color:var(--accent-2)}
+.b-qz{background:rgba(255,106,61,.16);color:var(--accent)}
+#menu{display:none;position:fixed;top:12px;left:12px;z-index:120;font:700 .9rem var(--main);padding:.6rem 1rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:44px;cursor:pointer;box-shadow:var(--shadow)}
+
+/* Main */
+#main{margin-left:var(--sidebar-w);position:relative;z-index:1;padding-bottom:5rem}
+.wrap{max-width:980px;padding:0 3rem}
+.hero{min-height:min(92vh,860px);display:flex;flex-direction:column;justify-content:center;padding:3rem 3rem 3.5rem;max-width:980px}
+.hero-kicker{font-size:.85rem;font-weight:700;color:var(--accent);margin-bottom:.85rem}
+.hero-chip{display:inline-flex;align-self:flex-start;margin-bottom:1rem;font:.74rem var(--mono);color:var(--body);padding:.42rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--accent-soft)}
+.hero-brand{font-family:var(--display);font-size:clamp(2.4rem,6.4vw,5.2rem);font-weight:800;letter-spacing:-.045em;line-height:.92;color:var(--strong);margin-bottom:1.2rem}
+.hero-brand span{background:linear-gradient(105deg,var(--strong) 15%,#ffb195 55%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-lead{font-size:clamp(1.02rem,1.5vw,1.18rem);color:var(--body);max-width:34rem;margin-bottom:1.9rem;line-height:1.6}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.85rem}
+.btn{font:700 .92rem var(--main);padding:.82rem 1.35rem;border-radius:999px;border:1px solid transparent;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;transition:transform .25s var(--ease),background .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--accent);color:#1a0b06}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+.btn-ghost:hover{border-color:var(--accent);background:var(--accent-soft)}
+.hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-top:3rem;max-width:720px}
+.hero-stats div{border-top:1px solid var(--line-strong);padding-top:.7rem}
+.hero-stats b{display:block;font-family:var(--display);font-size:1.6rem;color:var(--strong);line-height:1.1}
+.hero-stats span{font-size:.82rem;color:var(--muted)}
+@keyframes heroIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero>*{animation:heroIn .7s var(--ease) both}.hero>*:nth-child(2){animation-delay:.06s}.hero>*:nth-child(3){animation-delay:.12s}.hero>*:nth-child(4){animation-delay:.22s}.hero>*:nth-child(5){animation-delay:.32s}
+
+.guide-section,.pattern-section{margin-bottom:3.5rem;scroll-margin-top:24px}
+.section-eyebrow{font-size:.8rem;font-weight:700;color:var(--accent);margin-bottom:.4rem}
+.section-title{font-family:var(--display);font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:700;letter-spacing:-.03em;line-height:1.08;color:var(--strong);margin-bottom:.35rem}
+.section-rule{height:2px;width:64px;background:linear-gradient(90deg,var(--accent),transparent);margin:.8rem 0 1.4rem;border-radius:2px}
+.guide-section p,.pattern-body p{color:var(--body);margin-bottom:.9rem;max-width:70ch}
+.guide-section h3{font-family:var(--display);font-size:1.25rem;color:var(--strong);margin:1.8rem 0 .6rem;letter-spacing:-.01em}
+.guide-section ul{margin:0 0 1rem 1.2rem;color:var(--body)}
+.guide-section li{margin-bottom:.35rem}
+strong{color:var(--strong)}
+
+.card,.pattern-section,.anim-widget,.quiz-card,.lab-card{background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card{padding:1.3rem 1.4rem;margin:1rem 0}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+
+/* Pattern section */
+.pattern-section{padding:0;overflow:hidden}
+.pattern-header{display:flex;gap:1.2rem;align-items:flex-start;padding:1.8rem 1.8rem 1.4rem;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(61,214,140,.06),transparent)}
+.pattern-icon{width:58px;height:58px;flex-shrink:0;border-radius:14px;display:grid;place-items:center;font:800 1.3rem var(--display);background:rgba(61,214,140,.14);color:var(--behavioral);border:1px solid rgba(61,214,140,.35)}
+.pattern-number{font-size:.8rem;font-weight:600;color:var(--muted)}
+.pattern-name{font-family:var(--display);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;letter-spacing:-.03em;color:var(--strong);line-height:1.1}
+.pattern-tagline{color:var(--body);margin-top:.3rem}
+.chip{display:inline-block;font-size:.74rem;font-weight:700;padding:.18rem .6rem;border-radius:999px;margin-right:.35rem}
+.badge-int{background:rgba(245,193,90,.14);color:var(--accent-2)}
+.badge-bh{background:rgba(61,214,140,.14);color:var(--behavioral)}
+.badge-ch{background:var(--accent-soft);color:var(--accent)}
+.pattern-body{padding:1.6rem 1.8rem .6rem}
+.pattern-step{margin-bottom:2rem}
+.step-label{display:flex;align-items:center;gap:.75rem;font-family:var(--display);font-size:1.12rem;font-weight:700;color:var(--strong);margin-bottom:.8rem}
+.step-label::after{content:'';flex:1;height:1px;background:var(--line)}
+
+.analogy{background:linear-gradient(135deg,rgba(245,193,90,.09),rgba(255,106,61,.05));border:1px solid rgba(245,193,90,.22);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:1rem;color:var(--body);font-style:italic}
+.analogy strong{font-style:normal;color:var(--analogy-strong)}
+.definition{font-family:var(--display);font-size:clamp(1.15rem,2vw,1.4rem);line-height:1.4;color:var(--strong);border-left:3px solid var(--accent);padding:.4rem 0 .4rem 1.1rem;margin:1rem 0 1.2rem;max-width:44rem}
+.callout{padding:1rem 1.2rem;border-radius:var(--radius-sm);margin:1rem 0;font-size:.93rem;max-width:72ch}
+.callout.info{background:rgba(108,182,255,.1);border-left:3px solid var(--info);color:var(--body)}
+.callout.warning{background:rgba(245,193,90,.1);border-left:3px solid var(--warning);color:var(--body)}
+.callout.danger{background:rgba(255,93,106,.09);border-left:3px solid var(--danger);color:var(--body)}
+.callout.success{background:rgba(61,214,140,.09);border-left:3px solid var(--success);color:var(--body)}
+.callout b{color:var(--strong)}
+
+.uml-diagram{font-family:var(--mono);font-size:.8rem;line-height:1.45;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-cls)}
+
+/* Code */
+.code-wrap{position:relative;margin:.6rem 0 1rem}
+.code-lang-bar{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.55rem}
+.cl-label{font-size:.78rem;color:var(--muted);margin-right:.3rem}
+.lang-tab{font:600 .8rem var(--main);padding:.4rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:36px}
+.lang-tab:hover{border-color:var(--accent)}
+.lang-tab.active{background:var(--accent);border-color:var(--accent);color:#1a0b06}
+.code-block{font-family:var(--mono);font-size:.82rem;line-height:1.6;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-var);tab-size:4}
+.code-block .kw{color:var(--k-kw)}.code-block .cls{color:var(--k-cls)}.code-block .fn{color:var(--k-fn)}
+.code-block .str{color:var(--k-str)}.code-block .cm{color:var(--k-cm);font-style:italic}.code-block .num{color:var(--k-num)}
+.code-title{font:600 .78rem var(--mono);color:var(--muted);margin-bottom:.35rem}
+.copy-btn{position:absolute;top:.5rem;right:.5rem;font:600 .74rem var(--main);padding:.3rem .7rem;border-radius:7px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--body);cursor:pointer;opacity:.85}
+.copy-btn:hover{color:var(--accent);border-color:var(--accent)}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.compare h4{font-size:.88rem;margin-bottom:.4rem}
+.bad h4{color:var(--danger)}.good h4{color:var(--success)}
+
+/* Tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:.75rem 0}
+th{padding:.6rem 1rem;text-align:left;font-weight:700;font-size:.8rem;border-bottom:2px solid var(--line-strong);color:var(--muted)}
+td{padding:.7rem 1rem;border-bottom:1px solid var(--line);vertical-align:top;color:var(--body)}
+tr:last-child td{border-bottom:none}
+.col-benefit{color:var(--success)!important}.col-cost{color:var(--warning)!important}.col-hurt{color:var(--danger)!important}
+td code{white-space:nowrap}
+.checklist{list-style:none;margin:0!important}
+.checklist li{position:relative;padding-left:1.7rem;margin-bottom:.55rem;color:var(--body)}
+.checklist li::before{content:'✓';position:absolute;left:0;top:0;color:var(--success);font-weight:700}
+
+/* Industry */
+.industry-box{border:1px solid rgba(108,182,255,.25);background:rgba(108,182,255,.06);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:.8rem}
+.industry-box .co{font-weight:700;color:var(--info);margin-bottom:.35rem}
+.industry-box p{margin:0}
+
+/* Flow rows */
+.flow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:stretch;margin:1rem 0}
+.flow-step{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem .95rem;position:relative}
+.flow-step .n{font:700 .8rem var(--mono);color:var(--accent)}
+.flow-step b{display:block;color:var(--strong);font-size:.95rem;line-height:1.3;margin:.15rem 0 .3rem}
+.flow-step span{font-size:.84rem;color:var(--body);line-height:1.45;display:block}
+.flow-step .role{margin-top:.5rem;font:600 .74rem var(--mono);color:var(--behavioral)}
+
+
+/* Animation */
+.anim-widget{padding:1.2rem 1.2rem .4rem;margin:.75rem 0;background:var(--panel)}
+.anim-mode-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem}
+.anim-mode-label{font-size:.8rem;color:var(--muted)}
+.anim-mode-select{font:600 1rem var(--main);padding:.45rem .7rem;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:40px}
+.anim-svg{width:100%;height:auto;display:block;user-select:none}
+.anim-box{fill:var(--panel-solid);stroke:var(--line-strong);stroke-width:1.5;transition:stroke .25s,fill .25s,opacity .25s}
+.anim-box.active{stroke:var(--accent);stroke-width:2.5;filter:drop-shadow(0 0 8px rgba(255,106,61,.45))}
+.anim-box.made{fill:rgba(61,214,140,.12);stroke:var(--success)}
+.anim-label{font:700 13px var(--main);fill:var(--ink)}
+.anim-sub{font:11px var(--main);fill:var(--muted)}
+.anim-role{font:600 10.5px var(--mono);fill:var(--behavioral)}
+.anim-edge{stroke:var(--line-strong);stroke-width:2;fill:none;stroke-linecap:round;transition:stroke .25s}
+.anim-edge.flash{stroke:var(--accent);stroke-width:2.8}
+.anim-packet{opacity:0;transition:opacity .2s}
+.anim-packet circle{fill:var(--accent)}
+.anim-packet text{font:700 11px var(--mono);fill:var(--accent-2)}
+.anim-teach{border-top:1px solid var(--line);padding:.85rem 0 .4rem;margin-top:.4rem;min-height:120px}
+.anim-teach-meta{display:flex;gap:.6rem;align-items:center;font-size:.76rem}
+.anim-phase{font-weight:700;padding:.12rem .55rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.anim-step-num{color:var(--muted)}
+.anim-teach-title{font-family:var(--display);font-weight:700;color:var(--strong);font-size:1.05rem;margin:.35rem 0 .15rem}
+.anim-caption{color:var(--body);font-size:.93rem}
+.anim-code-hint{font:.8rem var(--mono);color:var(--k-fn);margin-top:.35rem;min-height:1.2em}
+.anim-controls{display:flex;align-items:center;gap:.6rem;padding:.4rem 0 .9rem;flex-wrap:wrap}
+.anim-controls button{font:700 .85rem var(--main);padding:.55rem 1rem;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#1a0b06;cursor:pointer;min-height:40px}
+.anim-controls button.secondary{background:transparent;color:var(--accent)}
+.anim-step-dots{display:flex;gap:5px;margin-left:.25rem}
+.anim-step-dots span{width:7px;height:7px;border-radius:50%;background:var(--line-strong)}
+.anim-step-dots span.on{background:var(--accent)}
+
+.console{margin-top:.9rem;background:#07090e;color:#b9f5d0;font:.78rem/1.55 var(--mono);border-radius:10px;border:1px solid rgba(255,255,255,.08);padding:.7rem .9rem;height:170px;overflow-y:auto}
+.console .u{color:#f5c15a}.console .m{color:#7dd3fc}
+.lab-tools{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.lab-tools button{font:600 .8rem var(--main);padding:.45rem .85rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:40px}
+.lab-tools button:hover{border-color:var(--accent);color:var(--accent)}
+.lab-note{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+
+
+/* Quiz */
+.quiz-card{padding:1.35rem;margin-top:1rem;background:var(--panel)}
+.quiz-q{font-weight:600;font-size:1rem;color:var(--strong);margin-bottom:1rem}
+.quiz-options{display:flex;flex-direction:column;gap:.5rem}
+.quiz-option{text-align:left;font:500 .92rem var(--main);padding:.7rem 1rem;border-radius:var(--radius-sm);border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:44px;transition:border-color .15s,background .15s}
+.quiz-option:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft);color:var(--strong)}
+.quiz-option.correct{background:rgba(61,214,140,.12);border-color:var(--success);color:var(--success)}
+.quiz-option.wrong{background:rgba(255,93,106,.1);border-color:var(--danger);color:var(--danger)}
+.quiz-option:disabled{cursor:default}
+.quiz-explanation{margin-top:.75rem;padding:.75rem 1rem;background:var(--accent-soft);border-radius:var(--radius-sm);font-size:.88rem;color:var(--body);display:none}
+.quiz-score{font-family:var(--display);font-size:1.3rem;color:var(--strong);margin-top:1rem}
+
+.bullets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;list-style:none;margin:1rem 0!important}
+.bullets li{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem 1rem;font-size:.92rem;color:var(--body);margin:0}
+.toolbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.toolbox .card{margin:0}
+.toolbox h4{font-family:var(--display);color:var(--strong);margin-bottom:.4rem}
+.toolbox ul{margin:0 0 0 1.1rem;font-size:.9rem}
+footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padding-top:1.2rem;margin-top:3rem}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+@media (max-width:900px){
+  #sidebar{transform:translateX(-100%);box-shadow:var(--shadow)}
+  body.nav-open #sidebar{transform:none}
+  #menu{display:block}
+  #main{margin-left:0}
+  .wrap{padding:0 1.1rem}
+  .hero{padding:5rem 1.1rem 2.5rem;min-height:auto}
+  .pattern-header,.pattern-body{padding-left:1.1rem;padding-right:1.1rem}
+  .grid-2,.grid-3,.compare,.bullets,.toolbox{grid-template-columns:minmax(0,1fr)}
+  .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--muted)}.stack td:empty{display:none}.pattern-header{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+:root{--compound:#c4b5fd}
+.flow-step b{overflow-wrap:anywhere}
+.pattern-icon.mvc{font-size:.78rem;letter-spacing:-.02em}
+:root[data-theme=light]{--compound:#6d28d9}
+.b-cp{background:rgba(196,181,253,.16);color:var(--compound)}
+.badge-cp{background:rgba(196,181,253,.16);color:var(--compound)}
+.pattern-icon.cp{background:rgba(196,181,253,.14);color:var(--compound);border-color:rgba(196,181,253,.4)}
+.pattern-section.cp .pattern-header{background:linear-gradient(180deg,rgba(196,181,253,.08),transparent)}
+
+/* Shared lab bits (from Chapter 10) */
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{font:600 .8rem var(--main);padding:.4rem .85rem;border-radius:999px;border:0;background:transparent;color:var(--body);cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#1a0b06}
+.lab-row{display:flex;flex-wrap:wrap;gap:.7rem 1rem;align-items:center;margin-bottom:.8rem}
+.lab-row label{font-size:.8rem;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin:.8rem 0 0}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.5rem .65rem}
+.stats b{display:block;font:700 .98rem var(--mono);color:var(--strong);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stats span{font-size:.72rem;color:var(--muted)}
+.stats .warn b{color:var(--danger)}
+.console .r{color:#ff8a94}.console .o{color:#e8ebf2}.console .t{color:#86efac}.console .p{color:#c4b5fd}
+.lab-card{padding:1.3rem;margin:1rem 0}
+
+/* Class diagram */
+.cd-wrap{background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.6rem}
+.cd-svg{width:100%;height:auto;display:block;user-select:none}
+.cd-box rect{fill:var(--panel-solid);stroke:var(--line-strong);stroke-width:1.4;transition:stroke .25s,fill .25s,opacity .3s}
+.cd-box .t{font:700 12.5px var(--main);fill:var(--ink)}
+.cd-box .s{font:500 10px var(--mono);fill:var(--muted)}
+.cd-box .lay{font:700 9.5px var(--mono)}
+.cd-box,.cd-edge,.cd-elabel{transition:opacity .35s}
+.cd-box.off,.cd-edge.off,.cd-elabel.off{opacity:.13}
+.cd-box.new rect{stroke:var(--accent);stroke-width:2.4;fill:var(--accent-soft)}
+.cd-box.hot rect{stroke:var(--accent-2);stroke-width:2.8;filter:drop-shadow(0 0 7px rgba(245,193,90,.55))}
+.cd-edge{stroke:var(--muted);stroke-width:1.4;fill:none}
+.cd-edge.impl{stroke-dasharray:5 4}
+.cd-edge.new{stroke:var(--accent);stroke-width:2}
+.cd-elabel{font:500 10px var(--mono);fill:var(--muted)}
+.cd-caption{font-size:.9rem;color:var(--body);padding:.7rem .4rem .2rem;min-height:3.2em}
+.cd-caption b{color:var(--strong)}
+.layer-key{display:flex;flex-wrap:wrap;gap:.4rem .9rem;font-size:.76rem;color:var(--muted);margin:.5rem .3rem 0}
+.layer-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:.35rem;vertical-align:-1px}
+
+/* Duck lab */
+.duck-lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem}
+.togs{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.8rem}
+.tog{display:inline-flex;align-items:center;gap:.45rem;font:600 .8rem var(--main);padding:.4rem .8rem .4rem .55rem;border-radius:999px;border:1px solid var(--line-strong);color:var(--body);cursor:pointer;min-height:40px;user-select:none}
+.tog input{accent-color:var(--accent);width:16px;height:16px;cursor:pointer}
+.tog.on{border-color:var(--accent);background:var(--accent-soft);color:var(--strong)}
+.tog small{font:500 .68rem var(--mono);color:var(--muted)}
+.pond{background:linear-gradient(180deg,rgba(108,182,255,.08),rgba(108,182,255,.02));border:1px solid rgba(108,182,255,.22);border-radius:var(--radius-sm);padding:.7rem;min-height:150px;display:flex;flex-wrap:wrap;gap:.45rem;align-content:flex-start}
+.pond-title{flex-basis:100%;font:600 .72rem var(--mono);color:var(--muted)}
+.flock-box{border:1.5px dashed var(--compound);border-radius:12px;padding:.45rem;display:flex;flex-wrap:wrap;gap:.4rem;align-content:flex-start;position:relative;flex:1 1 100%}
+.flock-box>.fl{flex-basis:100%;font:700 .7rem var(--mono);color:var(--compound)}
+.flock-box.inner{flex:1 1 220px}
+.flock-box.q{background:rgba(196,181,253,.08)}
+.duck-chip{position:relative;align-self:flex-start;display:inline-flex;flex-direction:column;align-items:flex-start;padding:.35rem .55rem;border-radius:10px;background:var(--panel-solid);border:1px solid var(--line-strong);font:600 .76rem var(--main);color:var(--ink);line-height:1.25;min-width:96px}
+.duck-chip .wr{font:500 .62rem var(--mono);color:var(--muted)}
+.duck-chip .wr.c{color:var(--success)}.duck-chip .wr.a{color:var(--info)}.duck-chip .wr.x{color:var(--danger)}
+.duck-chip.q{border-color:var(--accent-2);animation:bob .45s var(--ease)}
+.duck-chip .bub{position:absolute;right:2px;top:-14px;font:700 .66rem var(--mono);background:var(--accent-2);color:#2a1b02;border-radius:8px;padding:1px 6px;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;pointer-events:none}
+.duck-chip.q .bub{opacity:1;transform:none}
+.duck-chip.ob::after{content:'◉';color:var(--accent);position:absolute;right:5px;top:3px;font-size:.62rem;opacity:.8}
+@keyframes bob{0%,100%{transform:none}40%{transform:translateY(-5px) rotate(-3deg)}}
+.lab-warn{font-size:.82rem;color:var(--danger);min-height:1.2em;margin-top:.45rem}
+
+/* MVC lab */
+.mvc-lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1.2rem}
+.dj{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1rem}
+.dj h4{font:700 .82rem var(--mono);color:var(--muted);margin-bottom:.6rem;display:flex;justify-content:space-between;gap:.5rem}
+.dj h4 span{color:var(--behavioral)}
+.beat-track{height:26px;border-radius:8px;background:var(--code-bg);border:1px solid var(--line-strong);overflow:hidden;position:relative}
+.beat-fill{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:8px}
+.beat-fill.pulse{animation:pulse var(--beat,600ms) linear}
+@keyframes pulse{0%{width:100%;opacity:1}100%{width:0;opacity:.6}}
+.bpm-out{font:700 1.6rem var(--display);color:var(--strong);margin:.55rem 0 .1rem;min-height:2.1rem}
+.bpm-out small{font:500 .78rem var(--main);color:var(--muted)}
+.heart{display:inline-block;transition:transform .12s}
+.heart.beat{transform:scale(1.35)}
+.ctl-row{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin-top:.7rem}
+.ctl{font:700 .82rem var(--main);padding:.45rem .9rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--ink);cursor:pointer;min-height:40px}
+.ctl:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.ctl:disabled{opacity:.38;cursor:not-allowed}
+.ctl.pri{background:var(--accent);border-color:var(--accent);color:#1a0b06}
+.ctl.pri:hover:not(:disabled){color:#1a0b06;filter:brightness(1.08)}
+.bpm-range{flex:1 1 160px;accent-color:var(--accent);min-height:32px}
+.bpm-in{width:4.6em;font:600 .9rem var(--mono);padding:.4rem .5rem;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:40px}
+.hist{width:100%;height:64px;display:block;margin-top:.4rem}
+.hist path{fill:none;stroke:var(--info);stroke-width:2}
+.hist line{stroke:var(--line-strong)}
+.mvc-svg{width:100%;height:auto;display:block;user-select:none}
+.mvc-node rect{fill:var(--panel-solid);stroke:var(--line-strong);stroke-width:1.6;transition:stroke .2s,fill .2s}
+.mvc-node .t{font:700 18px var(--main);fill:var(--ink)}
+.mvc-node .s{font:500 13px var(--mono);fill:var(--muted)}
+.mvc-node .r{font:700 12px var(--mono);fill:var(--behavioral)}
+.mvc-node.hot rect{stroke:var(--accent);stroke-width:2.6;fill:var(--accent-soft)}
+.mvc-edge{stroke:var(--line-strong);stroke-width:2;fill:none;transition:stroke .2s}
+.mvc-edge.flash{stroke:var(--accent);stroke-width:2.8}
+.mvc-elabel{font:500 13px var(--mono);fill:var(--muted)}
+.mvc-pkt circle{fill:var(--accent)}
+.mvc-pkt text{font:700 13px var(--mono);fill:var(--accent-2)}
+.mvc-pkt.beat circle{fill:var(--success)}
+@media (max-width:1000px){.duck-lab,.mvc-lab{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.lab-card{padding:.9rem}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="space"></div>
+<button id="menu" aria-controls="sidebar" aria-expanded="false">☰ Sections</button>
+
+<aside id="sidebar">
+  <div class="sb-head">
+    <a href="index.html" style="display:inline-block;font-size:.8rem;font-weight:600;color:var(--muted);text-decoration:none;margin-bottom:.7rem">← All lessons</a>
+    <div class="sb-kicker">Head First Design Patterns</div>
+    <div class="sb-title">Chapter 12 · Compound</div>
+    <div class="sb-sub">Patterns of Patterns · one lesson, one page</div>
+    <div class="sb-tools">
+      <button class="theme-btn" data-t="dark" aria-pressed="false">Dark</button>
+      <button class="theme-btn" data-t="light" aria-pressed="false">Light</button>
+    </div>
+  </div>
+  <div class="progress">
+    <div class="progress-label"><span>Progress</span><span id="prog-txt">0%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+  </div>
+  <nav id="nav"></nav>
+</aside>
+
+<main id="main">
+  <header class="hero" id="top">
+    <div class="hero-kicker">Head First Design Patterns · Chapter 12</div>
+    <div class="hero-chip">Adapter + Decorator + Factory + Composite + Iterator + Observer</div>
+    <h1 class="hero-brand">Patterns of <span>Patterns</span></h1>
+    <p class="hero-lead">Patterns are rarely used alone. In this chapter the ducks from Chapter 1 come back, and we grow their simulator one pattern at a time until six of them are working together. Then we meet Model-View-Controller, the best-known <strong>compound pattern</strong>, and see that it is really Observer, Strategy and Composite sharing one design.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#s1">Start learning</a>
+      <a class="btn btn-ghost" href="#s9">Build the duck simulator</a>
+      <a class="btn btn-ghost" href="#s14">Try the MVC beat lab</a>
+    </div>
+    <div class="hero-stats">
+      <div><b>6</b><span>patterns layered onto one duck simulator</span></div>
+      <div><b>3</b><span>patterns at the heart of MVC</span></div>
+      <div><b>1</b><span>adapter lets the DJ view show a heartbeat</span></div>
+      <div><b>0</b><span>lines changed in DJView to reuse it</span></div>
+    </div>
+  </header>
+
+  <div class="wrap">
+
+  <!-- S1 -->
+  <section class="guide-section" id="s1">
+    <div class="section-eyebrow">Section 1 · Working together</div>
+    <h2 class="section-title">When patterns meet</h2>
+    <div class="section-rule"></div>
+    <p>Every chapter so far has studied one pattern at a time, in a small example built to show it off. Real designs are not like that. A single class might be created by a factory, wrapped by a decorator, stored in a composite and watched by observers, all at once. The more patterns you know, the more often you will see them sitting next to each other.</p>
+    <p>This chapter has two halves. In <strong>Part 1</strong> we take the duck simulator and apply patterns to it one by one, each time because a new requirement shows up. That gives us a design that <em>uses several patterns together</em>. In <strong>Part 2</strong> we look at Model-View-Controller, a design that combines patterns in a way that is general enough to reuse in thousands of programs. That second kind of combination has a name: a compound pattern.</p>
+    <div class="callout info"><b>Keep this distinction in mind:</b> using several patterns in one program does not automatically make a compound pattern. A compound pattern is a <em>recipe</em> that combines patterns to solve a problem that keeps coming up in many different programs.</div>
+    <h3>The road map for Part 1</h3>
+    <p>Each step below is driven by a request from someone who uses the simulator. Notice that every request is met by adding a class or two around the existing code, not by rewriting it.</p>
+    <div class="flow" id="roadmap"></div>
+  </section>
+
+  <!-- S2 -->
+  <section class="guide-section" id="s2">
+    <div class="section-eyebrow">Section 2 · Step 1</div>
+    <h2 class="section-title">Start simple: everything is a Quackable</h2>
+    <div class="section-rule"></div>
+    <p>We rebuild the simulator from scratch, with one small interface at its center. Anything that can make a duck noise implements <code>Quackable</code>. That includes real ducks and two things that only sound like ducks: a <strong>duck call</strong> (the whistle hunters blow) and a <strong>rubber duck</strong>.</p>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">Quackable.java</div><div class="code-block" data-code="quackable" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">Four Quackables</div><div class="code-block" data-code="ducks" data-lang="java"></div></div>
+    </div>
+    <p>The simulator creates one of each and asks each to quack. The key detail is the second <code>simulate()</code> method: it accepts any <code>Quackable</code>. It does not know or care what is on the other side of the interface. Every later step depends on that.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="sim1">Copy</button><div class="code-title">DuckSimulator.java · version 1</div><div class="code-block" data-code="sim1" data-lang="java"></div></div>
+    <div class="callout success"><b>Program to an interface:</b> because the simulator only depends on <code>Quackable</code>, we can hand it something new later, such as a wrapped duck or a whole flock, without touching <code>simulate(Quackable)</code> at all.</div>
+  </section>
+
+  <!-- S3 -->
+  <section class="guide-section" id="s3">
+    <div class="section-eyebrow">Section 3 · Step 2 · Adapter</div>
+    <h2 class="section-title">A goose wants to join</h2>
+    <div class="section-rule"></div>
+    <p>Wherever there are ducks, geese show up. Our <code>Goose</code> class comes from somewhere else and has its own method, <code>honk()</code>. It does not implement <code>Quackable</code>, so the simulator cannot accept it, and we are not allowed to change it.</p>
+    <p>This is exactly the job from Chapter 7. We write a <strong>GooseAdapter</strong> that <em>is</em> a <code>Quackable</code> on the outside and <em>has</em> a <code>Goose</code> on the inside. When someone calls <code>quack()</code>, the adapter calls <code>honk()</code>.</p>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">Goose.java · the adaptee</div><div class="code-block" data-code="goose" data-lang="java"></div></div>
+      <div class="code-wrap"><button class="copy-btn" data-copy="gooseAdapter">Copy</button><div class="code-title">GooseAdapter.java</div><div class="code-block" data-code="gooseAdapter" data-lang="java"></div></div>
+    </div>
+    <div class="flow">
+      <div class="flow-step"><span class="n">Client</span><b>DuckSimulator</b><span>Calls <code>quack()</code> like it does on every duck.</span><div class="role">expects Quackable</div></div>
+      <div class="flow-step"><span class="n">Adapter</span><b>GooseAdapter</b><span>Implements <code>Quackable</code>, holds a Goose, forwards the call.</span><div class="role">quack() → honk()</div></div>
+      <div class="flow-step"><span class="n">Adaptee</span><b>Goose</b><span>Unchanged. Prints "Honk" as it always has.</span><div class="role">honk()</div></div>
+    </div>
+  </section>
+
+  <!-- S4 -->
+  <section class="guide-section" id="s4">
+    <div class="section-eyebrow">Section 4 · Step 3 · Decorator</div>
+    <h2 class="section-title">Counting quacks without touching the ducks</h2>
+    <div class="section-rule"></div>
+    <p>Next come the <strong>Quackologists</strong>, scientists who study everything about quacking. Their first question: how many quacks happen during a run of the simulator?</p>
+    <p>We could add a counter to every duck class, but that spreads the same code across four classes and mixes counting into what should only be about quacking. Instead we use Chapter 3's idea. A <strong>QuackCounter</strong> is a decorator: it implements <code>Quackable</code>, wraps another <code>Quackable</code>, passes <code>quack()</code> through, and then adds one to a counter.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="quackCounter">Copy</button><div class="code-title">QuackCounter.java</div><div class="code-block" data-code="quackCounter" data-lang="java"></div></div>
+    <p>The counter is <code>static</code>, so every <code>QuackCounter</code> adds to the same total. Now the simulator wraps each duck when it creates it. The park ranger asked us not to count geese, so the goose is left unwrapped.</p>
+    <div class="code-wrap"><div class="code-title">DuckSimulator · wrapping each duck by hand</div><div class="code-block" data-code="sim3" data-lang="java"></div></div>
+    <div class="callout warning"><b>A new risk appears:</b> the count is only right if <em>every</em> duck gets wrapped. Forget one <code>new QuackCounter(...)</code> anywhere in the program and that duck's quacks quietly go missing. Nothing in the compiler will warn you. The next step fixes that.</div>
+  </section>
+
+  <!-- S5 -->
+  <section class="guide-section" id="s5">
+    <div class="section-eyebrow">Section 5 · Step 4 · Abstract Factory</div>
+    <h2 class="section-title">Make it impossible to forget the decorator</h2>
+    <div class="section-rule"></div>
+    <p>The problem in Step 3 is that creating a counted duck takes two decisions (create the duck, then wrap it), and every place that creates a duck has to remember both. The fix is to put duck creation in one place. That is a factory's job, and because we want to produce a whole <em>family</em> of related objects (mallards, redheads, calls, rubber ducks), it fits <strong>Abstract Factory</strong> from Chapter 4.</p>
+    <div class="code-wrap"><div class="code-title">AbstractDuckFactory.java</div><div class="code-block" data-code="absFactory" data-lang="java"></div></div>
+    <p>Two concrete factories implement it. One produces plain ducks. The other produces ducks that are already wrapped in a <code>QuackCounter</code>. Code that receives a factory has no way of knowing which kind it got, and does not need to.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="factories">Copy</button><div class="code-title">DuckFactory.java and CountingDuckFactory.java</div><div class="code-block" data-code="factories" data-lang="java"></div></div>
+    <p>The simulator now takes a factory and asks it for ducks. To switch counting on or off for the whole program, you change one line: the factory that <code>main()</code> creates.</p>
+    <div class="code-wrap"><div class="code-title">DuckSimulator · version with a factory</div><div class="code-block" data-code="sim4" data-lang="java"></div></div>
+    <div class="callout info"><b>Is the factory a guarantee?</b> Not quite: a determined programmer can still write <code>new MallardDuck()</code>. What the factory gives you is one obvious, correct way to create ducks. Some teams go further and make the duck constructors package-private so the factory is the only way in.</div>
+  </section>
+
+  <!-- S6 -->
+  <section class="guide-section" id="s6">
+    <div class="section-eyebrow">Section 6 · Step 5 · Composite and Iterator</div>
+    <h2 class="section-title">Managing whole flocks</h2>
+    <div class="section-rule"></div>
+    <p>The simulator now creates many ducks, and calling <code>simulate()</code> on each one separately is getting tedious. We want to treat a group of ducks as one thing, and sometimes a group of groups. That is the <strong>Composite</strong> pattern from Chapter 9: a <code>Flock</code> is itself a <code>Quackable</code>, holds a list of <code>Quackable</code> children, and its <code>quack()</code> asks every child to quack.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="flock">Copy</button><div class="code-title">Flock.java · the composite</div><div class="code-block" data-code="flock" data-lang="java"></div></div>
+    <p>Look inside <code>quack()</code> and there is a second pattern: <strong>Iterator</strong>. The flock walks its children through an <code>Iterator</code> rather than caring how the list is stored. Since a child may be another <code>Flock</code>, one call travels down the whole tree.</p>
+    <div class="code-wrap"><div class="code-title">DuckSimulator · building flocks</div><div class="code-block" data-code="sim5" data-lang="java"></div></div>
+    <h3>Safety versus transparency, again</h3>
+    <p>In Chapter 9, <code>add()</code> lived on the shared component type, so leaves and composites looked identical (transparency), at the cost of leaves throwing an error if you called <code>add()</code> on them. Here we choose the other side: only <code>Flock</code> has <code>add()</code>. You cannot accidentally add a duck to a duck. The price is that code must know it holds a <code>Flock</code>, not just a <code>Quackable</code>, before it can add to it.</p>
+    <div class="compare">
+      <div class="good"><h4>Safety (this chapter)</h4><p style="margin:0">Child management only on the composite. Mistakes are caught by the compiler. Clients sometimes need to know the concrete type.</p></div>
+      <div class="good"><h4>Transparency (Chapter 9 menus)</h4><p style="margin:0">Same interface for leaves and composites. Clients never need to check types. Invalid calls fail at runtime instead.</p></div>
+    </div>
+  </section>
+
+  <!-- S7 -->
+  <section class="guide-section" id="s7">
+    <div class="section-eyebrow">Section 7 · Step 6 · Observer</div>
+    <h2 class="section-title">The Quackologist wants to hear every quack</h2>
+    <div class="section-rule"></div>
+    <p>A count is not enough any more. A Quackologist wants to be <em>told</em> each time an individual duck quacks, so he can study them in real time. One object wants to know when another changes: that is <strong>Observer</strong>, from Chapter 2.</p>
+    <h3>Step 6a: make every Quackable observable</h3>
+    <p>We define a small subject interface, <code>QuackObservable</code>, and make <code>Quackable</code> extend it. That way every duck, adapter, decorator and flock is guaranteed to support observers.</p>
+    <div class="code-wrap"><div class="code-title">QuackObservable, Quackable and Observer</div><div class="code-block" data-code="quackObservable" data-lang="java"></div></div>
+    <h3>Step 6b: write the registration code once</h3>
+    <p>Making every class implement registration and notification would copy the same list-of-observers code into each one. Instead, an <code>Observable</code> helper class holds the list, and each duck <strong>delegates</strong> to its own helper. The helper is told which duck it belongs to, so observers learn exactly who quacked.</p>
+    <div class="grid-2">
+      <div class="code-wrap"><button class="copy-btn" data-copy="observableHelper">Copy</button><div class="code-title">Observable.java · the helper</div><div class="code-block" data-code="observableHelper" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">MallardDuck.java · now observable</div><div class="code-block" data-code="mallardObs" data-lang="java"></div></div>
+    </div>
+    <h3>Step 6c: decorators and flocks pass it along</h3>
+    <p>A <code>QuackCounter</code> is a <code>Quackable</code> too, so it must support observers. It does not keep its own list; it forwards both calls to the duck it wraps. A <code>Flock</code> treats "observe me" as "observe all my members", and registers the observer with every child, which recurses into sub-flocks.</p>
+    <div class="code-wrap"><div class="code-title">QuackCounter and Flock · observer methods</div><div class="code-block" data-code="passAlong" data-lang="java"></div></div>
+    <h3>Step 6d: the observer</h3>
+    <div class="code-wrap"><button class="copy-btn" data-copy="quackologist">Copy</button><div class="code-title">Quackologist.java and the final simulator run</div><div class="code-block" data-code="quackologist" data-lang="java"></div></div>
+    <div class="callout success"><b>One registration, every duck:</b> because a flock forwards registration to its children, the Quackologist subscribes once at the top and hears from mallards two levels down. That is Composite and Observer cooperating, with Iterator doing the walking.</div>
+  </section>
+
+  <!-- S8 -->
+  <section class="guide-section" id="s8">
+    <div class="section-eyebrow">Section 8 · Looking back</div>
+    <h2 class="section-title">The duck's-eye view: a class diagram that grew</h2>
+    <div class="section-rule"></div>
+    <p>Step through the requests below and watch the class diagram grow. Newly added classes are outlined in orange. Notice that the original four ducks and <code>simulate(Quackable)</code> sit in the middle of the picture the whole time; every pattern was added <em>around</em> them.</p>
+    <div class="lab-row"><div class="seg" role="group" aria-label="Diagram step" id="growSeg"></div></div>
+    <div class="cd-wrap"><svg class="cd-svg" id="growDiagram" viewBox="0 0 760 440" role="img" aria-label="Class diagram of the duck simulator, growing one pattern at a time"></svg>
+      <div class="cd-caption" id="growCap"></div>
+    </div>
+    <div class="scroll"><table class="stack" style="margin-top:1.2rem">
+      <thead><tr><th>Request</th><th>Pattern</th><th>New classes</th><th>What changed in existing code</th></tr></thead>
+      <tbody>
+        <tr><td>"Geese should join in"</td><td><strong>Adapter</strong></td><td><code>GooseAdapter</code></td><td>Nothing; the simulator just receives one more Quackable</td></tr>
+        <tr><td>"Count the quacks"</td><td><strong>Decorator</strong></td><td><code>QuackCounter</code></td><td>Duck creation now wraps each duck</td></tr>
+        <tr><td>"Don't let anyone forget to count"</td><td><strong>Abstract Factory</strong></td><td><code>AbstractDuckFactory</code>, <code>DuckFactory</code>, <code>CountingDuckFactory</code></td><td>The simulator asks a factory instead of calling <code>new</code></td></tr>
+        <tr><td>"Manage whole flocks"</td><td><strong>Composite</strong> + <strong>Iterator</strong></td><td><code>Flock</code></td><td>One <code>simulate()</code> call instead of many</td></tr>
+        <tr><td>"Tell me whenever a duck quacks"</td><td><strong>Observer</strong></td><td><code>QuackObservable</code>, <code>Observable</code>, <code>Observer</code>, <code>Quackologist</code></td><td>Every Quackable gains two methods, mostly one-line delegations</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout warning"><b>A fair question:</b> was all of this necessary? For a real duck simulator, probably not. The example exists to show patterns fitting together. In your own work, add a pattern when a real requirement calls for it, as each step here did, and not because the pattern is available.</div>
+  </section>
+
+  <!-- COMPOUND PATTERN -->
+  <section class="pattern-section cp" id="p-compound">
+    <div class="pattern-header">
+      <div class="pattern-icon cp">Cp</div>
+      <div>
+        <div class="pattern-number">Compound Pattern · Chapter 12</div>
+        <h2 class="pattern-name">Compound Pattern</h2>
+        <div class="pattern-tagline">Several patterns combined into one reusable solution to a problem that keeps coming back.</div>
+        <div style="margin-top:.55rem">
+          <span class="chip badge-int">Advanced</span><span class="chip badge-cp">Compound</span><span class="chip badge-ch">Also known as patterns of patterns</span>
+        </div>
+      </div>
+    </div>
+    <div class="pattern-body">
+      <div class="pattern-step">
+        <div class="step-label">① What Is It?</div>
+        <div class="analogy"><strong>A kitchen brigade.</strong> A restaurant kitchen uses several well-known roles at once: someone takes orders, stations cook in parallel, an expediter checks plates before they go out. Each role is an idea of its own, but the arrangement of all of them together is itself a known recipe that any new restaurant can copy. That arrangement is the compound pattern; the roles are the patterns inside it.</div>
+        <div class="definition">A compound pattern combines two or more patterns into a solution that solves a recurring or general problem.</div>
+        <p>Two words in that definition matter. <strong>Combines</strong>: the patterns are not just present in the same program, they are arranged to cooperate, with each one handling part of the job. <strong>Recurring or general</strong>: the combination is useful well beyond one application. The duck simulator shows the first quality. MVC, coming up in Part 2, shows both.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">② The Problem It Solves</div>
+        <p>Real requirements rarely fit one pattern. You need to make incompatible classes fit (Adapter), add behavior without editing classes (Decorator), control how objects are created (Factory), treat groups like single objects (Composite) and let others react to events (Observer), all in the same system. Solving each need separately, without a plan for how the pieces fit, produces designs where patterns get in each other's way.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">③ The Solution</div>
+        <p>Let each pattern own one concern and give them a shared contract to meet on. In the duck simulator that contract is the <code>Quackable</code> interface: the adapter, the decorator, the composite and the factory's products all implement it, so each pattern can wrap, group or create the others without special cases. When such a combination proves useful across many applications, it is worth naming and reusing as a compound pattern.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">④ Structure</div>
+<div class="uml-diagram">                    +-------------------------------+
+                    | &lt;&lt;interface&gt;&gt; QuackObservable |   Observer: the subject side
+                    | registerObserver()            |   (the Observable helper
+                    | notifyObservers()             |    does the real work)
+                    +---------------^---------------+
+                                    | extends
+                    +---------------+---------------+
+ DuckSimulator ---&gt; |    &lt;&lt;interface&gt;&gt; Quackable    |   the shared contract
+ (client)           |    quack()                    |
+                    +---^---------^---------^-----^-+
+                        |         |         |     |      all implement Quackable
+       +----------------+  +------+-------+ |  +--+-------------+
+       | MallardDuck    |  | GooseAdapter | |  |     Flock      |  Composite
+       | RubberDuck ... |  +------+-------+ |  | add(Quackable) |--&gt; * Quackable
+       +----------------+         | Adapter |  +----------------+  (Iterator walks them)
+                                  v         |
+                                Goose   +---+----------+
+                                        | QuackCounter |--&gt; Quackable  Decorator
+                                        +------^-------+
+                                               | creates
+       AbstractDuckFactory &lt;|-- CountingDuckFactory                 Abstract Factory</div>
+        <div class="scroll"><table class="stack" style="margin-top:1rem">
+          <thead><tr><th>Pattern</th><th>Its job in the duck simulator</th><th>Participants</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Adapter</strong></td><td>Make a class with the wrong interface fit in</td><td><code>GooseAdapter</code> → <code>Goose</code></td></tr>
+            <tr><td><strong>Decorator</strong></td><td>Add counting without editing any duck</td><td><code>QuackCounter</code></td></tr>
+            <tr><td><strong>Abstract Factory</strong></td><td>Create a whole family of ducks, consistently decorated</td><td><code>AbstractDuckFactory</code>, <code>CountingDuckFactory</code></td></tr>
+            <tr><td><strong>Composite</strong></td><td>Treat a flock exactly like a single duck</td><td><code>Flock</code></td></tr>
+            <tr><td><strong>Iterator</strong></td><td>Walk a flock's members without exposing the list</td><td><code>Flock.quack()</code>, <code>registerObserver()</code></td></tr>
+            <tr><td><strong>Observer</strong></td><td>Tell interested parties about every quack</td><td><code>QuackObservable</code>, <code>Observable</code>, <code>Quackologist</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">▶ See It In Action</div>
+        <div class="anim-widget" id="cpAnim"></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑤ Code</div>
+        <p>A compact, complete version of the final simulator with all six patterns, using two duck types to keep it short.</p>
+        <div class="code-lang-bar" id="cpLang"><span class="cl-label">Language:</span></div>
+        <div class="code-wrap"><button class="copy-btn" data-copy="cp">Copy</button><div class="code-block" id="cpCode"></div></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑥ Real Industry Example</div>
+        <div class="industry-box"><div class="co">GUI toolkits (Swing, JavaFX, the browser DOM)</div>
+          <p>A window is a tree of components (Composite). Buttons and fields notify listeners when the user acts (Observer). Layout managers are swappable algorithms for positioning children (Strategy). Together these form the foundation that MVC builds on.</p></div>
+        <div class="industry-box"><div class="co">Logging libraries (SLF4J, Logback, Log4j)</div>
+          <p>Loggers come from a factory, are arranged in a named hierarchy where settings flow from parent to child (Composite), and send events to any number of attached appenders (Observer-like). Bridge modules adapt other logging APIs onto the same core (Adapter).</p></div>
+        <div class="industry-box"><div class="co">HTTP middleware stacks (Express, ASP.NET Core, Java servlet filters)</div>
+          <p>Each middleware wraps the next handler and adds behavior before or after it (Decorator and Chain of Responsibility), routers group handlers into nested trees (Composite), and the pipeline is assembled by builder or factory code at startup.</p></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑦ Trade-offs</div>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th class="col-benefit">✓ Benefit</th><th class="col-cost">⚠ Cost</th><th class="col-hurt">When it hurts</th></tr></thead>
+          <tbody>
+            <tr><td>Each concern lives in its own small class</td><td>Many more classes and layers of indirection</td><td>Small programs whose requirements never grow</td></tr>
+            <tr><td>New requirements become new classes, not edits</td><td>Following one call means stepping through several wrappers</td><td>Debugging a deep stack of adapters, decorators and composites</td></tr>
+            <tr><td>A named compound (like MVC) is shared vocabulary for a team</td><td>Everyone must understand every pattern inside it</td><td>Teams new to patterns who copy the structure without the reasons</td></tr>
+            <tr><td>Patterns reinforce each other through a shared interface</td><td>The shared interface grows (Quackable gained observer methods)</td><td>When every class must implement methods it barely uses</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑧ When to Use It</div>
+        <ul class="checklist">
+          <li>Several distinct requirements land on the same set of objects</li>
+          <li>Each requirement maps cleanly onto a pattern you already know</li>
+          <li>You can find one shared interface where the patterns can meet</li>
+          <li>The combination solves a problem you see across many projects (then name it and reuse it)</li>
+          <li>Not when one pattern, or none, would do: patterns should be pulled in by requirements</li>
+        </ul>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑨ Quick Quiz</div>
+        <div id="cpQuiz"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S9 LAB 1 -->
+  <section class="guide-section" id="s9" style="margin-top:3.5rem">
+    <div class="section-eyebrow">Section 9 · Lab</div>
+    <h2 class="section-title">Duck simulator builder</h2>
+    <div class="section-rule"></div>
+    <p>Switch each pattern layer on or off and press <strong>Simulate</strong>. The lab builds real objects for your choice of layers and runs them: the pond shows the object structure, the console shows every call, and the class diagram lights up each class as it does its part.</p>
+    <div class="lab-card">
+      <div class="togs" id="layerTogs"></div>
+      <div class="duck-lab">
+        <div>
+          <div class="pond" id="pond" aria-live="polite"></div>
+          <div class="lab-warn" id="duckWarn"></div>
+          <div class="stats">
+            <div><b id="dsHeard">0</b><span>sounds made</span></div>
+            <div id="dsCountBox"><b id="dsCount">–</b><span>quacks counted</span></div>
+            <div><b id="dsNotes">–</b><span>Quackologist updates</span></div>
+            <div><b id="dsCalls">0</b><span>simulate() calls</span></div>
+          </div>
+          <div class="lab-tools">
+            <button id="dsRun" style="border-color:var(--accent);color:var(--accent)">▶ Simulate</button>
+            <button id="dsGraph">Print object graph</button>
+            <button id="dsAll">All layers on</button>
+            <button id="dsNone">Base only</button>
+            <button id="dsClear">Clear console</button>
+          </div>
+        </div>
+        <div>
+          <div class="cd-wrap"><svg class="cd-svg" id="labDiagram" viewBox="0 0 760 440" role="img" aria-label="Duck simulator class diagram with active layers highlighted"></svg></div>
+          <div class="console" id="dsConsole" aria-live="polite" style="height:220px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="callout info"><b>Things to try:</b> turn on the decorator but not the factory, then simulate: one duck was created by hand and never wrapped, so the count is short. Now turn the factory on. Turn on Observer with and without Flock and compare how many <code>registerObserver()</code> calls the client makes. Notice the goose's honk is heard by the Quackologist but never counted.</div>
+  </section>
+
+  <!-- S10 -->
+  <section class="guide-section" id="s10">
+    <div class="section-eyebrow">Section 10 · Part 2 · The king of compound patterns</div>
+    <h2 class="section-title">Meet Model-View-Controller</h2>
+    <div class="section-rule"></div>
+    <p>MVC has a reputation for being hard to learn, usually because it is taught from the top down as a vague philosophy. Here is the shortcut this chapter offers: <strong>MVC is a few patterns you already know, put together</strong>. Once you can see the patterns, the rules of MVC stop feeling arbitrary.</p>
+    <h3>A music player, from the outside</h3>
+    <p>Think about any music app. You click a song in the list. The app starts playing it, and the screen updates with the title and a running timer. When the track ends, the next one starts and the screen updates again, even though you did nothing. Three kinds of object are cooperating:</p>
+    <div class="grid-3">
+      <div class="card"><h4 style="color:var(--strong);margin-bottom:.3rem">Model</h4><p style="margin:0">Holds the data, the state and the application logic: the song library, what is playing, how far along it is. It knows nothing about screens or buttons, but it can announce that it has changed.</p></div>
+      <div class="card"><h4 style="color:var(--strong);margin-bottom:.3rem">View</h4><p style="margin:0">Presents the model to the user. It usually reads what it needs straight from the model whenever it is told something changed.</p></div>
+      <div class="card"><h4 style="color:var(--strong);margin-bottom:.3rem">Controller</h4><p style="margin:0">Takes user input from the view and works out what it means for the model. It sits between the two, keeping the view free of application logic.</p></div>
+    </div>
+    <h3>The five interactions</h3>
+    <p>Every MVC conversation is some mix of these five messages. Press a step to see it.</p>
+    <div class="lab-row"><div class="seg" role="group" aria-label="MVC interaction step" id="mvcStepSeg"></div></div>
+    <div class="cd-wrap"><svg class="mvc-svg" id="mvcIntro" viewBox="0 0 720 300" role="img" aria-label="Model, View and Controller with the five interactions between them"></svg>
+      <div class="cd-caption" id="mvcIntroCap"></div>
+    </div>
+    <div class="callout info"><b>Why not put the controller's code in the view?</b> Two reasons. The view would then have two jobs, drawing the screen and deciding what user actions mean for the model. And it would be tied tightly to one model. Keeping the decisions in a separate controller lets you reuse the view with a different controller, which is exactly what Section 13 does.</div>
+  </section>
+
+  <!-- MVC PATTERN -->
+  <section class="pattern-section cp" id="p-mvc">
+    <div class="pattern-header">
+      <div class="pattern-icon cp mvc">MVC</div>
+      <div>
+        <div class="pattern-number">Compound Pattern · Chapter 12</div>
+        <h2 class="pattern-name">Model-View-Controller</h2>
+        <div class="pattern-tagline">Observer keeps views in sync with the model, Strategy lets the controller decide for the view, and Composite builds the view itself.</div>
+        <div style="margin-top:.55rem">
+          <span class="chip badge-int">Intermediate</span><span class="chip badge-cp">Compound</span><span class="chip badge-ch">Observer + Strategy + Composite</span>
+        </div>
+      </div>
+    </div>
+    <div class="pattern-body">
+      <div class="pattern-step">
+        <div class="step-label">① What Is It?</div>
+        <div class="analogy"><strong>A theater production.</strong> The script and the current scene are the model. The stage, lights and actors are the view; several audiences in different rooms could watch the same play on different screens. The stage manager is the controller: when the director calls "faster!", the stage manager decides what that means for the production. The audience never edits the script directly.</div>
+        <div class="definition">MVC separates an application into a model that holds data and logic, views that present it, and controllers that turn user input into changes on the model.</div>
+        <p>Seen through patterns: the <strong>model</strong> is an Observer subject, and views (sometimes controllers) register with it. Each <strong>view</strong> is configured with a <strong>controller</strong> as its Strategy for handling user actions. The view is usually a <strong>Composite</strong> of nested widgets, so the top-level window can ask the whole tree to redraw.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">② The Problem It Solves</div>
+        <p>When display code, input handling and business logic live together, every change touches everything. You cannot show the same data two ways, test the logic without a screen, or reuse a screen with different behavior. Keeping several displays consistent with changing data becomes a pile of manual update calls.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">③ The Solution</div>
+        <p>Split the three responsibilities into separate objects and wire them with patterns. The model publishes change notifications (Observer), so any number of views stay in sync without the model knowing what they are. The view forwards user actions to a controller interface (Strategy), so swapping the controller changes behavior without changing the view. The view's own structure is a component tree (Composite), so updating the display is one call at the top.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">④ Structure</div>
+<div class="uml-diagram"> (1) user action           strategy     (3) enable/disable       changes     (2) setBPM(), on()
++-----------------------+              +----------------------+             +---------------------+
+| View                  | -----------&gt; | Controller           | -----------&gt;| Model               |
+| Composite of widgets  |              | implements           |             | Observer subject    |
+| observer of the model | &lt;----------- | ControllerInterface  |             | registerObserver()  |
+|                       |              |                      |             | notifyObservers()   |
++-----------------------+              +----------------------+             | getBPM()            |
+                                                                            +---------------------+
+    ^        |                                                                          |
+    |        +------ (5) getBPM() pulls state -----------------------------------------&gt;|
+    +--------------- (4) "I've changed!" updateBPM() -----------------------------------+</div>
+        <div class="scroll"><table class="stack" style="margin-top:1rem">
+          <thead><tr><th>Pattern</th><th>Where it appears</th><th>Why it helps</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Observer</strong></td><td>Model is the subject; views (and sometimes the controller) are observers</td><td>The model stays independent of how many views exist and what they look like</td></tr>
+            <tr><td><strong>Strategy</strong></td><td>The view holds a controller behind an interface and delegates user actions to it</td><td>The view only draws; swap the controller to change behavior</td></tr>
+            <tr><td><strong>Composite</strong></td><td>The view is a tree of windows, panels, buttons and labels</td><td>One <code>repaint()</code> at the top updates every nested widget</td></tr>
+            <tr><td><strong>Adapter</strong> (often)</td><td>Wraps a different model so an existing view and controller can use it</td><td>Reuse views across models with mismatched interfaces</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">▶ See It In Action</div>
+        <div class="anim-widget" id="mvcAnim"></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑤ Code</div>
+        <p>A minimal console version of the DJ application: a model with BPM observers, a text view, and a controller behind an interface.</p>
+        <div class="code-lang-bar" id="mvcLang"><span class="cl-label">Language:</span></div>
+        <div class="code-wrap"><button class="copy-btn" data-copy="mvc">Copy</button><div class="code-block" id="mvcCode"></div></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑥ Real Industry Example</div>
+        <div class="industry-box"><div class="co">Server-side web frameworks (Spring Web MVC, Django, Ruby on Rails, ASP.NET MVC)</div>
+          <p>A request reaches a controller method, which updates or queries the model (often backed by a database) and picks a template to render the view. Section 15 looks at how this differs from desktop MVC.</p></div>
+        <div class="industry-box"><div class="co">Apple's UIKit and AppKit</div>
+          <p>Cocoa was designed around MVC: view controllers mediate between views built as nested <code>UIView</code> trees (Composite) and model objects, with notifications and key-value observing keeping them in sync (Observer).</p></div>
+        <div class="industry-box"><div class="co">Front-end apps (Angular, Ember, Backbone, React with a store)</div>
+          <p>The model often lives in the browser as a store that components subscribe to. Many of these are "MV-something" variants, but the same three patterns are still doing the work: subscriptions, swappable handlers and a component tree.</p></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑦ Trade-offs</div>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th class="col-benefit">✓ Benefit</th><th class="col-cost">⚠ Cost</th><th class="col-hurt">When it hurts</th></tr></thead>
+          <tbody>
+            <tr><td>Many views can show one model and stay in sync automatically</td><td>Update flows are indirect and harder to trace</td><td>Chains of notifications that trigger further updates</td></tr>
+            <tr><td>Model logic can be tested without any UI</td><td>Three objects where one might seem enough</td><td>Tiny screens with almost no logic</td></tr>
+            <tr><td>Swap controllers to reuse a view with new behavior</td><td>Controllers can grow into "god objects"</td><td>When all application logic drifts into controllers instead of the model</td></tr>
+            <tr><td>Clear vocabulary that almost every framework shares</td><td>Each framework draws the boundaries a little differently</td><td>Arguing about naming instead of separating concerns</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑧ When to Use It</div>
+        <ul class="checklist">
+          <li>The same data needs to be shown in more than one way or place</li>
+          <li>You want to test application logic without a user interface</li>
+          <li>The interface and the logic change for different reasons or at different rates</li>
+          <li>You want to reuse a view with different behavior, or a model with different views</li>
+          <li>Your framework already expects it, so following its MVC shape keeps code familiar</li>
+        </ul>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑨ Quick Quiz</div>
+        <div id="mvcQuiz"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S11 -->
+  <section class="guide-section" id="s11" style="margin-top:3.5rem">
+    <div class="section-eyebrow">Section 11 · Looking at MVC with pattern glasses on</div>
+    <h2 class="section-title">Observer, Strategy, Composite</h2>
+    <div class="section-rule"></div>
+    <div class="grid-3">
+      <div class="card"><h4 style="color:var(--behavioral);margin-bottom:.4rem">Observer · the model</h4><p style="margin:0">The model keeps a list of observers and notifies them when its state changes. It does not know which classes they are. Any number of views, and sometimes the controller, can register. This is what makes it possible to put two different displays on the same data.</p></div>
+      <div class="card"><h4 style="color:var(--behavioral);margin-bottom:.4rem">Strategy · view and controller</h4><p style="margin:0">The view is the context and the controller is its strategy. The view knows how to draw; when the user does something, it hands the decision to the controller it was given. Give the same view a different controller and it behaves differently.</p></div>
+      <div class="card"><h4 style="color:var(--info);margin-bottom:.4rem">Composite · the view</h4><p style="margin:0">A window holds panels, which hold buttons, labels and fields. Each is a component, some contain others. When the controller asks the view to update, the top component passes the request down the tree.</p></div>
+    </div>
+    <h3>Pull or push?</h3>
+    <p>In the DJ example, the model's notification carries no data. The view is told "something changed" and then calls <code>getBPM()</code> to <em>pull</em> what it needs. The model could instead <em>push</em> the new value inside the notification. Pull keeps the observer interface simple and lets each view ask for exactly what it shows; push saves a round trip when every observer wants the same data. Both are legitimate Observer designs (Chapter 2).</p>
+    <h3>Does the controller ever observe the model?</h3>
+    <p>Sometimes. If the controller's behavior depends on the model's state (for example, enabling a button only when a track is loaded), it can register as an observer too. And some designs go further, with the controller sitting completely between model and view as a Mediator, so the view never talks to the model directly.</p>
+  </section>
+
+  <!-- S12 -->
+  <section class="guide-section" id="s12">
+    <div class="section-eyebrow">Section 12 · Building it</div>
+    <h2 class="section-title">The DJ View: a beat machine in MVC</h2>
+    <div class="section-rule"></div>
+    <p>The chapter's main example is a small DJ tool. It plays a drum beat at a tempo measured in <strong>beats per minute (BPM)</strong>. The screen has two parts: a <strong>view</strong> that shows the current BPM and a bar that pulses on every beat, and a <strong>control panel</strong> where you can type a BPM, nudge it up or down, and start or stop the beat from a menu.</p>
+    <h3>The model: BeatModel</h3>
+    <p>The model is a beat generator. Notice it supports <em>two kinds</em> of observer: <code>BeatObserver</code>s are told about every beat (to make the bar pulse), and <code>BPMObserver</code>s are told when the tempo changes (to update the number). A view can register as either, or both.</p>
+    <div class="code-wrap"><div class="code-title">BeatModelInterface.java and the two observer interfaces</div><div class="code-block" data-code="beatModelIface" data-lang="java"></div></div>
+    <div class="code-wrap"><button class="copy-btn" data-copy="beatModel">Copy</button><div class="code-title">BeatModel.java · a background thread produces the beats</div><div class="code-block" data-code="beatModel" data-lang="java"></div></div>
+    <h3>The view: DJView</h3>
+    <p>The view wears two hats. As an <strong>observer</strong> it listens to the model and redraws. As the <strong>context</strong> of a strategy it sends every user action to its controller and never changes the model itself. It also exposes a few methods the controller can call to adjust it, such as enabling or disabling menu items.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="djView">Copy</button><div class="code-title">DJView.java · the important parts</div><div class="code-block" data-code="djView" data-lang="java"></div></div>
+    <h3>The controller: BeatController</h3>
+    <p>The controller implements <code>ControllerInterface</code>, the strategy interface the view depends on. It creates the view, and it translates each user action into a model operation, adjusting the view where needed (after starting the beat, "Start" is disabled and "Stop" enabled).</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="beatController">Copy</button><div class="code-title">ControllerInterface.java and BeatController.java</div><div class="code-block" data-code="beatController" data-lang="java"></div></div>
+    <div class="flow">
+      <div class="flow-step"><span class="n">1</span><b>User clicks "&gt;&gt;"</b><span>DJView's <code>actionPerformed()</code> receives the event.</span><div class="role">View</div></div>
+      <div class="flow-step"><span class="n">2</span><b>controller.increaseBPM()</b><span>The view hands the decision to its strategy.</span><div class="role">View → Controller</div></div>
+      <div class="flow-step"><span class="n">3</span><b>model.setBPM(bpm + 1)</b><span>The controller decides what the click means for the model.</span><div class="role">Controller → Model</div></div>
+      <div class="flow-step"><span class="n">4</span><b>updateBPM()</b><span>The model notifies every BPM observer.</span><div class="role">Model → View</div></div>
+      <div class="flow-step"><span class="n">5</span><b>model.getBPM()</b><span>The view pulls the new value and redraws its label.</span><div class="role">View → Model</div></div>
+    </div>
+  </section>
+
+  <!-- S13 -->
+  <section class="guide-section" id="s13">
+    <div class="section-eyebrow">Section 13 · Strategy and Adapter</div>
+    <h2 class="section-title">Same view, different model: the heart monitor</h2>
+    <div class="section-rule"></div>
+    <p>Here is a test of the design. Someone hands us a <code>HeartModel</code> that measures a heart rate in real time. A heart rate is a beats-per-minute value with a pulse, which is exactly what <code>DJView</code> displays. Can we reuse the view without changing it?</p>
+    <p>Two things stand in the way. First, the view expects a <code>BeatModelInterface</code>, and <code>HeartModel</code> offers <code>getHeartRate()</code> rather than <code>getBPM()</code>. Second, the view needs a controller, and <code>BeatController</code> would try to start, stop and change the BPM of a heart, which makes no sense.</p>
+    <h3>Fix 1: an Adapter for the model</h3>
+    <p>A <code>HeartAdapter</code> implements <code>BeatModelInterface</code> and wraps the heart model. <code>getBPM()</code> becomes <code>getHeartRate()</code>; observer registrations pass straight through; the methods that cannot apply to a heart do nothing.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="heartAdapter">Copy</button><div class="code-title">HeartAdapter.java</div><div class="code-block" data-code="heartAdapter" data-lang="java"></div></div>
+    <h3>Fix 2: a different Strategy for the view</h3>
+    <p>A <code>HeartController</code> implements the same <code>ControllerInterface</code>. It builds a <code>DJView</code> on top of the adapter, disables the start and stop menu items, and ignores requests to change the rate.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="heartController">Copy</button><div class="code-title">HeartController.java</div><div class="code-block" data-code="heartController" data-lang="java"></div></div>
+    <div class="callout success"><b>Count the changes to DJView: zero.</b> Swapping the controller (Strategy) changed how the view behaves, and wrapping the model (Adapter) changed what it displays. This is the payoff of keeping the view free of application logic.</div>
+    <div class="callout warning"><b>Design note:</b> the heart controller's buttons still exist but do nothing. A friendlier version would ask the view to disable those controls as well, which the controller is allowed to do. The lab below shows both behaviors.</div>
+  </section>
+
+  <!-- S14 LAB 2 -->
+  <section class="guide-section" id="s14">
+    <div class="section-eyebrow">Section 14 · Lab</div>
+    <h2 class="section-title">MVC beat lab</h2>
+    <div class="section-rule"></div>
+    <p>A working DJ application in the browser. The control panel calls the controller, the controller changes the model, and the model notifies its views. Watch the triangle: orange packets are method calls, green ones are beat notifications. Then swap the strategy to the heart monitor and see the same views running on a different model.</p>
+    <div class="lab-card">
+      <div class="lab-row">
+        <div class="seg" role="group" aria-label="Controller strategy" id="ctlSeg">
+          <button data-ctl="beat" aria-pressed="true">BeatController + BeatModel</button>
+          <button data-ctl="heart" aria-pressed="false">HeartController + HeartAdapter</button>
+        </div>
+        <label class="tog" id="histTog"><input type="checkbox" id="histOn" checked> Tempo history view <small>(2nd observer)</small></label>
+      </div>
+      <div class="mvc-lab">
+        <div>
+          <div class="dj">
+            <h4>DJ View <span id="viewKind">observer of BeatModel</span></h4>
+            <div class="beat-track" aria-hidden="true"><div class="beat-fill" id="beatFill"></div></div>
+            <div class="bpm-out" id="bpmOut" aria-live="polite">offline</div>
+            <div id="histWrap"><svg class="hist" id="hist" viewBox="0 0 300 64" preserveAspectRatio="none" aria-label="Tempo history"></svg><div class="lab-note" style="margin-top:.1rem">Tempo history: a second view registered as a BPMObserver</div></div>
+          </div>
+          <div class="dj" style="margin-top:.8rem">
+            <h4>DJ Control <span>sends actions to the controller</span></h4>
+            <div class="ctl-row">
+              <button class="ctl pri" id="cStart">Start</button>
+              <button class="ctl" id="cStop">Stop</button>
+              <button class="ctl" id="cDec" aria-label="Decrease BPM">&lt;&lt;</button>
+              <button class="ctl" id="cInc" aria-label="Increase BPM">&gt;&gt;</button>
+            </div>
+            <div class="ctl-row">
+              <input type="range" class="bpm-range" id="cRange" min="40" max="200" value="90" aria-label="BPM slider">
+              <input type="number" class="bpm-in" id="cNum" min="1" max="300" value="90" aria-label="BPM value">
+              <button class="ctl" id="cSet">Set</button>
+            </div>
+            <div class="lab-note" id="ctlNote"></div>
+          </div>
+        </div>
+        <div>
+          <div class="cd-wrap"><svg class="mvc-svg" id="mvcLabSvg" viewBox="0 0 720 300" role="img" aria-label="Live diagram of messages between View, Controller and Model"></svg></div>
+          <div class="console" id="mvcConsole" aria-live="polite" style="height:200px"></div>
+          <div class="lab-tools">
+            <button id="mvcBeats">Show beat messages: on</button>
+            <button id="mvcClear">Clear console</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="callout info"><b>Things to try:</b> press Start, then drag the slider and watch the controller translate it into <code>setBPM()</code>. Untick the tempo history view to unregister that observer; the model keeps running and simply has one fewer listener. Switch to the heart monitor: the same view now shows a heartbeat through the adapter, Start and Stop are disabled by the new controller, and the BPM buttons are ignored.</div>
+  </section>
+
+  <!-- S15 -->
+  <section class="guide-section" id="s15">
+    <div class="section-eyebrow">Section 15 · MVC on the web</div>
+    <h2 class="section-title">From desktop windows to browsers</h2>
+    <div class="section-rule"></div>
+    <p>The web changes one big thing: the view lives in a browser, the code often lives on a server, and they talk through HTTP requests rather than method calls. A server cannot simply call <code>updateBPM()</code> on a page in someone's browser. So web MVC frameworks rearrange the pieces, and different frameworks rearrange them differently.</p>
+    <h3>Model 2: the classic server-side shape</h3>
+    <p>Early Java web applications settled on a design often called <strong>Model 2</strong>. A servlet acts as the controller: it receives the request, works with the model (plain Java objects, often backed by a database), puts the results where a page can find them, and forwards to a JSP that renders HTML. The view is generated fresh for each request instead of observing the model.</p>
+    <div class="flow">
+      <div class="flow-step"><span class="n">1</span><b>HTTP request</b><span>The browser sends a form post or link click.</span><div class="role">user → server</div></div>
+      <div class="flow-step"><span class="n">2</span><b>Servlet (controller)</b><span>Reads parameters, decides what they mean.</span><div class="role">controller</div></div>
+      <div class="flow-step"><span class="n">3</span><b>JavaBeans (model)</b><span>Updated or queried by the controller.</span><div class="role">model</div></div>
+      <div class="flow-step"><span class="n">4</span><b>JSP (view)</b><span>Renders HTML from the state it was handed.</span><div class="role">view</div></div>
+      <div class="flow-step"><span class="n">5</span><b>HTTP response</b><span>The browser shows the new page.</span><div class="role">server → user</div></div>
+    </div>
+    <div class="code-wrap"><div class="code-title">A Model 2 sketch: servlet controller, JSP view</div><div class="code-block" data-code="model2" data-lang="java"></div></div>
+    <div class="callout warning"><b>What happened to Observer?</b> In classic Model 2, nothing is listening. The view is rebuilt on every request, so it is always up to date when the page is sent, but it will not change on its own afterward. Live updates in web apps come back through polling, server-sent events or WebSockets, or by moving the model into the browser.</div>
+    <h3>Where the pieces live today</h3>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Approach</th><th>Model</th><th>View</th><th>Controller</th><th>Examples</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Thin client</strong></td><td>Server</td><td>Rendered on the server, displayed by the browser</td><td>Server</td><td>Spring Web MVC, Django, Rails, ASP.NET MVC</td></tr>
+        <tr><td><strong>Single page app</strong></td><td>Mostly in the browser (synced with an API)</td><td>Browser</td><td>Browser</td><td>Angular, Ember, Backbone, React with a store</td></tr>
+        <tr><td><strong>Hybrid</strong></td><td>Shared or split</td><td>Server-rendered, then made interactive in the browser</td><td>Both</td><td>Server-side rendering with client hydration</td></tr>
+      </tbody>
+    </table></div>
+    <div class="code-wrap"><div class="code-title">The same roles in a small Node.js route</div><div class="code-block" data-code="webJs" data-lang="js"></div></div>
+    <p>Each framework maps the three roles onto client and server in its own way, and some rename them (MVVM, MVP, "components and stores"). Once you can spot the patterns underneath, a model that announces changes, a view that only presents, and input handling kept out of the view, you can find your way around any of them.</p>
+  </section>
+
+  <!-- S16 -->
+  <section class="guide-section" id="s16">
+    <div class="section-eyebrow">Section 16 · Tools for your design toolbox</div>
+    <h2 class="section-title">Bullet points</h2>
+    <div class="section-rule"></div>
+    <ul class="bullets" id="bullets"></ul>
+    <h3>Your toolbox now</h3>
+    <div class="toolbox">
+      <div class="card"><h4>OO principles</h4><ul><li>Encapsulate what varies</li><li>Favor composition over inheritance</li><li>Program to interfaces, not implementations</li><li>Strive for loosely coupled designs</li><li>Open for extension, closed for modification</li><li>Depend on abstractions</li><li>Only talk to your friends</li><li>Don't call us, we'll call you</li><li>One reason to change</li></ul></div>
+      <div class="card"><h4>Patterns used in this chapter</h4><ul><li><b>Adapter</b>: GooseAdapter, HeartAdapter</li><li><b>Decorator</b>: QuackCounter</li><li><b>Abstract Factory</b>: CountingDuckFactory</li><li><b>Composite</b>: Flock, the view tree</li><li><b>Iterator</b>: walking a Flock</li><li><b>Observer</b>: Quackologist, model to view</li><li><b>Strategy</b>: view and controller</li></ul></div>
+      <div class="card"><h4>New this chapter</h4><ul><li><b>Compound Pattern</b>: two or more patterns combined into a solution to a recurring, general problem</li><li><b>MVC</b>: the classic compound pattern of Observer, Strategy and Composite</li></ul></div>
+    </div>
+  </section>
+
+  <!-- S17 -->
+  <section class="guide-section" id="s17">
+    <div class="section-eyebrow">Section 17 · Practice</div>
+    <h2 class="section-title">Chapter quiz</h2>
+    <div class="section-rule"></div>
+    <p>Ten questions covering both halves of the chapter. Your score updates as you answer.</p>
+    <div id="masterQuiz"></div>
+    <div class="quiz-score" id="score">Score: 0 / 10</div>
+    <footer>Study notes for Chapter 12 of <em>Head First Design Patterns</em>, 2nd edition, by Eric Freeman and Elisabeth Robson (O'Reilly, 2020). The explanations and code are original and follow the chapter's duck simulator and DJ View examples; the Python, C++ and JavaScript versions are translations of the Java.</footer>
+  </section>
+  </div>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Theme ---------- */
+const root = document.documentElement;
+const setTheme = t => {
+  root.dataset.theme = t;
+  document.querySelectorAll('.theme-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+  try { localStorage.setItem('ch12-theme', t); } catch (e) {}
+};
+let saved = null; try { saved = localStorage.getItem('ch12-theme'); } catch (e) {}
+setTheme(saved || root.dataset.theme || 'dark');
+document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)));
+
+/* ---------- Nav ---------- */
+const NAV = [
+  ['Start', [['top','Overview','']]],
+  ['Part 1 · Duck reunion', [['s1','When patterns meet','st'],['s2','Step 1: Quackables','st'],['s3','Step 2: Adapter','st'],['s4','Step 3: Decorator','st'],['s5','Step 4: Abstract Factory','st'],['s6','Step 5: Composite & Iterator','st'],['s7','Step 6: Observer','st'],['s8','The growing class diagram','st']]],
+  ['Pattern 1', [['p-compound','Compound Pattern','cp'],['s9','Duck simulator lab','ex']]],
+  ['Part 2 · MVC', [['s10','Meet MVC','st'],['p-mvc','Model-View-Controller','cp'],['s11','Observer, Strategy, Composite','st'],['s12','The DJ View','st'],['s13','Heart monitor adapter','st'],['s14','MVC beat lab','ex'],['s15','MVC on the web','st']]],
+  ['Wrap-up', [['s16','Bullet points & toolbox','st'],['s17','Chapter quiz','qz']]]
+];
+const tag = {st:['b-st','HF'],bh:['b-bh','BH'],cp:['b-cp','CP'],ex:['b-ex','LAB'],qz:['b-qz','QZ']};
+$('#nav').innerHTML = NAV.map(([g, items]) => `<div class="nav-section">${g}</div>` + items.map(([id, t, k]) =>
+  `<a class="nav-link" href="#${id}" data-id="${id}"><span class="nav-dot"></span>${t}${k ? `<span class="nav-badge ${tag[k][0]}">${tag[k][1]}</span>` : ''}</a>`).join('')).join('');
+const ids = NAV.flatMap(g => g[1].map(i => i[0]));
+let visited = new Set();
+try { visited = new Set(JSON.parse(localStorage.getItem('ch12-visited') || '[]')); } catch (e) {}
+const paint = () => {
+  document.querySelectorAll('.nav-link').forEach(a => a.querySelector('.nav-dot').classList.toggle('visited', visited.has(a.dataset.id)));
+  const pct = Math.round(100 * ids.filter(i => visited.has(i)).length / ids.length);
+  $('#prog').style.width = pct + '%'; $('#prog-txt').textContent = pct + '%';
+};
+const navObs = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const id = e.target.id;
+    document.querySelectorAll('.nav-link').forEach(a => a.classList.toggle('active', a.dataset.id === id));
+    visited.add(id);
+    try { localStorage.setItem('ch12-visited', JSON.stringify([...visited])); } catch (err) {}
+    paint();
+  });
+}, {rootMargin: '-35% 0px -55% 0px'});
+ids.forEach(i => { const el = document.getElementById(i); if (el) navObs.observe(el); });
+paint();
+const menu = $('#menu');
+menu.addEventListener('click', () => { const o = document.body.classList.toggle('nav-open'); menu.setAttribute('aria-expanded', o); });
+$('#nav').addEventListener('click', e => { if (e.target.closest('a')) { document.body.classList.remove('nav-open'); menu.setAttribute('aria-expanded', false); } });
+
+/* ---------- Highlighter ---------- */
+const KW = {
+  java: 'public private protected class interface implements extends void new return if else for int static final null this import throws try catch while boolean enum abstract super volatile case switch',
+  pseudo: 'interface class implements extends new return if else for each in while',
+  python: 'from import class def return if else elif for in None self pass and not or lambda True False super while',
+  cpp: 'include class public private protected virtual void override return if else for int new const auto std using struct nullptr default explicit static_cast static while',
+  js: 'class constructor return if else for of new const let this extends null super static require function'
+};
+const kwSets = Object.fromEntries(Object.entries(KW).map(([k, v]) => [k, new Set(v.split(' '))]));
+const hl = (src, lang) => {
+  const kws = kwSets[lang] || kwSets.java;
+  const cm = lang === 'python' ? '#.*' : '\\/\\/.*';
+  const re = new RegExp(`(${cm})|("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')|(\\b\\d+\\b)|([A-Za-z_]\\w*)|([\\s\\S])`, 'g');
+  let out = '', m;
+  while ((m = re.exec(src))) {
+    if (m[1]) out += `<span class="cm">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="str">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="num">${m[3]}</span>`;
+    else if (m[4]) {
+      const w = m[4], next = src.slice(re.lastIndex).match(/^\s*\(/);
+      if (kws.has(w)) out += `<span class="kw">${w}</span>`;
+      else if (/^[A-Z]/.test(w)) out += `<span class="cls">${w}</span>`;
+      else if (next) out += `<span class="fn">${w}</span>`;
+      else out += w;
+    } else out += esc(m[5]);
+  }
+  return out;
+};
+
+/* ---------- Code samples ---------- */
+const CODE = {
+quackable: `public interface Quackable {
+    void quack();     // the one thing every duck-like object can do
+}`,
+ducks: `public class MallardDuck implements Quackable {
+    public void quack() { System.out.println("Quack"); }
+}
+
+public class RedheadDuck implements Quackable {
+    public void quack() { System.out.println("Quack"); }
+}
+
+public class DuckCall implements Quackable {    // a hunter's whistle
+    public void quack() { System.out.println("Kwak"); }
+}
+
+public class RubberDuck implements Quackable {  // a bath toy
+    public void quack() { System.out.println("Squeak"); }
+}`,
+sim1: `public class DuckSimulator {
+    public static void main(String[] args) {
+        new DuckSimulator().simulate();
+    }
+
+    void simulate() {
+        Quackable[] pond = {
+            new MallardDuck(), new RedheadDuck(),
+            new DuckCall(),    new RubberDuck()
+        };
+        System.out.println("Duck Simulator");
+        for (Quackable duck : pond) {
+            simulate(duck);
+        }
+    }
+
+    // Works for anything that implements Quackable
+    void simulate(Quackable duck) {
+        duck.quack();
+    }
+}`,
+goose: `// Comes from another library: we can't edit it
+public class Goose {
+    public void honk() {
+        System.out.println("Honk");
+    }
+}`,
+gooseAdapter: `public class GooseAdapter implements Quackable {
+    private final Goose goose;               // the adaptee
+
+    public GooseAdapter(Goose goose) {
+        this.goose = goose;
+    }
+
+    @Override
+    public void quack() {
+        goose.honk();                         // translate the call
+    }
+
+    @Override
+    public String toString() {
+        return "Goose pretending to be a Duck";
+    }
+}
+
+// In the simulator:
+Quackable gooseDuck = new GooseAdapter(new Goose());
+simulate(gooseDuck);                          // prints "Honk"`,
+quackCounter: `public class QuackCounter implements Quackable {
+    private final Quackable duck;            // the wrapped Quackable
+    private static int numberOfQuacks;      // one total, shared by all counters
+
+    public QuackCounter(Quackable duck) {
+        this.duck = duck;
+    }
+
+    @Override
+    public void quack() {
+        duck.quack();                        // the real duck does its thing
+        numberOfQuacks++;                    // ...then we add our behavior
+    }
+
+    public static int getQuacks() {
+        return numberOfQuacks;
+    }
+
+    @Override
+    public String toString() { return duck.toString(); }
+}`,
+sim3: `Quackable mallard  = new QuackCounter(new MallardDuck());
+Quackable redhead  = new QuackCounter(new RedheadDuck());
+Quackable duckCall = new QuackCounter(new DuckCall());
+Quackable rubber   = new QuackCounter(new RubberDuck());
+Quackable goose    = new GooseAdapter(new Goose());    // geese are not counted
+
+for (Quackable q : List.of(mallard, redhead, duckCall, rubber, goose)) {
+    simulate(q);
+}
+System.out.println("The ducks quacked " + QuackCounter.getQuacks() + " times");
+// Quack, Quack, Kwak, Squeak, Honk
+// The ducks quacked 4 times`,
+absFactory: `public abstract class AbstractDuckFactory {
+    public abstract Quackable createMallardDuck();
+    public abstract Quackable createRedheadDuck();
+    public abstract Quackable createDuckCall();
+    public abstract Quackable createRubberDuck();
+}`,
+factories: `// Plain ducks, no counting
+public class DuckFactory extends AbstractDuckFactory {
+    public Quackable createMallardDuck() { return new MallardDuck(); }
+    public Quackable createRedheadDuck() { return new RedheadDuck(); }
+    public Quackable createDuckCall()    { return new DuckCall(); }
+    public Quackable createRubberDuck()  { return new RubberDuck(); }
+}
+
+// Every duck comes out already wrapped in a QuackCounter
+public class CountingDuckFactory extends AbstractDuckFactory {
+    public Quackable createMallardDuck() { return new QuackCounter(new MallardDuck()); }
+    public Quackable createRedheadDuck() { return new QuackCounter(new RedheadDuck()); }
+    public Quackable createDuckCall()    { return new QuackCounter(new DuckCall()); }
+    public Quackable createRubberDuck()  { return new QuackCounter(new RubberDuck()); }
+}`,
+sim4: `public static void main(String[] args) {
+    AbstractDuckFactory factory = new CountingDuckFactory();   // the one line to change
+    new DuckSimulator().simulate(factory);
+}
+
+void simulate(AbstractDuckFactory factory) {
+    Quackable mallard  = factory.createMallardDuck();
+    Quackable redhead  = factory.createRedheadDuck();
+    Quackable duckCall = factory.createDuckCall();
+    Quackable rubber   = factory.createRubberDuck();
+    Quackable goose    = new GooseAdapter(new Goose());
+
+    for (Quackable q : List.of(mallard, redhead, duckCall, rubber, goose)) {
+        simulate(q);
+    }
+    System.out.println("The ducks quacked " + QuackCounter.getQuacks() + " times");
+}`,
+flock: `public class Flock implements Quackable {
+    private final List<Quackable> quackers = new ArrayList<>();
+
+    // Only Flock has add(): you can't add a duck to a duck
+    public void add(Quackable quacker) {
+        quackers.add(quacker);
+    }
+
+    @Override
+    public void quack() {
+        Iterator<Quackable> it = quackers.iterator();   // Iterator at work
+        while (it.hasNext()) {
+            it.next().quack();    // a duck, a goose adapter, or another Flock
+        }
+    }
+
+    @Override
+    public String toString() { return "Flock of " + quackers.size(); }
+}`,
+sim5: `Flock flockOfDucks = new Flock();
+flockOfDucks.add(redhead);
+flockOfDucks.add(duckCall);
+flockOfDucks.add(rubber);
+flockOfDucks.add(goose);
+
+Flock flockOfMallards = new Flock();
+for (int i = 0; i < 4; i++) {
+    flockOfMallards.add(factory.createMallardDuck());
+}
+flockOfDucks.add(flockOfMallards);     // a flock inside a flock
+
+simulate(flockOfDucks);       // one call: 7 quacks and a honk
+simulate(flockOfMallards);    // or just part of the tree: 4 quacks`,
+quackObservable: `public interface QuackObservable {
+    void registerObserver(Observer observer);
+    void notifyObservers();
+}
+
+// Every Quackable can now be watched
+public interface Quackable extends QuackObservable {
+    void quack();
+}
+
+public interface Observer {
+    // pull style: the observer is told who quacked and can ask it questions
+    void update(QuackObservable duck);
+}`,
+observableHelper: `public class Observable implements QuackObservable {
+    private final List<Observer> observers = new ArrayList<>();
+    private final QuackObservable source;    // reported as "who quacked"
+
+    public Observable(QuackObservable source) {
+        this.source = source;
+    }
+
+    public void registerObserver(Observer observer) {
+        observers.add(observer);
+    }
+
+    public void notifyObservers() {
+        for (Observer observer : observers) {
+            observer.update(source);
+        }
+    }
+}`,
+mallardObs: `public class MallardDuck implements Quackable {
+    private final Observable observable = new Observable(this);
+
+    public void quack() {
+        System.out.println("Quack");
+        notifyObservers();                   // tell anyone listening
+    }
+
+    // Both subject methods delegate to the helper
+    public void registerObserver(Observer o) {
+        observable.registerObserver(o);
+    }
+    public void notifyObservers() {
+        observable.notifyObservers();
+    }
+
+    public String toString() { return "Mallard Duck"; }
+}
+// RedheadDuck, DuckCall, RubberDuck and GooseAdapter
+// get the same three additions.`,
+passAlong: `// QuackCounter: a decorator forwards to the duck it wraps,
+// so observers hear about the real duck
+public void registerObserver(Observer o) { duck.registerObserver(o); }
+public void notifyObservers()            { duck.notifyObservers(); }
+
+// Flock: observing a flock means observing every member
+public void registerObserver(Observer o) {
+    for (Quackable q : quackers) {           // iterate the children
+        q.registerObserver(o);               // sub-flocks recurse further
+    }
+}
+public void notifyObservers() { }            // members notify for themselves`,
+quackologist: `public class Quackologist implements Observer {
+    public void update(QuackObservable duck) {
+        System.out.println("Quackologist: " + duck + " just quacked.");
+    }
+}
+
+// In simulate(factory), after building the flocks:
+Quackologist quackologist = new Quackologist();
+flockOfDucks.registerObserver(quackologist);   // one call covers the whole tree
+
+simulate(flockOfDucks);
+System.out.println("The ducks quacked " + QuackCounter.getQuacks() + " times");
+
+// Kwak
+// Quackologist: Duck Call just quacked.
+// Honk
+// Quackologist: Goose pretending to be a Duck just quacked.
+// ...`,
+beatModelIface: `public interface BeatModelInterface {
+    void initialize();
+    void on();                              // start the beat
+    void off();                             // stop it
+    void setBPM(int bpm);
+    int  getBPM();
+
+    void registerObserver(BeatObserver o);  // told about every beat
+    void removeObserver(BeatObserver o);
+    void registerObserver(BPMObserver o);   // told when the tempo changes
+    void removeObserver(BPMObserver o);
+}
+
+public interface BeatObserver { void updateBeat(); }
+public interface BPMObserver  { void updateBPM(); }`,
+beatModel: `public class BeatModel implements BeatModelInterface, Runnable {
+    private final List<BeatObserver> beatObservers = new ArrayList<>();
+    private final List<BPMObserver>  bpmObservers  = new ArrayList<>();
+    private volatile int bpm = 90;
+    private volatile boolean running;
+    private Thread thread;
+
+    public void initialize() { /* load the drum sample */ }
+
+    public void on() {
+        bpm = 90;
+        notifyBPMObservers();
+        running = true;
+        thread = new Thread(this);
+        thread.start();
+    }
+
+    public void off() {
+        running = false;
+        setBPM(0);                          // views will show "offline"
+    }
+
+    public void run() {                     // the beat loop
+        while (running) {
+            playBeat();
+            notifyBeatObservers();          // every view's bar pulses
+            try { Thread.sleep(60000 / Math.max(bpm, 1)); }
+            catch (InterruptedException e) { return; }
+        }
+    }
+
+    public void setBPM(int bpm) {
+        this.bpm = bpm;
+        notifyBPMObservers();               // "I've changed!"
+    }
+
+    public int getBPM() { return bpm; }
+
+    public void registerObserver(BeatObserver o) { beatObservers.add(o); }
+    public void registerObserver(BPMObserver o)  { bpmObservers.add(o); }
+    // removeObserver(...) versions remove from the lists
+
+    private void notifyBeatObservers() { beatObservers.forEach(BeatObserver::updateBeat); }
+    private void notifyBPMObservers()  { bpmObservers.forEach(BPMObserver::updateBPM); }
+}`,
+djView: `public class DJView implements ActionListener, BeatObserver, BPMObserver {
+    private final BeatModelInterface model;
+    private final ControllerInterface controller;   // the view's strategy
+
+    private BeatBar beatBar;            // pulses on every beat
+    private JLabel bpmOutputLabel;      // shows the tempo
+    private JTextField bpmTextField;
+    private JButton setBPMButton, increaseBPMButton, decreaseBPMButton;
+    private JMenuItem startMenuItem, stopMenuItem;
+
+    public DJView(ControllerInterface controller, BeatModelInterface model) {
+        this.controller = controller;
+        this.model = model;
+        model.registerObserver((BeatObserver) this);
+        model.registerObserver((BPMObserver) this);
+    }
+
+    // createView() and createControls() assemble Swing components:
+    // a JFrame holding JPanels holding buttons and labels (Composite)
+
+    // ---- Observer side: the model talks to the view ----
+    public void updateBPM() {
+        int bpm = model.getBPM();                         // pull the state
+        bpmOutputLabel.setText(bpm == 0 ? "offline" : "Current BPM: " + bpm);
+    }
+
+    public void updateBeat() {
+        beatBar.setValue(100);                            // start a pulse
+    }
+
+    // ---- Strategy side: user actions go to the controller ----
+    public void actionPerformed(ActionEvent event) {
+        Object source = event.getSource();
+        if (source == setBPMButton) {
+            controller.setBPM(Integer.parseInt(bpmTextField.getText()));
+        } else if (source == increaseBPMButton) {
+            controller.increaseBPM();
+        } else if (source == decreaseBPMButton) {
+            controller.decreaseBPM();
+        }
+    }
+
+    // ---- Methods the controller may call ----
+    public void enableStartMenuItem()  { startMenuItem.setEnabled(true); }
+    public void disableStartMenuItem() { startMenuItem.setEnabled(false); }
+    public void enableStopMenuItem()   { stopMenuItem.setEnabled(true); }
+    public void disableStopMenuItem()  { stopMenuItem.setEnabled(false); }
+}`,
+beatController: `public interface ControllerInterface {      // the Strategy interface
+    void start();
+    void stop();
+    void increaseBPM();
+    void decreaseBPM();
+    void setBPM(int bpm);
+}
+
+public class BeatController implements ControllerInterface {
+    private final BeatModelInterface model;
+    private final DJView view;
+
+    public BeatController(BeatModelInterface model) {
+        this.model = model;
+        this.view = new DJView(this, model);   // the controller builds the view
+        view.createView();
+        view.createControls();
+        view.disableStopMenuItem();
+        view.enableStartMenuItem();
+        model.initialize();
+    }
+
+    public void start() {
+        model.on();
+        view.disableStartMenuItem();           // the controller adjusts the view
+        view.enableStopMenuItem();
+    }
+
+    public void stop() {
+        model.off();
+        view.disableStopMenuItem();
+        view.enableStartMenuItem();
+    }
+
+    public void increaseBPM() { model.setBPM(model.getBPM() + 1); }
+    public void decreaseBPM() { model.setBPM(model.getBPM() - 1); }
+    public void setBPM(int bpm) { model.setBPM(bpm); }
+}
+
+public class DJTestDrive {
+    public static void main(String[] args) {
+        BeatModelInterface model = new BeatModel();
+        ControllerInterface controller = new BeatController(model);
+    }
+}`,
+heartAdapter: `public class HeartAdapter implements BeatModelInterface {
+    private final HeartModelInterface heart;
+
+    public HeartAdapter(HeartModelInterface heart) {
+        this.heart = heart;
+    }
+
+    public int getBPM() {
+        return heart.getHeartRate();            // the actual translation
+    }
+
+    // These make no sense for a heart, so they do nothing
+    public void initialize()    { }
+    public void on()            { }
+    public void off()           { }
+    public void setBPM(int bpm) { }
+
+    // Observer registration passes straight through
+    public void registerObserver(BeatObserver o) { heart.registerObserver(o); }
+    public void removeObserver(BeatObserver o)   { heart.removeObserver(o); }
+    public void registerObserver(BPMObserver o)  { heart.registerObserver(o); }
+    public void removeObserver(BPMObserver o)    { heart.removeObserver(o); }
+}`,
+heartController: `public class HeartController implements ControllerInterface {
+    private final HeartModelInterface model;
+    private final DJView view;
+
+    public HeartController(HeartModelInterface model) {
+        this.model = model;
+        // The same DJView class, given an adapted model
+        this.view = new DJView(this, new HeartAdapter(model));
+        view.createView();
+        view.createControls();
+        view.disableStartMenuItem();      // a heart has no on/off switch
+        view.disableStopMenuItem();
+    }
+
+    public void start() { }
+    public void stop()  { }
+    public void increaseBPM() { }         // you can't set a heart rate with a button
+    public void decreaseBPM() { }
+    public void setBPM(int bpm) { }
+}
+
+public class HeartTestDrive {
+    public static void main(String[] args) {
+        HeartModel heartModel = new HeartModel();    // starts measuring at once
+        ControllerInterface controller = new HeartController(heartModel);
+    }
+}`,
+model2: `// Controller: a servlet handles the HTTP request
+public class BeatServlet extends HttpServlet {
+    private final BeatModel model = BeatModelHolder.get();   // shared model
+
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+        String action = req.getParameter("action");
+        if ("faster".equals(action)) model.setBPM(model.getBPM() + 1);
+        if ("slower".equals(action)) model.setBPM(model.getBPM() - 1);
+
+        req.setAttribute("bpm", model.getBPM());             // hand state to the view
+        req.getRequestDispatcher("/beat.jsp").forward(req, resp);
+    }
+}
+
+// View: beat.jsp turns that state into HTML
+//   <p>Current BPM: \${bpm}</p>
+//   <form method="post">
+//     <button name="action" value="slower"><<</button>
+//     <button name="action" value="faster">>></button>
+//   </form>`,
+webJs: `// Model: plain object, could be backed by a database
+const beatModel = {
+  bpm: 90,
+  setBPM(n) { this.bpm = Math.max(0, n); },
+  getBPM() { return this.bpm; }
+};
+
+// Controller: a route handler decides what the request means
+app.post('/bpm', (req, res) => {
+  if (req.body.action === 'faster') beatModel.setBPM(beatModel.getBPM() + 1);
+  if (req.body.action === 'slower') beatModel.setBPM(beatModel.getBPM() - 1);
+  res.render('beat', { bpm: beatModel.getBPM() });   // View: a template
+});`
+};
+
+const CORE_CP = {
+pseudo: `interface Observer        { update(duck) }
+interface QuackObservable { registerObserver(o); notifyObservers() }
+interface Quackable extends QuackObservable { quack() }
+
+class Observable implements QuackObservable {        // Observer helper
+  observers = []; source
+  registerObserver(o) { observers.add(o) }
+  notifyObservers()   { for each o in observers: o.update(source) }
+}
+
+class MallardDuck implements Quackable {             // leaf
+  observable = new Observable(this)
+  quack() { print "Quack"; observable.notifyObservers() }
+}
+
+class GooseAdapter implements Quackable {            // Adapter
+  goose
+  quack() { goose.honk(); observable.notifyObservers() }
+}
+
+class QuackCounter implements Quackable {            // Decorator
+  duck; static count = 0
+  quack() { duck.quack(); count = count + 1 }
+  registerObserver(o) { duck.registerObserver(o) }
+}
+
+class CountingDuckFactory extends AbstractDuckFactory {   // Abstract Factory
+  createMallardDuck() { return new QuackCounter(new MallardDuck()) }
+}
+
+class Flock implements Quackable {                   // Composite
+  quackers = []
+  add(q) { quackers.add(q) }
+  quack() { it = quackers.iterator()                 // Iterator
+            while it.hasNext(): it.next().quack() }
+  registerObserver(o) { for each q in quackers: q.registerObserver(o) }
+}
+
+class Quackologist implements Observer {             // Observer
+  update(duck) { print "Quackologist: " + duck + " just quacked." }
+}
+
+// Client
+factory = new CountingDuckFactory()
+flock = new Flock(); flock.add(factory.createRubberDuck()); flock.add(new GooseAdapter(new Goose()))
+mallards = new Flock(); mallards.add(factory.createMallardDuck()); flock.add(mallards)
+flock.registerObserver(new Quackologist())
+flock.quack()
+print QuackCounter.count     // 2: the goose is not counted`,
+java: `import java.util.*;
+
+interface Observer { void update(QuackObservable duck); }
+interface QuackObservable { void registerObserver(Observer o); void notifyObservers(); }
+interface Quackable extends QuackObservable { void quack(); }
+
+class Observable implements QuackObservable {                 // Observer helper
+    private final List<Observer> observers = new ArrayList<>();
+    private final QuackObservable source;
+    Observable(QuackObservable source) { this.source = source; }
+    public void registerObserver(Observer o) { observers.add(o); }
+    public void notifyObservers() { for (Observer o : observers) o.update(source); }
+}
+
+abstract class Duck implements Quackable {                    // leaves share this
+    private final Observable observable = new Observable(this);
+    abstract String sound();
+    public void quack() { System.out.println(sound()); notifyObservers(); }
+    public void registerObserver(Observer o) { observable.registerObserver(o); }
+    public void notifyObservers() { observable.notifyObservers(); }
+}
+class MallardDuck extends Duck { String sound() { return "Quack"; }  public String toString() { return "Mallard Duck"; } }
+class RubberDuck  extends Duck { String sound() { return "Squeak"; } public String toString() { return "Rubber Duck"; } }
+
+class Goose { void honk() { System.out.println("Honk"); } }
+
+class GooseAdapter implements Quackable {                     // Adapter
+    private final Goose goose;
+    private final Observable observable = new Observable(this);
+    GooseAdapter(Goose goose) { this.goose = goose; }
+    public void quack() { goose.honk(); notifyObservers(); }
+    public void registerObserver(Observer o) { observable.registerObserver(o); }
+    public void notifyObservers() { observable.notifyObservers(); }
+    public String toString() { return "Goose pretending to be a Duck"; }
+}
+
+class QuackCounter implements Quackable {                     // Decorator
+    private final Quackable duck;
+    private static int count;
+    QuackCounter(Quackable duck) { this.duck = duck; }
+    public void quack() { duck.quack(); count++; }
+    static int getQuacks() { return count; }
+    public void registerObserver(Observer o) { duck.registerObserver(o); }
+    public void notifyObservers() { duck.notifyObservers(); }
+}
+
+abstract class AbstractDuckFactory {                          // Abstract Factory
+    abstract Quackable createMallardDuck();
+    abstract Quackable createRubberDuck();
+}
+class CountingDuckFactory extends AbstractDuckFactory {
+    Quackable createMallardDuck() { return new QuackCounter(new MallardDuck()); }
+    Quackable createRubberDuck()  { return new QuackCounter(new RubberDuck()); }
+}
+
+class Flock implements Quackable {                            // Composite
+    private final List<Quackable> quackers = new ArrayList<>();
+    void add(Quackable q) { quackers.add(q); }
+    public void quack() {
+        Iterator<Quackable> it = quackers.iterator();         // Iterator
+        while (it.hasNext()) it.next().quack();
+    }
+    public void registerObserver(Observer o) { for (Quackable q : quackers) q.registerObserver(o); }
+    public void notifyObservers() { }
+}
+
+class Quackologist implements Observer {                      // Observer
+    public void update(QuackObservable duck) {
+        System.out.println("  Quackologist: " + duck + " just quacked.");
+    }
+}
+
+public class DuckSimulator {
+    public static void main(String[] args) {
+        AbstractDuckFactory factory = new CountingDuckFactory();
+        Flock flock = new Flock();
+        flock.add(factory.createRubberDuck());
+        flock.add(new GooseAdapter(new Goose()));
+        Flock mallards = new Flock();
+        mallards.add(factory.createMallardDuck());
+        mallards.add(factory.createMallardDuck());
+        flock.add(mallards);
+
+        flock.registerObserver(new Quackologist());
+        flock.quack();
+        System.out.println("Counted quacks: " + QuackCounter.getQuacks());   // 3
+    }
+}`,
+python: `class Observable:                                   # Observer helper
+    def __init__(self, source):
+        self.source, self.observers = source, []
+    def register_observer(self, o): self.observers.append(o)
+    def notify_observers(self):
+        for o in self.observers:
+            o.update(self.source)
+
+
+class Duck:                                         # leaves (Quackable)
+    def __init__(self, name, sound):
+        self.name, self.sound = name, sound
+        self.observable = Observable(self)
+    def quack(self):
+        print(self.sound)
+        self.observable.notify_observers()
+    def register_observer(self, o): self.observable.register_observer(o)
+    def __str__(self): return self.name
+
+
+class Goose:
+    def honk(self): print("Honk")
+
+
+class GooseAdapter:                                 # Adapter
+    def __init__(self, goose):
+        self.goose = goose
+        self.observable = Observable(self)
+    def quack(self):
+        self.goose.honk()
+        self.observable.notify_observers()
+    def register_observer(self, o): self.observable.register_observer(o)
+    def __str__(self): return "Goose pretending to be a Duck"
+
+
+class QuackCounter:                                 # Decorator
+    count = 0
+    def __init__(self, duck): self.duck = duck
+    def quack(self):
+        self.duck.quack()
+        QuackCounter.count += 1
+    def register_observer(self, o): self.duck.register_observer(o)
+
+
+class CountingDuckFactory:                          # Abstract Factory
+    def create_mallard_duck(self): return QuackCounter(Duck("Mallard Duck", "Quack"))
+    def create_rubber_duck(self):  return QuackCounter(Duck("Rubber Duck", "Squeak"))
+
+
+class Flock:                                        # Composite
+    def __init__(self): self.quackers = []
+    def add(self, q): self.quackers.append(q)
+    def quack(self):
+        it = iter(self.quackers)                    # Iterator
+        for q in it:
+            q.quack()
+    def register_observer(self, o):
+        for q in self.quackers:
+            q.register_observer(o)
+
+
+class Quackologist:                                 # Observer
+    def update(self, duck): print(f"  Quackologist: {duck} just quacked.")
+
+
+factory = CountingDuckFactory()
+flock = Flock()
+flock.add(factory.create_rubber_duck())
+flock.add(GooseAdapter(Goose()))
+mallards = Flock()
+mallards.add(factory.create_mallard_duck())
+mallards.add(factory.create_mallard_duck())
+flock.add(mallards)
+
+flock.register_observer(Quackologist())
+flock.quack()
+print("Counted quacks:", QuackCounter.count)       # 3`,
+cpp: `#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+struct QuackObservable;
+struct Observer { virtual void update(const QuackObservable&) = 0; virtual ~Observer() = default; };
+
+struct QuackObservable {
+    virtual void registerObserver(Observer* o) = 0;
+    virtual std::string name() const = 0;
+    virtual ~QuackObservable() = default;
+};
+struct Quackable : QuackObservable { virtual void quack() = 0; };
+
+class Observable {                                    // Observer helper
+    std::vector<Observer*> observers; const QuackObservable& source;
+public:
+    explicit Observable(const QuackObservable& s) : source(s) {}
+    void add(Observer* o) { observers.push_back(o); }
+    void notify() { for (auto* o : observers) o->update(source); }
+};
+
+class Duck : public Quackable {                       // leaf
+    std::string n, sound; Observable obs{*this};
+public:
+    Duck(std::string n, std::string s) : n(std::move(n)), sound(std::move(s)) {}
+    void quack() override { std::cout << sound << "\\n"; obs.notify(); }
+    void registerObserver(Observer* o) override { obs.add(o); }
+    std::string name() const override { return n; }
+};
+
+struct Goose { void honk() { std::cout << "Honk\\n"; } };
+
+class GooseAdapter : public Quackable {               // Adapter
+    Goose goose; Observable obs{*this};
+public:
+    void quack() override { goose.honk(); obs.notify(); }
+    void registerObserver(Observer* o) override { obs.add(o); }
+    std::string name() const override { return "Goose pretending to be a Duck"; }
+};
+
+class QuackCounter : public Quackable {               // Decorator
+    std::unique_ptr<Quackable> duck;
+public:
+    static inline int count = 0;
+    explicit QuackCounter(std::unique_ptr<Quackable> d) : duck(std::move(d)) {}
+    void quack() override { duck->quack(); ++count; }
+    void registerObserver(Observer* o) override { duck->registerObserver(o); }
+    std::string name() const override { return duck->name(); }
+};
+
+struct CountingDuckFactory {                          // Abstract Factory (concrete)
+    std::unique_ptr<Quackable> createMallardDuck() {
+        return std::make_unique<QuackCounter>(std::make_unique<Duck>("Mallard Duck", "Quack")); }
+    std::unique_ptr<Quackable> createRubberDuck() {
+        return std::make_unique<QuackCounter>(std::make_unique<Duck>("Rubber Duck", "Squeak")); }
+};
+
+class Flock : public Quackable {                      // Composite
+    std::vector<std::unique_ptr<Quackable>> quackers;
+public:
+    void add(std::unique_ptr<Quackable> q) { quackers.push_back(std::move(q)); }
+    void quack() override {
+        for (auto it = quackers.begin(); it != quackers.end(); ++it) (*it)->quack();   // Iterator
+    }
+    void registerObserver(Observer* o) override { for (auto& q : quackers) q->registerObserver(o); }
+    std::string name() const override { return "Flock"; }
+};
+
+struct Quackologist : Observer {                      // Observer
+    void update(const QuackObservable& d) override {
+        std::cout << "  Quackologist: " << d.name() << " just quacked.\\n";
+    }
+};
+
+int main() {
+    CountingDuckFactory factory;
+    Flock flock;
+    flock.add(factory.createRubberDuck());
+    flock.add(std::make_unique<GooseAdapter>());
+    auto mallards = std::make_unique<Flock>();
+    mallards->add(factory.createMallardDuck());
+    mallards->add(factory.createMallardDuck());
+    flock.add(std::move(mallards));
+
+    Quackologist q;
+    flock.registerObserver(&q);
+    flock.quack();
+    std::cout << "Counted quacks: " << QuackCounter::count << "\\n";   // 3
+}`,
+js: `class Observable {                                   // Observer helper
+  constructor(source) { this.source = source; this.observers = []; }
+  registerObserver(o) { this.observers.push(o); }
+  notifyObservers() { for (const o of this.observers) o.update(this.source); }
+}
+
+class Duck {                                         // leaves (Quackable)
+  constructor(name, sound) { this.name = name; this.sound = sound; this.obs = new Observable(this); }
+  quack() { console.log(this.sound); this.obs.notifyObservers(); }
+  registerObserver(o) { this.obs.registerObserver(o); }
+  toString() { return this.name; }
+}
+
+class Goose { honk() { console.log("Honk"); } }
+
+class GooseAdapter {                                 // Adapter
+  constructor(goose) { this.goose = goose; this.obs = new Observable(this); }
+  quack() { this.goose.honk(); this.obs.notifyObservers(); }
+  registerObserver(o) { this.obs.registerObserver(o); }
+  toString() { return "Goose pretending to be a Duck"; }
+}
+
+class QuackCounter {                                 // Decorator
+  static count = 0;
+  constructor(duck) { this.duck = duck; }
+  quack() { this.duck.quack(); QuackCounter.count++; }
+  registerObserver(o) { this.duck.registerObserver(o); }
+}
+
+class CountingDuckFactory {                          // Abstract Factory
+  createMallardDuck() { return new QuackCounter(new Duck("Mallard Duck", "Quack")); }
+  createRubberDuck()  { return new QuackCounter(new Duck("Rubber Duck", "Squeak")); }
+}
+
+class Flock {                                        // Composite
+  constructor() { this.quackers = []; }
+  add(q) { this.quackers.push(q); }
+  quack() {
+    const it = this.quackers[Symbol.iterator]();     // Iterator
+    for (let r = it.next(); !r.done; r = it.next()) r.value.quack();
+  }
+  registerObserver(o) { this.quackers.forEach(q => q.registerObserver(o)); }
+}
+
+class Quackologist {                                 // Observer
+  update(duck) { console.log("  Quackologist: " + duck + " just quacked."); }
+}
+
+const factory = new CountingDuckFactory();
+const flock = new Flock();
+flock.add(factory.createRubberDuck());
+flock.add(new GooseAdapter(new Goose()));
+const mallards = new Flock();
+mallards.add(factory.createMallardDuck());
+mallards.add(factory.createMallardDuck());
+flock.add(mallards);
+
+flock.registerObserver(new Quackologist());
+flock.quack();
+console.log("Counted quacks:", QuackCounter.count);   // 3`
+};
+
+const CORE_MVC = {
+pseudo: `class BeatModel {                         // Model: Observer subject
+  observers = []; bpm = 0
+  on()  { setBPM(90) }
+  off() { setBPM(0) }
+  setBPM(n) { bpm = n; for each o in observers: o.updateBPM() }
+  getBPM()  { return bpm }
+  registerObserver(o) { observers.add(o) }
+}
+
+interface ControllerInterface { start(); stop(); increaseBPM(); decreaseBPM() }
+
+class TextView {                          // View: observer + strategy context
+  constructor(model) { this.model = model; model.registerObserver(this) }
+  setController(c) { controller = c }
+  updateBPM() {                           // pull the new state
+    bpm = model.getBPM()
+    print bpm == 0 ? "offline" : "Current BPM: " + bpm
+  }
+  userClicks(button) {                    // delegate to the strategy
+    if button == "start" then controller.start()
+    if button == "+"     then controller.increaseBPM()
+    if button == "stop"  then controller.stop()
+  }
+}
+
+class BeatController implements ControllerInterface {   // Controller: strategy
+  start() { model.on(); view.showStatus("Start disabled") }
+  stop()  { model.off(); view.showStatus("Stop disabled") }
+  increaseBPM() { model.setBPM(model.getBPM() + 1) }
+  decreaseBPM() { model.setBPM(model.getBPM() - 1) }
+}
+
+model = new BeatModel(); view = new TextView(model)
+controller = new BeatController(model, view); view.setController(controller)
+view.userClicks("start")   // Current BPM: 90
+view.userClicks("+")       // Current BPM: 91
+view.userClicks("stop")    // offline`,
+java: `import java.util.*;
+
+interface BPMObserver { void updateBPM(); }
+
+class BeatModel {                                        // Model (Observer subject)
+    private final List<BPMObserver> observers = new ArrayList<>();
+    private int bpm = 0;
+    void on()  { setBPM(90); }
+    void off() { setBPM(0); }
+    void setBPM(int bpm) {
+        this.bpm = bpm;
+        observers.forEach(BPMObserver::updateBPM);
+    }
+    int getBPM() { return bpm; }
+    void registerObserver(BPMObserver o) { observers.add(o); }
+}
+
+interface ControllerInterface {                          // Strategy
+    void start(); void stop(); void increaseBPM(); void decreaseBPM();
+}
+
+class TextView implements BPMObserver {                  // View
+    private final BeatModel model;
+    private ControllerInterface controller;
+    TextView(BeatModel model) { this.model = model; model.registerObserver(this); }
+    void setController(ControllerInterface c) { controller = c; }
+
+    public void updateBPM() {                            // pull state
+        int bpm = model.getBPM();
+        System.out.println(bpm == 0 ? "[view] offline" : "[view] Current BPM: " + bpm);
+    }
+    void userClicks(String button) {                     // delegate to strategy
+        switch (button) {
+            case "start" -> controller.start();
+            case "+"     -> controller.increaseBPM();
+            case "-"     -> controller.decreaseBPM();
+            case "stop"  -> controller.stop();
+        }
+    }
+    void showStatus(String s) { System.out.println("[view] " + s); }
+}
+
+class BeatController implements ControllerInterface {    // Controller
+    private final BeatModel model;
+    private final TextView view;
+    BeatController(BeatModel model, TextView view) {
+        this.model = model; this.view = view;
+        view.setController(this);
+    }
+    public void start() { model.on();  view.showStatus("Start disabled, Stop enabled"); }
+    public void stop()  { model.off(); view.showStatus("Stop disabled, Start enabled"); }
+    public void increaseBPM() { model.setBPM(model.getBPM() + 1); }
+    public void decreaseBPM() { model.setBPM(model.getBPM() - 1); }
+}
+
+public class DJTestDrive {
+    public static void main(String[] args) {
+        BeatModel model = new BeatModel();
+        TextView view = new TextView(model);
+        new BeatController(model, view);
+        view.userClicks("start");   // Current BPM: 90, then the status line
+        view.userClicks("+");       // Current BPM: 91
+        view.userClicks("stop");    // offline
+    }
+}`,
+python: `from abc import ABC, abstractmethod
+
+
+class BeatModel:                                  # Model (Observer subject)
+    def __init__(self):
+        self._observers, self._bpm = [], 0
+    def on(self):  self.set_bpm(90)
+    def off(self): self.set_bpm(0)
+    def set_bpm(self, bpm):
+        self._bpm = bpm
+        for o in self._observers:
+            o.update_bpm()
+    def get_bpm(self): return self._bpm
+    def register_observer(self, o): self._observers.append(o)
+
+
+class ControllerInterface(ABC):                   # Strategy
+    @abstractmethod
+    def start(self): ...
+    @abstractmethod
+    def stop(self): ...
+    @abstractmethod
+    def increase_bpm(self): ...
+
+
+class TextView:                                   # View
+    def __init__(self, model):
+        self.model, self.controller = model, None
+        model.register_observer(self)
+    def update_bpm(self):                         # pull state
+        bpm = self.model.get_bpm()
+        print("[view] offline" if bpm == 0 else f"[view] Current BPM: {bpm}")
+    def user_clicks(self, button):                # delegate to strategy
+        actions = {"start": self.controller.start,
+                   "+": self.controller.increase_bpm,
+                   "stop": self.controller.stop}
+        actions[button]()
+    def show_status(self, s): print("[view]", s)
+
+
+class BeatController(ControllerInterface):        # Controller
+    def __init__(self, model, view):
+        self.model, self.view = model, view
+        view.controller = self
+    def start(self):
+        self.model.on()
+        self.view.show_status("Start disabled, Stop enabled")
+    def stop(self):
+        self.model.off()
+        self.view.show_status("Stop disabled, Start enabled")
+    def increase_bpm(self):
+        self.model.set_bpm(self.model.get_bpm() + 1)
+
+
+model = BeatModel()
+view = TextView(model)
+BeatController(model, view)
+view.user_clicks("start")   # Current BPM: 90
+view.user_clicks("+")       # Current BPM: 91
+view.user_clicks("stop")    # offline`,
+cpp: `#include <iostream>
+#include <string>
+#include <vector>
+
+struct BPMObserver { virtual void updateBPM() = 0; virtual ~BPMObserver() = default; };
+
+class BeatModel {                                     // Model (Observer subject)
+    std::vector<BPMObserver*> observers; int bpm = 0;
+public:
+    void on()  { setBPM(90); }
+    void off() { setBPM(0); }
+    void setBPM(int b) { bpm = b; for (auto* o : observers) o->updateBPM(); }
+    int getBPM() const { return bpm; }
+    void registerObserver(BPMObserver* o) { observers.push_back(o); }
+};
+
+struct ControllerInterface {                          // Strategy
+    virtual void start() = 0; virtual void stop() = 0;
+    virtual void increaseBPM() = 0; virtual void decreaseBPM() = 0;
+    virtual ~ControllerInterface() = default;
+};
+
+class TextView : public BPMObserver {                 // View
+    BeatModel& model; ControllerInterface* controller = nullptr;
+public:
+    explicit TextView(BeatModel& m) : model(m) { m.registerObserver(this); }
+    void setController(ControllerInterface* c) { controller = c; }
+    void updateBPM() override {                       // pull state
+        int bpm = model.getBPM();
+        if (bpm == 0) std::cout << "[view] offline\\n";
+        else std::cout << "[view] Current BPM: " << bpm << "\\n";
+    }
+    void userClicks(const std::string& b) {           // delegate to strategy
+        if (b == "start") controller->start();
+        else if (b == "+") controller->increaseBPM();
+        else if (b == "-") controller->decreaseBPM();
+        else if (b == "stop") controller->stop();
+    }
+    void showStatus(const std::string& s) { std::cout << "[view] " << s << "\\n"; }
+};
+
+class BeatController : public ControllerInterface {   // Controller
+    BeatModel& model; TextView& view;
+public:
+    BeatController(BeatModel& m, TextView& v) : model(m), view(v) { v.setController(this); }
+    void start() override { model.on();  view.showStatus("Start disabled, Stop enabled"); }
+    void stop()  override { model.off(); view.showStatus("Stop disabled, Start enabled"); }
+    void increaseBPM() override { model.setBPM(model.getBPM() + 1); }
+    void decreaseBPM() override { model.setBPM(model.getBPM() - 1); }
+};
+
+int main() {
+    BeatModel model;
+    TextView view(model);
+    BeatController controller(model, view);
+    view.userClicks("start");   // Current BPM: 90
+    view.userClicks("+");       // Current BPM: 91
+    view.userClicks("stop");    // offline
+}`,
+js: `class BeatModel {                                  // Model (Observer subject)
+  constructor() { this.observers = []; this.bpm = 0; }
+  on()  { this.setBPM(90); }
+  off() { this.setBPM(0); }
+  setBPM(bpm) { this.bpm = bpm; this.observers.forEach(o => o.updateBPM()); }
+  getBPM() { return this.bpm; }
+  registerObserver(o) { this.observers.push(o); }
+}
+
+// Strategy "interface": start(), stop(), increaseBPM(), decreaseBPM()
+
+class TextView {                                   // View
+  constructor(model) { this.model = model; this.controller = null; model.registerObserver(this); }
+  updateBPM() {                                    // pull state
+    const bpm = this.model.getBPM();
+    console.log(bpm === 0 ? "[view] offline" : "[view] Current BPM: " + bpm);
+  }
+  userClicks(button) {                             // delegate to strategy
+    const c = this.controller;
+    ({ start: () => c.start(), "+": () => c.increaseBPM(),
+       "-": () => c.decreaseBPM(), stop: () => c.stop() })[button]();
+  }
+  showStatus(s) { console.log("[view] " + s); }
+}
+
+class BeatController {                             // Controller
+  constructor(model, view) { this.model = model; this.view = view; view.controller = this; }
+  start() { this.model.on();  this.view.showStatus("Start disabled, Stop enabled"); }
+  stop()  { this.model.off(); this.view.showStatus("Stop disabled, Start enabled"); }
+  increaseBPM() { this.model.setBPM(this.model.getBPM() + 1); }
+  decreaseBPM() { this.model.setBPM(this.model.getBPM() - 1); }
+}
+
+const model = new BeatModel();
+const view = new TextView(model);
+new BeatController(model, view);
+view.userClicks("start");   // Current BPM: 90
+view.userClicks("+");       // Current BPM: 91
+view.userClicks("stop");    // offline`
+};
+
+document.querySelectorAll('.code-block[data-code]').forEach(el => { el.innerHTML = hl(CODE[el.dataset.code], el.dataset.lang); });
+
+const LANGS = [['pseudo','Pseudocode'],['java','Java'],['python','Python'],['cpp','C++'],['js','JavaScript']];
+const cur = {};
+let savedLang = 'java';
+try { savedLang = localStorage.getItem('ch12-lang') || 'java'; } catch (e) {}
+const langShows = [];
+const makeLang = (barSel, codeSel, SRC, id) => {
+  const bar = $(barSel);
+  bar.insertAdjacentHTML('beforeend', LANGS.map(([k, n]) => `<button class="lang-tab" data-lang="${k}">${n}</button>`).join(''));
+  const show = k => {
+    cur[id] = k;
+    $(codeSel).innerHTML = hl(SRC[k], k);
+    bar.querySelectorAll('.lang-tab').forEach(b => b.classList.toggle('active', b.dataset.lang === k));
+  };
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('.lang-tab'); if (!b) return;
+    show(b.dataset.lang);
+    try { localStorage.setItem('ch12-lang', b.dataset.lang); } catch (err) {}
+  });
+  show(SRC[savedLang] ? savedLang : 'java');
+};
+makeLang('#cpLang', '#cpCode', CORE_CP, 'cp');
+makeLang('#mvcLang', '#mvcCode', CORE_MVC, 'mvc');
+
+document.querySelectorAll('.copy-btn').forEach(b => b.addEventListener('click', async () => {
+  const k = b.dataset.copy;
+  const txt = k === 'cp' ? CORE_CP[cur.cp] : k === 'mvc' ? CORE_MVC[cur.mvc] : CODE[k];
+  try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; }
+  catch (e) { b.textContent = 'Copy blocked'; }
+  setTimeout(() => b.textContent = 'Copy', 1400);
+}));
+
+/* ---------- Static content ---------- */
+const ROADMAP = [
+  ['Quackable','Start with one interface and four things that quack.','Step 1'],
+  ['Adapter','A goose with honk() joins through a GooseAdapter.','Step 2'],
+  ['Decorator','QuackCounter counts quacks without editing ducks.','Step 3'],
+  ['Abstract Factory','A factory makes sure every duck is counted.','Step 4'],
+  ['Composite + Iterator','Flocks of ducks, and flocks of flocks.','Step 5'],
+  ['Observer','The Quackologist hears every single quack.','Step 6']
+];
+$('#roadmap').innerHTML = ROADMAP.map(([b, s, r], i) => `<div class="flow-step"><span class="n">${i + 1}</span><b>${b}</b><span>${s}</span><div class="role">${r}</div></div>`).join('');
+
+const BULLETS = [
+  'Patterns are often used together and combined within the same design.',
+  'A compound pattern combines two or more patterns into a solution that solves a recurring or general problem.',
+  'Using several patterns in one program is not automatically a compound pattern; the combination must be reusable across many problems.',
+  'In the duck simulator, Adapter, Decorator, Abstract Factory, Composite, Iterator and Observer each solved one new requirement.',
+  'A shared interface (Quackable) is what lets patterns wrap, group and create each other without special cases.',
+  'Add a pattern because a requirement calls for it, not because you can.',
+  'Model-View-Controller is a compound pattern made of Observer, Strategy and Composite.',
+  'The model uses Observer to keep views (and sometimes controllers) up to date without depending on them.',
+  'The controller is the strategy for the view; swapping it changes the view\'s behavior.',
+  'The view uses Composite to manage its tree of nested components.',
+  'Adapter often joins the trio, letting an existing view and controller work with a new model.',
+  'MVC has been adapted to the web in many ways, splitting model, view and controller differently between browser and server.'
+];
+$('#bullets').innerHTML = BULLETS.map(b => `<li>${esc(b)}</li>`).join('');
+
+/* ---------- Quizzes ---------- */
+const mkQuiz = (q, i, prefix, num) => `<div class="quiz-card" data-q="${prefix}${i}"><div class="quiz-q">${num ? (i + 1) + '. ' : ''}${q.q}</div><div class="quiz-options">${
+  q.o.map((o, j) => `<button class="quiz-option" data-j="${j}">${'ABCD'[j]}) ${o}</button>`).join('')}</div><div class="quiz-explanation"></div></div>`;
+const Q = {
+  c: [{q:'Which statement best describes a compound pattern?', o:['Any program that uses more than one pattern','Two or more patterns combined into a solution to a recurring, general problem','A pattern that inherits from another pattern','A pattern with more than three classes'], a:1,
+    e:['Patterns appearing together is common; a compound pattern must also be a reusable, general solution.','Correct! The combination itself is the reusable idea, like MVC.','Patterns are not related by inheritance.','Class count has nothing to do with it.']}],
+  v: [{q:'In MVC, which pattern describes the relationship between the view and the controller?', o:['Observer','Composite','Strategy','Adapter'], a:2,
+    e:['Observer links the model to the view.','Composite describes the view\'s internal widget tree.','Correct! The view delegates user actions to its controller, which can be swapped.','Adapter is optional, used to fit a different model.']}],
+  m: [
+    {q:'Why does the duck simulator need GooseAdapter?', o:['Geese quack too loudly','Goose has honk() instead of quack(), and the simulator only accepts Quackables','To count goose honks','To make geese observable without changing them'], a:1,
+      e:['Volume is not the issue.','Correct! The adapter makes a Goose look like a Quackable.','The ranger specifically did not want geese counted.','Observability came later, and the adapter got it like every Quackable.']},
+    {q:'Why is QuackCounter a decorator instead of a field added to each duck class?', o:['Decorators run faster','It adds counting without changing any duck class and keeps that concern in one place','Ducks cannot have fields','Java requires it'], a:1,
+      e:['Speed is not the reason.','Correct! The ducks stay closed for modification.','They can; it would just spread the same code everywhere.','Nothing requires it.']},
+    {q:'What problem did the AbstractDuckFactory solve?', o:['Ducks were created too slowly','Programmers could forget to wrap a new duck in a QuackCounter','Geese could not be created','The simulator needed more duck types'], a:1,
+      e:['Performance was never discussed.','Correct! Putting creation in one place guarantees consistent decoration.','Geese are still created directly.','No new duck types were added.']},
+    {q:'Why does Flock.quack() use an Iterator?', o:['To sort the ducks','To walk its members without depending on how they are stored','To count the quacks','Because Flock extends Iterator'], a:1,
+      e:['No sorting happens.','Correct! That is the Iterator pattern working inside the Composite.','Counting is QuackCounter\'s job.','Flock implements Quackable, not Iterator.']},
+    {q:'Only Flock has add(), not Quackable. Which side of the Composite trade-off is that?', o:['Transparency','Safety','Neither','Both'], a:1,
+      e:['Transparency would put add() on the shared interface.','Correct! You cannot add to a leaf by mistake, but clients must know they have a Flock.','It is clearly one of them.','You have to choose one.']},
+    {q:'What happens when a Quackologist registers with a flock?', o:['Only the first duck is observed','The flock registers the observer with every member, recursing into sub-flocks','The flock itself keeps the only list','Nothing; flocks cannot be observed'], a:1,
+      e:['Every member is observed.','Correct! Observing a composite means observing its whole tree.','Flock.notifyObservers() does nothing; members notify for themselves.','Flock is a Quackable, so it is a QuackObservable too.']},
+    {q:'Why do the ducks delegate to an Observable helper object?', o:['To avoid repeating the same registration and notification code in every class','Because Java forbids interfaces with two methods','So that observers are notified in random order','To make the ducks immutable'], a:0,
+      e:['Correct! Write the observer list once, and let each duck use it.','Not a Java rule.','Order is not the point.','Ducks are not immutable.']},
+    {q:'In MVC, which object is the Observer subject?', o:['The view','The controller','The model','The browser'], a:2,
+      e:['The view is usually an observer.','The controller may observe, but is not the subject.','Correct! The model notifies observers when its state changes.','Not part of the pattern.']},
+    {q:'What does HeartAdapter do?', o:['Turns a BeatModel into a HeartModel','Makes a HeartModel look like a BeatModelInterface, translating getBPM() to getHeartRate()','Replaces DJView','Plays a drum beat at the heart rate'], a:1,
+      e:['The direction is reversed.','Correct! The view and its observer code work unchanged.','DJView is reused as is.','A heart does not play drums.']},
+    {q:'In the Model 2 web design, which part plays the controller?', o:['The JSP page','The servlet','The database','The browser\'s JavaScript'], a:1,
+      e:['The JSP is the view.','Correct! It reads the request, updates the model, and forwards to a view.','The database backs the model.','Classic Model 2 runs on the server.']}
+  ]
+};
+$('#cpQuiz').innerHTML = mkQuiz(Q.c[0], 0, 'c', false);
+$('#mvcQuiz').innerHTML = mkQuiz(Q.v[0], 0, 'v', false);
+$('#masterQuiz').innerHTML = Q.m.map((q, i) => mkQuiz(q, i, 'm', true)).join('');
+let score = 0, answered = 0;
+document.addEventListener('click', e => {
+  const b = e.target.closest('.quiz-option'); if (!b || b.disabled) return;
+  const card = b.closest('.quiz-card'), id = card.dataset.q, isM = id[0] === 'm';
+  const q = Q[id[0]][+id.slice(1)], j = +b.dataset.j;
+  card.querySelectorAll('.quiz-option').forEach(o => { o.disabled = true; if (+o.dataset.j === q.a) o.classList.add('correct'); });
+  if (j !== q.a) b.classList.add('wrong');
+  const ex = card.querySelector('.quiz-explanation'); ex.textContent = q.e[j]; ex.style.display = 'block';
+  if (isM) { answered++; if (j === q.a) score++; $('#score').textContent = `Score: ${score} / ${Q.m.length}` + (answered === Q.m.length ? (score === Q.m.length ? ' · perfect!' : ' · review the sections you missed') : ''); }
+});
+
+/* ---------- Animation (reusable, from Chapter 9, plus two return edges) ---------- */
+const makeAnim = (host, cfg) => {
+  const P = host.id;
+  host.innerHTML = `<div class="anim-mode-bar"><label class="anim-mode-label" for="${P}-mode">Animation</label>
+    <select class="anim-mode-select" id="${P}-mode">${Object.entries(cfg.modes).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
+    <svg class="anim-svg" viewBox="0 0 720 175" role="img" aria-label="${cfg.aria}"></svg>
+    <div class="anim-teach"><div class="anim-teach-meta"><span class="anim-phase">Ready</span><span class="anim-step-num"></span></div>
+    <div class="anim-teach-title">See it in action</div><div class="anim-caption"></div><div class="anim-code-hint"></div></div>
+    <div class="anim-controls"><button class="a-play">▶ Play animation</button><button class="secondary a-pause" style="display:none">❚❚ Pause</button>
+    <button class="secondary a-replay" style="display:none">↻ Replay</button><div class="anim-step-dots"></div></div>`;
+  const q = s => host.querySelector(s);
+  const svg = q('svg'), keys = Object.keys(cfg.roles);
+  const W = 155, H = 74, X = [20, 195, 370, 545], Y = 40, mid = Y + H / 2, B = Y + H;
+  const cx = i => X[i] + W / 2;
+  const EDGES = {
+    e01: `M${X[0] + W} ${mid} L${X[1]} ${mid}`,
+    e12: `M${X[1] + W} ${mid - 12} L${X[2]} ${mid - 12}`,
+    e21: `M${X[2]} ${mid + 14} L${X[1] + W} ${mid + 14}`,
+    e23: `M${X[2] + W} ${mid} L${X[3]} ${mid}`,
+    e13: `M${cx(1)} ${B} C ${cx(1)} ${B + 58}, ${cx(3)} ${B + 58}, ${cx(3)} ${B}`,
+    e31: `M${cx(3) - 20} ${Y} C ${cx(3) - 20} -8, ${cx(1) + 20} -8, ${cx(1) + 20} ${Y}`,
+    e02: `M${cx(0)} ${B} C ${cx(0)} ${B + 62}, ${cx(2)} ${B + 62}, ${cx(2)} ${B}`
+  };
+  svg.innerHTML = `<defs><marker id="${P}-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--muted)"/></marker></defs>` +
+    Object.entries(EDGES).filter(([k]) => cfg.edges.includes(k)).map(([k, d]) => `<path class="anim-edge" data-e="${k}" d="${d}" marker-end="url(#${P}-ah)"/>`).join('') +
+    keys.map((k, i) => `<g><rect class="anim-box" data-b="${k}" x="${X[i]}" y="${Y}" width="${W}" height="${H}" rx="12"/>
+      <text class="anim-role" data-r="${k}" x="${X[i] + 12}" y="${Y + 19}">${cfg.roles[k]}</text>
+      <text class="anim-label" data-l="${k}" x="${X[i] + 12}" y="${Y + 42}"></text>
+      <text class="anim-sub" data-s="${k}" x="${X[i] + 12}" y="${Y + 60}"></text></g>`).join('') +
+    `<g class="anim-packet"><circle r="7"/><text y="-12" text-anchor="middle"></text></g>`;
+  const pkt = q('.anim-packet');
+  let mode = Object.keys(cfg.modes)[0], step = -1, timer = null, playing = false, over = {};
+  const steps = () => cfg.steps[mode];
+  const setLabels = () => keys.forEach(k => { const v = over[k] || cfg.labels[mode][k]; q(`[data-l="${k}"]`).textContent = v[0]; q(`[data-s="${k}"]`).textContent = v[1]; q(`[data-r="${k}"]`).textContent = v[2] || cfg.roles[k]; });
+  const dots = () => { q('.anim-step-dots').innerHTML = steps().map((_, i) => `<span class="${i <= step ? 'on' : ''}"></span>`).join(''); };
+  const move = (edge, label) => {
+    const p = q(`[data-e="${edge}"]`), len = p.getTotalLength();
+    pkt.querySelector('text').textContent = label; pkt.style.opacity = 1;
+    const t0 = performance.now(), dur = reduce ? 1 : 900;
+    const tick = now => {
+      const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+      const pt = p.getPointAtLength(len * e);
+      pkt.setAttribute('transform', `translate(${pt.x},${pt.y})`);
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  const clear = () => { host.querySelectorAll('.anim-box').forEach(b => b.classList.remove('active', 'made')); host.querySelectorAll('.anim-edge').forEach(e => e.classList.remove('flash')); };
+  const render = () => {
+    const s = steps()[step];
+    clear();
+    if (s.swap) Object.assign(over, s.swap);
+    setLabels();
+    steps().slice(0, step + 1).forEach(x => (x.made || []).forEach(m => q(`[data-b="${m}"]`).classList.add('made')));
+    s.box.forEach(b => q(`[data-b="${b}"]`).classList.add('active'));
+    q(`[data-e="${s.edge}"]`).classList.add('flash');
+    move(s.edge, s.pkt);
+    q('.anim-phase').textContent = s.phase;
+    q('.anim-step-num').textContent = `Step ${step + 1} of ${steps().length}`;
+    q('.anim-teach-title').textContent = s.title;
+    q('.anim-caption').textContent = s.cap;
+    q('.anim-code-hint').textContent = 'In code: ' + s.code;
+    dots();
+  };
+  const show = (pl, pa, re) => { q('.a-play').style.display = pl ? '' : 'none'; q('.a-pause').style.display = pa ? '' : 'none'; q('.a-replay').style.display = re ? '' : 'none'; };
+  const reset = () => {
+    clearInterval(timer); playing = false; step = -1; over = {}; pkt.style.opacity = 0; clear();
+    q('.anim-phase').textContent = 'Ready'; q('.anim-step-num').textContent = '';
+    q('.anim-teach-title').textContent = 'See it in action';
+    q('.anim-caption').textContent = 'Press Play. Watch the highlighted box, read the role labels, then the "In code" line.';
+    q('.anim-code-hint').textContent = '';
+    show(1, 0, 0); setLabels(); dots();
+  };
+  const finish = () => { clearInterval(timer); playing = false; show(0, 0, 1); };
+  const advance = () => { if (step >= steps().length - 1) return finish(); step++; render(); if (step === steps().length - 1) finish(); };
+  const play = () => { playing = true; show(0, 1, 0); q('.a-pause').textContent = '❚❚ Pause'; if (step < 0) advance(); clearInterval(timer); timer = setInterval(advance, 2800); };
+  q('.a-play').addEventListener('click', play);
+  q('.a-pause').addEventListener('click', () => { if (playing) { clearInterval(timer); playing = false; q('.a-pause').textContent = '▶ Resume'; } else play(); });
+  q('.a-replay').addEventListener('click', () => { reset(); play(); });
+  q('select').addEventListener('change', e => { mode = e.target.value; reset(); });
+  reset();
+};
+
+makeAnim($('#cpAnim'), {
+  aria: 'Client, Composite, Decorator and Observer boxes with one call travelling through them',
+  modes: {story: 'Real-life problem & solution (a school announcement)', structure: 'Structure walkthrough (one simulate() call)'},
+  roles: {client: 'Client', comp: 'Composite', deco: 'Decorator', obs: 'Observer'},
+  edges: ['e01', 'e12', 'e23', 'e02'],
+  labels: {
+    story: {client: ['Principal', 'one announcement'], comp: ['School PA system', 'reaches every room'], deco: ['Logging speaker', 'wraps a room speaker'], obs: ['Parent app', 'subscribed to news']},
+    structure: {client: ['DuckSimulator', 'simulate(flock)'], comp: ['Flock', 'members + sub-flock'], deco: ['QuackCounter', 'wraps MallardDuck'], obs: ['Quackologist', 'registered once']}
+  },
+  steps: {
+    story: [
+      {box: ['client', 'comp'], edge: 'e01', pkt: 'announce()', phase: 'One call', title: 'The principal speaks once', cap: 'The principal does not visit every classroom. She talks to the PA system, which stands for all the rooms together.', code: 'school.announce("Early dismissal");'},
+      {box: ['comp', 'deco'], edge: 'e12', pkt: 'announce()', phase: 'Composite', title: 'The PA passes it to every room', cap: 'Each wing of the building forwards the message to its rooms. A wing and a single room accept exactly the same call.', code: 'for (Speaker room : rooms) room.announce(msg);'},
+      {box: ['deco'], edge: 'e12', pkt: 'count++', phase: 'Decorator', title: 'A wrapped speaker adds a tally', cap: 'One room\'s speaker sits inside a logging wrapper. The wrapper lets the speaker play, then adds one to its count. The speaker itself was never modified.', code: 'inner.announce(msg); count++;'},
+      {box: ['deco', 'obs'], edge: 'e23', pkt: 'update()', made: ['obs'], phase: 'Observer', title: 'Subscribers are notified', cap: 'Parents who subscribed get a push notification the moment the message plays. The PA system does not know how the app works.', code: 'for (Subscriber s : subscribers) s.update(room);'},
+      {box: ['client', 'deco'], edge: 'e02', pkt: 'getCount()', phase: 'Result', title: 'One call, several patterns', cap: 'The principal made one call. A composite spread it, a decorator counted it and an observer reported it. Each pattern did one job.', code: 'LoggingSpeaker.getCount();   // 1'}
+    ],
+    structure: [
+      {box: ['client', 'comp'], edge: 'e01', pkt: 'registerObserver()', made: ['obs'], phase: 'Register', title: 'Register the Quackologist once', cap: 'The client registers with the top flock. Flock forwards the registration to every member; each QuackCounter forwards it to the duck it wraps.', code: 'flockOfDucks.registerObserver(quackologist);'},
+      {box: ['client', 'comp'], edge: 'e01', pkt: 'quack()', phase: 'Composite', title: 'simulate() calls quack() on the flock', cap: 'The simulator does not know it holds a flock. It sees a Quackable, just like a single duck.', code: 'simulate(flockOfDucks);   // duck.quack()'},
+      {box: ['comp', 'deco'], edge: 'e12', pkt: 'quack()', phase: 'Iterator', title: 'The flock walks its members', cap: 'Flock uses an Iterator over its list. One member is a QuackCounter wrapping a MallardDuck; another is the sub-flock of mallards.', code: 'while (it.hasNext()) it.next().quack();'},
+      {box: ['deco', 'obs'], edge: 'e23', pkt: 'update()', phase: 'Observer', title: 'The duck quacks and notifies', cap: 'The counter passes quack() to the mallard, which prints "Quack" and notifies through its Observable helper. Then the counter adds one.', code: 'observer.update(this);   // "Mallard Duck just quacked."'},
+      {box: ['client', 'deco'], edge: 'e02', pkt: 'getQuacks()', swap: {deco: ['QuackCounter', 'numberOfQuacks = 7']}, phase: 'Decorator', title: 'Read the shared counter', cap: 'After the run, the client asks the static counter how many quacks were made. The goose\'s honk was heard by the Quackologist but not counted.', code: 'QuackCounter.getQuacks();   // 7'}
+    ]
+  }
+});
+
+makeAnim($('#mvcAnim'), {
+  aria: 'User, View, Controller and Model boxes with the five MVC messages moving between them',
+  modes: {story: 'Real-life problem & solution (a thermostat)', structure: 'Structure walkthrough (DJ View: pressing Start)'},
+  roles: {user: 'User', view: 'View', ctl: 'Controller', model: 'Model'},
+  edges: ['e01', 'e12', 'e21', 'e23', 'e13', 'e31'],
+  labels: {
+    story: {user: ['You', 'feeling cold'], view: ['Thermostat screen', 'shows 19°'], ctl: ['Thermostat logic', 'reads buttons'], model: ['Heating system', 'target 19°']},
+    structure: {user: ['DJ', 'wants a beat'], view: ['DJView', 'offline'], ctl: ['BeatController', 'the strategy'], model: ['BeatModel', 'bpm = 0']}
+  },
+  steps: {
+    story: [
+      {box: ['user', 'view'], edge: 'e01', pkt: 'press +', phase: '1 · Input', title: 'You press the up arrow', cap: 'You only ever touch the screen. It is your window onto the heating system.', code: 'screen.onPress("+");'},
+      {box: ['view', 'ctl'], edge: 'e12', pkt: 'raise()', phase: '1 · View to controller', title: 'The screen asks its logic what + means', cap: 'The screen draws and reports. Deciding what a button press means is the controller\'s job.', code: 'controller.raiseTarget();'},
+      {box: ['ctl', 'model'], edge: 'e23', pkt: 'setTarget(20)', swap: {model: ['Heating system', 'target 20°']}, phase: '2 · Change state', title: 'The logic updates the heating system', cap: 'The controller turns the button press into a change on the model.', code: 'model.setTarget(model.getTarget() + 1);'},
+      {box: ['model', 'view'], edge: 'e31', pkt: 'changed!', phase: '4 · Notify', title: 'The heating system announces a change', cap: 'The model does not know what screens exist. It just tells its registered observers that something changed.', code: 'notifyObservers();'},
+      {box: ['view', 'model'], edge: 'e13', pkt: 'getTarget()', swap: {view: ['Thermostat screen', 'shows 20°']}, phase: '5 · Pull state', title: 'The screen asks for the new value', cap: 'The screen pulls the new target from the model and redraws. A phone app registered on the same model would update too.', code: 'display(model.getTarget());'}
+    ],
+    structure: [
+      {box: ['user', 'view'], edge: 'e01', pkt: 'Start', phase: '1 · Input', title: 'The DJ chooses Start from the menu', cap: 'DJView receives the menu event.', code: 'startMenuItem.addActionListener(e -> controller.start());'},
+      {box: ['view', 'ctl'], edge: 'e12', pkt: 'start()', phase: 'Strategy', title: 'The view delegates to its controller', cap: 'DJView holds a ControllerInterface. It does not touch the model itself.', code: 'controller.start();'},
+      {box: ['ctl', 'model'], edge: 'e23', pkt: 'on()', swap: {model: ['BeatModel', 'bpm = 90']}, phase: '2 · Change state', title: 'The controller switches the model on', cap: 'BeatController decides that Start means "turn the beat generator on".', code: 'model.on();'},
+      {box: ['ctl', 'view'], edge: 'e21', pkt: 'disableStart…()', phase: '3 · Adjust view', title: 'The controller adjusts the view', cap: 'Start is now pointless, so the controller disables it and enables Stop.', code: 'view.disableStartMenuItem(); view.enableStopMenuItem();'},
+      {box: ['model', 'view'], edge: 'e31', pkt: 'updateBPM()', phase: '4 · Notify (Observer)', title: 'The model notifies its BPM observers', cap: 'The model\'s tempo changed from 0 to 90, so every registered BPMObserver hears about it.', code: 'notifyBPMObservers();'},
+      {box: ['view', 'model'], edge: 'e13', pkt: 'getBPM()', swap: {view: ['DJView', 'Current BPM: 90']}, phase: '5 · Pull state', title: 'The view reads the tempo and redraws', cap: 'DJView pulls the BPM and updates its label. Its Swing widgets (a Composite) repaint themselves.', code: 'bpmOutputLabel.setText("Current BPM: " + model.getBPM());'}
+    ]
+  }
+});
+
+/* ---------- Duck simulator class diagram ---------- */
+const LAYERS = [
+  {k:'base', n:'Quackables', c:'var(--muted)'},
+  {k:'adapter', n:'Adapter', c:'var(--info)'},
+  {k:'decorator', n:'Decorator', c:'var(--success)'},
+  {k:'factory', n:'Abstract Factory', c:'var(--accent-2)'},
+  {k:'flock', n:'Composite + Iterator', c:'var(--compound)'},
+  {k:'observer', n:'Observer', c:'var(--accent)'}
+];
+const CBOX = [
+  {id:'Observable', L:5, x:20, y:16, w:170, h:48, t:'Observable', s:'helper: observer list'},
+  {id:'QuackObservable', L:5, x:290, y:16, w:180, h:48, t:'QuackObservable', s:'«interface» register/notify'},
+  {id:'Observer', L:5, x:570, y:16, w:170, h:48, t:'Observer', s:'«interface» update(duck)'},
+  {id:'Quackologist', L:5, x:570, y:110, w:170, h:44, t:'Quackologist', s:'prints every quack'},
+  {id:'Quackable', L:0, x:290, y:110, w:180, h:48, t:'Quackable', s:'«interface» quack()'},
+  {id:'Ducks', L:0, x:20, y:210, w:170, h:92, t:'Duck classes', lines:['MallardDuck', 'RedheadDuck', 'DuckCall', 'RubberDuck']},
+  {id:'GooseAdapter', L:1, x:210, y:210, w:160, h:48, t:'GooseAdapter', s:'quack() → honk()'},
+  {id:'QuackCounter', L:2, x:390, y:210, w:160, h:48, t:'QuackCounter', s:'static numberOfQuacks'},
+  {id:'Flock', L:4, x:570, y:210, w:170, h:48, t:'Flock', s:'iterates its children'},
+  {id:'Goose', L:1, x:210, y:310, w:160, h:44, t:'Goose', s:'honk()'},
+  {id:'DuckSimulator', L:0, x:20, y:370, w:170, h:48, t:'DuckSimulator', s:'simulate(Quackable)'},
+  {id:'AbstractDuckFactory', L:3, x:480, y:296, w:170, h:44, t:'AbstractDuckFactory', s:'createMallardDuck() …'},
+  {id:'DuckFactory', L:3, x:390, y:386, w:160, h:40, t:'DuckFactory', s:'plain ducks'},
+  {id:'CountingDuckFactory', L:3, x:570, y:386, w:170, h:40, t:'CountingDuckFactory', s:'wraps in QuackCounter'}
+];
+// [layer, path, kind ('impl' hollow triangle | 'has' arrow | 'use' dashed arrow), label, lx, ly]
+const CEDGE = [
+  [0, 'M105 210 V184 H380 V160', 'impl'],
+  [1, 'M290 210 V184 H380 V160', 'impl'],
+  [2, 'M470 210 V184 H380 V160', 'impl'],
+  [4, 'M655 210 V184 H380 V160', 'impl'],
+  [1, 'M290 258 V308', 'has', 'adaptee', 298, 290],
+  [2, 'M530 210 V140 H472', 'has', 'wraps', 536, 176],
+  [4, 'M610 210 V150 H472', 'has', 'children *', 616, 176],
+  [5, 'M380 110 V66', 'impl', 'extends', 386, 103],
+  [5, 'M190 40 H288', 'impl'],
+  [5, 'M60 210 V66', 'has', 'has-a', 66, 140],
+  [5, 'M190 56 H240 V88 H555 V54 H568', 'has', 'update(duck)', 470, 82],
+  [5, 'M655 110 V66', 'impl'],
+  [0, 'M190 394 H200 V170 H300 V160', 'use'],
+  [3, 'M190 404 H380 V318 H478', 'use', 'uses', 300, 398],
+  [3, 'M470 386 V364 H565 V342', 'impl'],
+  [3, 'M655 386 V364 H565 V342', 'impl']
+];
+const drawClass = (svg, P) => {
+  svg.innerHTML = `<defs>
+    <marker id="${P}-tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M1 1L11 6L1 11z" style="fill:var(--panel-solid);stroke:var(--muted);stroke-width:1.3"/></marker>
+    <marker id="${P}-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" style="fill:none;stroke:var(--muted);stroke-width:1.4"/></marker></defs>` +
+    CEDGE.map(([L, d, k], i) => `<path class="cd-edge${k === 'impl' ? ' impl' : ''}${k === 'use' ? ' impl' : ''}" data-l="${L}" id="${P}-e${i}" d="${d}" marker-end="url(#${P}-${k === 'impl' ? 'tri' : 'arr'})"/>`).join('') +
+    CEDGE.filter(e => e[3]).map(([L, , , l, x, y]) => `<text class="cd-elabel" data-l="${L}" x="${x}" y="${y}">${l}</text>`).join('') +
+    CBOX.map(b => `<g class="cd-box" data-l="${b.L}" id="${P}-b-${b.id}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="9"/>
+      <text class="lay" x="${b.x + b.w - 4}" y="${b.y - 4}" text-anchor="end" style="fill:${LAYERS[b.L].c}">${LAYERS[b.L].k.toUpperCase()}</text>
+      <text class="t" x="${b.x + 10}" y="${b.y + 20}">${b.t}</text>` +
+      (b.lines ? b.lines.map((l, i) => `<text class="s" x="${b.x + 12}" y="${b.y + 38 + i * 14}">${l}</text>`).join('') : `<text class="s" x="${b.x + 10}" y="${b.y + 36}">${b.s}</text>`) + `</g>`).join('');
+};
+const setLayers = (svg, on, newest) => {
+  svg.querySelectorAll('[data-l]').forEach(el => {
+    const L = +el.dataset.l;
+    el.classList.toggle('off', !on.has(L));
+    el.classList.toggle('new', L === newest && newest > 0);
+  });
+};
+
+/* Section 8: grow the diagram step by step */
+const GROW = [
+  ['Step 1', 'The starting point: <b>Quackable</b>, four classes that implement it, and a simulator that only knows the interface.'],
+  ['+ Adapter', '<b>GooseAdapter</b> implements Quackable and holds a <b>Goose</b>. The simulator never learns it is talking to a goose.'],
+  ['+ Decorator', '<b>QuackCounter</b> implements Quackable <em>and</em> wraps one. That double relationship is the signature of a decorator.'],
+  ['+ Abstract Factory', 'The simulator now uses an <b>AbstractDuckFactory</b>. <b>CountingDuckFactory</b> returns ducks already wrapped in counters.'],
+  ['+ Composite', '<b>Flock</b> implements Quackable and holds many Quackables, so flocks can contain ducks, geese, counters and other flocks.'],
+  ['+ Observer', '<b>Quackable</b> now extends <b>QuackObservable</b>. Each duck delegates to an <b>Observable</b> helper, which calls <b>update()</b> on each registered <b>Observer</b> such as the <b>Quackologist</b>.']
+];
+drawClass($('#growDiagram'), 'g');
+$('#growSeg').innerHTML = GROW.map(([n], i) => `<button data-g="${i}" aria-pressed="false">${n}</button>`).join('');
+const grow = i => {
+  setLayers($('#growDiagram'), new Set(Array.from({length: i + 1}, (_, k) => k)), i);
+  $('#growSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.g === i));
+  $('#growCap').innerHTML = GROW[i][1];
+};
+$('#growSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) grow(+b.dataset.g); });
+grow(0);
+
+/* ---------- Lab 1: Duck simulator builder ---------- */
+const TOGS = [
+  ['adapter', 'Goose joins', 'Adapter', 1],
+  ['decorator', 'Count quacks', 'Decorator', 2],
+  ['factory', 'Duck factory', 'Abstract Factory', 3],
+  ['flock', 'Flocks', 'Composite + Iterator', 4],
+  ['observer', 'Quackologist', 'Observer', 5]
+];
+const cfg = {adapter: false, decorator: false, factory: false, flock: false, observer: false};
+try { Object.assign(cfg, JSON.parse(localStorage.getItem('ch12-ducklab') || '{}')); } catch (e) {}
+$('#layerTogs').innerHTML = TOGS.map(([k, n, p]) => `<label class="tog" data-k="${k}"><input type="checkbox" data-k="${k}"> ${n} <small>${p}</small></label>`).join('');
+drawClass($('#labDiagram'), 'l');
+
+const dOut = [];
+const dLog = (t, cls = 'o') => {
+  dOut.push(`<div class="${cls}">${esc(t)}</div>`); if (dOut.length > 260) dOut.shift();
+  const c = $('#dsConsole'); c.innerHTML = dOut.join(''); c.scrollTop = c.scrollHeight;
+};
+
+// Real objects mirroring the Java classes; they record events for playback
+let EV = [], uid = 0, stat = null;
+const ind = d => '  '.repeat(d);
+const emit = (t, cls, o = {}) => EV.push(Object.assign({t, cls}, o));
+class LDuck {
+  constructor(kind, name, sound) { this.kind = kind; this.name = name; this.sound = sound; this.id = 'd' + (++uid); this.obs = []; }
+  quack(d) {
+    emit(`${ind(d)}${this.kind}.quack() → "${this.sound}"`, 'o', {box: 'Ducks', chip: this.id, bub: this.sound});
+    stat.heard++; stat.duckQuacks++;
+    this.notifyObservers(d);
+  }
+  registerObserver(o) { this.obs.push(o); }
+  notifyObservers(d) {
+    if (!cfg.observer || !this.obs.length) return;
+    emit(`${ind(d + 1)}notifyObservers() → Observable helper`, 'm', {box: 'Observable'});
+    this.obs.forEach(o => o.update(this, d + 1));
+  }
+  toString() { return this.name; }
+}
+class LGoose { constructor() { this.id = 'd' + (++uid); } honk(d) { emit(`${ind(d)}Goose.honk() → "Honk"`, 'o', {box: 'Goose', chip: this.id, bub: 'Honk'}); stat.heard++; } }
+class LGooseAdapter {
+  constructor(goose) { this.goose = goose; this.id = goose.id; this.obs = []; }
+  quack(d) {
+    emit(`${ind(d)}GooseAdapter.quack() → goose.honk()`, 'm', {box: 'GooseAdapter'});
+    this.goose.honk(d + 1);
+    if (cfg.observer && this.obs.length) { emit(`${ind(d + 1)}notifyObservers() → Observable helper`, 'm', {box: 'Observable'}); this.obs.forEach(o => o.update(this, d + 1)); }
+  }
+  registerObserver(o) { this.obs.push(o); }
+  toString() { return 'Goose pretending to be a Duck'; }
+}
+class LCounter {
+  constructor(duck) { this.duck = duck; this.id = duck.id; }
+  quack(d) {
+    emit(`${ind(d)}QuackCounter.quack() → wrapped ${this.duck.kind}`, 'm', {box: 'QuackCounter'});
+    this.duck.quack(d + 1);
+    stat.count++;
+    emit(`${ind(d)}numberOfQuacks = ${stat.count}`, 't', {box: 'QuackCounter'});
+  }
+  registerObserver(o) { this.duck.registerObserver(o); }
+}
+class LFlock {
+  constructor(name) { this.name = name; this.kids = []; this.id = 'f' + (++uid); }
+  add(q) { this.kids.push(q); }
+  quack(d) {
+    emit(`${ind(d)}${this.name}.quack(): iterator over ${this.kids.length} members`, 'p', {box: 'Flock', flock: this.id});
+    const it = this.kids[Symbol.iterator]();
+    for (let r = it.next(); !r.done; r = it.next()) r.value.quack(d + 1);
+  }
+  registerObserver(o) { this.kids.forEach(k => k.registerObserver(o)); }
+}
+const quackologist = {update(duck, d) { stat.notes++; emit(`${ind(d)}Quackologist: ${duck} just quacked.`, 'u', {box: 'Quackologist'}); }};
+
+const DUCKS = {
+  mallard: ['MallardDuck', 'Mallard Duck', 'Quack', 'createMallardDuck'],
+  redhead: ['RedheadDuck', 'Redhead Duck', 'Quack', 'createRedheadDuck'],
+  duckCall: ['DuckCall', 'Duck Call', 'Kwak', 'createDuckCall'],
+  rubber: ['RubberDuck', 'Rubber Duck', 'Squeak', 'createRubberDuck']
+};
+let world = null;
+const build = () => {
+  uid = 0;
+  const setup = [];
+  const make = (key, varName) => {
+    const [cls, name, sound, fm] = DUCKS[key];
+    const base = new LDuck(cls, name, sound);
+    let obj = base, how;
+    if (cfg.factory) {
+      if (cfg.decorator) { obj = new LCounter(base); how = `factory.${fm}()  → QuackCounter(${cls})`; }
+      else how = `factory.${fm}()  → ${cls}`;
+    } else if (cfg.decorator) {
+      if (key === 'rubber') { how = `new ${cls}()   // oops: forgot to wrap it`; base.forgot = true; }
+      else { obj = new LCounter(base); how = `new QuackCounter(new ${cls}())`; }
+    } else how = `new ${cls}()`;
+    setup.push([`${varName} = ${how}`, base.forgot ? 'r' : 'o']);
+    base.wrapped = obj !== base;
+    return obj;
+  };
+  if (cfg.factory) setup.push([`AbstractDuckFactory factory = new ${cfg.decorator ? 'CountingDuckFactory' : 'DuckFactory'}();`, 'u']);
+  const redhead = make('redhead', 'redhead'), duckCall = make('duckCall', 'duckCall'), rubber = make('rubber', 'rubber');
+  let goose = null;
+  if (cfg.adapter) { goose = new LGooseAdapter(new LGoose()); setup.push(['goose = new GooseAdapter(new Goose())   // not counted', 'o']); }
+  const top = [];
+  if (cfg.flock) {
+    const mallards = new LFlock('flockOfMallards');
+    for (let i = 1; i <= 4; i++) mallards.add(make('mallard', `mallard${i}`));
+    const all = new LFlock('flockOfDucks');
+    [redhead, duckCall, rubber, goose].filter(Boolean).forEach(q => all.add(q));
+    all.add(mallards);
+    setup.push(['flockOfDucks = new Flock(); add(redhead, duckCall, rubber' + (goose ? ', goose' : '') + ', flockOfMallards)', 'p']);
+    top.push(all);
+  } else {
+    top.push(make('mallard', 'mallard'), redhead, duckCall, rubber);
+    if (goose) top.push(goose);
+  }
+  return {top, setup};
+};
+
+// Pond rendering from the object tree
+const label = o => {
+  if (o instanceof LCounter) return [o.duck.name, 'QuackCounter(…)', 'c', o.duck];
+  if (o instanceof LGooseAdapter) return ['Goose', 'GooseAdapter(Goose)', 'a', o];
+  return [o.name, o.forgot ? 'not wrapped!' : 'plain Quackable', o.forgot ? 'x' : '', o];
+};
+const renderNode = o => {
+  if (o instanceof LFlock) return `<div class="flock-box${o.name === 'flockOfMallards' ? ' inner' : ''}" id="pd-${o.id}"><span class="fl">Flock · ${o.name}</span>${o.kids.map(renderNode).join('')}</div>`;
+  const [n, w, c, leaf] = label(o);
+  const ob = cfg.observer && leaf.obs && leaf.obs.length ? ' ob' : '';
+  return `<div class="duck-chip${ob}" id="pd-${o.id}">${esc(n)}<span class="wr ${c}">${esc(w)}</span><span class="bub"></span></div>`;
+};
+const renderPond = () => {
+  $('#pond').innerHTML = `<span class="pond-title">${cfg.flock ? 'simulate(flockOfDucks): one call for the whole tree' : 'simulate() called once per Quackable'}${cfg.observer ? ' · ◉ = observed' : ''}</span>` + world.top.map(renderNode).join('');
+};
+
+let dTimers = [];
+const hotBox = (id, ms = 380) => { const g = document.getElementById('l-b-' + id); if (!g) return; g.classList.add('hot'); dTimers.push(setTimeout(() => g.classList.remove('hot'), ms)); };
+const setStats = s => {
+  $('#dsHeard').textContent = s.heard;
+  $('#dsCount').textContent = cfg.decorator ? s.count : '–';
+  $('#dsNotes').textContent = cfg.observer ? s.notes : '–';
+  $('#dsCalls').textContent = s.calls;
+  const short = cfg.decorator && s.count < s.duckQuacks;
+  $('#dsCountBox').classList.toggle('warn', short);
+};
+const applyCfg = () => {
+  document.querySelectorAll('#layerTogs input').forEach(i => { i.checked = cfg[i.dataset.k]; i.closest('.tog').classList.toggle('on', cfg[i.dataset.k]); });
+  const on = new Set([0]); TOGS.forEach(([k, , , L]) => { if (cfg[k]) on.add(L); });
+  setLayers($('#labDiagram'), on, -1);
+  dTimers.forEach(clearTimeout); dTimers = [];
+  world = build();
+  if (cfg.observer) {
+    // registration happens at build time so the pond can show who is observed
+    const reg = o => { if (o instanceof LFlock) o.kids.forEach(reg); else o.registerObserver(quackologist); };
+    world.top.forEach(reg);
+  }
+  renderPond();
+  $('#duckWarn').textContent = cfg.decorator && !cfg.factory ? 'Ducks are wrapped by hand, and one was missed. Simulate to see the count come up short.' : '';
+  setStats({heard: 0, count: 0, notes: 0, calls: 0, duckQuacks: 0});
+  try { localStorage.setItem('ch12-ducklab', JSON.stringify(cfg)); } catch (e) {}
+};
+$('#layerTogs').addEventListener('change', e => { const k = e.target.dataset.k; if (!k) return; cfg[k] = e.target.checked; applyCfg(); dLog(`— ${TOGS.find(t => t[0] === k)[2]} layer ${cfg[k] ? 'on' : 'off'} —`, 'u'); });
+
+const simulate = () => {
+  applyCfg();
+  EV = []; stat = {heard: 0, count: 0, notes: 0, calls: 0, duckQuacks: 0};
+  const pre = [['--- building the pond ---', 'u'], ...world.setup];
+  if (cfg.observer) {
+    if (cfg.flock) pre.push(['flockOfDucks.registerObserver(quackologist)   // 1 call, Flock forwards to every member', 'm']);
+    else pre.push([`registerObserver(quackologist) on each of ${world.top.length} Quackables   // ${world.top.length} calls`, 'm']);
+  }
+  pre.forEach(([t, c]) => emit(t, c, {box: 'DuckSimulator'}));
+  emit('--- simulating ---', 'u');
+  world.top.forEach(q => {
+    stat.calls++;
+    emit(`simulate(${q instanceof LFlock ? q.name : label(q)[0]})`, 'u', {box: 'DuckSimulator'});
+    q.quack(1);
+  });
+  const final = Object.assign({}, stat);
+  if (cfg.decorator) emit(`The ducks quacked ${final.count} times (QuackCounter.getQuacks())`, final.count < final.duckQuacks ? 'r' : 't', {box: 'QuackCounter'});
+  if (cfg.decorator && final.count < final.duckQuacks) emit(`  ${final.duckQuacks} duck quacks were heard but only ${final.count} counted: turn on the factory`, 'r');
+  // playback
+  const running = {heard: 0, count: 0, notes: 0, calls: 0, duckQuacks: 0};
+  const gap = reduce ? 0 : 120;
+  EV.forEach((ev, i) => dTimers.push(setTimeout(() => {
+    dLog(ev.t, ev.cls);
+    if (ev.box) hotBox(ev.box);
+    if (ev.chip) {
+      const c = document.getElementById('pd-' + ev.chip);
+      if (c) { c.querySelector('.bub').textContent = ev.bub; c.classList.remove('q'); void c.offsetWidth; c.classList.add('q'); dTimers.push(setTimeout(() => c.classList.remove('q'), 520)); }
+      running.heard++;
+    }
+    if (ev.flock) { const f = document.getElementById('pd-' + ev.flock); if (f) { f.classList.add('q'); dTimers.push(setTimeout(() => f.classList.remove('q'), 600)); } }
+    if (/^simulate\(/.test(ev.t)) running.calls++;
+    const m = ev.t.match(/numberOfQuacks = (\d+)/); if (m) running.count = +m[1];
+    if (/Quackologist: /.test(ev.t)) running.notes++;
+    setStats(Object.assign({}, running, {duckQuacks: 0}));
+    if (i === EV.length - 1) {
+      setStats(final);
+      if (cfg.decorator && final.count < final.duckQuacks) $('#duckWarn').textContent = `Only ${final.count} of ${final.duckQuacks} duck quacks were counted: the RubberDuck was never wrapped. Turn on the duck factory.`;
+      else $('#duckWarn').textContent = '';
+    }
+  }, i * gap)));
+};
+$('#dsRun').addEventListener('click', simulate);
+$('#dsAll').addEventListener('click', () => { TOGS.forEach(([k]) => cfg[k] = true); applyCfg(); dLog('— all layers on —', 'u'); });
+$('#dsNone').addEventListener('click', () => { TOGS.forEach(([k]) => cfg[k] = false); applyCfg(); dLog('— base Quackables only —', 'u'); });
+$('#dsClear').addEventListener('click', () => { dOut.length = 0; $('#dsConsole').innerHTML = ''; });
+$('#dsGraph').addEventListener('click', () => {
+  const show = (o, d) => {
+    if (o instanceof LFlock) { dLog(`${ind(d)}Flock ${o.name} [${o.kids.length}]`, 'p'); o.kids.forEach(k => show(k, d + 1)); return; }
+    if (o instanceof LCounter) { dLog(`${ind(d)}QuackCounter → ${o.duck.kind}`, 't'); return; }
+    if (o instanceof LGooseAdapter) { dLog(`${ind(d)}GooseAdapter → Goose`, 'm'); return; }
+    dLog(`${ind(d)}${o.kind}${o.forgot ? '   (unwrapped!)' : ''}`, o.forgot ? 'r' : 'o');
+  };
+  dLog('--- object graph the client holds ---', 'u');
+  world.top.forEach(o => show(o, 1));
+});
+applyCfg();
+dLog('Toggle pattern layers, then press Simulate.', 'm');
+
+/* ---------- MVC diagrams ---------- */
+const MN = {view: [20, 200, 190, 80], ctl: [265, 14, 190, 74], model: [510, 200, 190, 80]};
+const ME = {
+  vc: ['M150 200 L300 90', 'actions', 150, 140],
+  cm: ['M420 90 L570 198', 'change state', 506, 138],
+  cv: ['M265 46 C 120 46, 70 120, 80 198', 'adjust view', 16, 64],
+  mv: ['M508 226 L212 226', 'I\'ve changed!', 300, 218],
+  vm: ['M212 258 L508 258', 'getState()', 320, 276]
+};
+const drawMVC = (svg, P, labels) => {
+  svg.innerHTML = `<defs><marker id="${P}-ma" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker>
+    <marker id="${P}-mb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>` +
+    Object.entries(ME).map(([k, [d]]) => `<path class="mvc-edge" id="${P}-e-${k}" d="${d}" marker-end="url(#${P}-ma)"/>`).join('') +
+    Object.entries(ME).map(([k, [, l, x, y]]) => `<text class="mvc-elabel" id="${P}-t-${k}" x="${x}" y="${y}">${l}</text>`).join('') +
+    Object.entries(MN).map(([k, [x, y, w, h]]) => `<g class="mvc-node" id="${P}-n-${k}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/>
+      <text class="r" x="${x + 12}" y="${y + 18}">${labels[k][0]}</text><text class="t" id="${P}-nt-${k}" x="${x + 12}" y="${y + 40}">${labels[k][1]}</text>
+      <text class="s" id="${P}-ns-${k}" x="${x + 12}" y="${y + 58}">${labels[k][2]}</text></g>`).join('') + `<g id="${P}-pk"></g>`;
+};
+const mvcFlash = (P, k, on) => { const p = document.getElementById(`${P}-e-${k}`); if (!p) return; p.classList.toggle('flash', on); p.setAttribute('marker-end', `url(#${P}-${on ? 'mb' : 'ma'})`); };
+const mvcHot = (P, keys) => Object.keys(MN).forEach(k => document.getElementById(`${P}-n-${k}`).classList.toggle('hot', keys.includes(k)));
+
+/* Section 10: five interactions */
+drawMVC($('#mvcIntro'), 'mi', {view: ['VIEW', 'View', 'the user interface'], ctl: ['CONTROLLER', 'Controller', 'interprets input'], model: ['MODEL', 'Model', 'state, data, logic']});
+const INTRO = [
+  ['vc', ['view', 'ctl'], '<b>1 · You interact with the view.</b> Click Play and the view tells the controller what you did. Handling it is the controller\'s job, not the view\'s.'],
+  ['cm', ['ctl', 'model'], '<b>2 · The controller asks the model to change.</b> It interprets your action ("Play means start this song") and calls the right model methods.'],
+  ['cv', ['ctl', 'view'], '<b>3 · The controller may also ask the view to change.</b> For example, it can disable the Play button and enable Pause.'],
+  ['mv', ['model', 'view'], '<b>4 · The model notifies the view that its state changed.</b> This can follow your action, or something internal, like the next song starting on its own.'],
+  ['vm', ['view', 'model'], '<b>5 · The view asks the model for state.</b> It pulls exactly what it needs to display, such as the new song title, straight from the model.']
+];
+$('#mvcStepSeg').innerHTML = INTRO.map((_, i) => `<button data-i="${i}" aria-pressed="false">${i + 1}</button>`).join('');
+const introStep = i => {
+  Object.keys(ME).forEach(k => mvcFlash('mi', k, k === INTRO[i][0]));
+  mvcHot('mi', INTRO[i][1]);
+  $('#mvcIntroCap').innerHTML = INTRO[i][2];
+  $('#mvcStepSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === i));
+};
+$('#mvcStepSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) introStep(+b.dataset.i); });
+introStep(0);
+
+/* ---------- Lab 2: MVC beat lab ---------- */
+const LP = 'ml';
+drawMVC($('#mvcLabSvg'), LP, {view: ['VIEW · observer', 'DJView', 'offline'], ctl: ['CONTROLLER · strategy', 'BeatController', 'ControllerInterface'], model: ['MODEL · subject', 'BeatModel', 'bpm = 0']});
+const mOut = [];
+const mLog = (t, cls = 'o') => {
+  mOut.push(`<div class="${cls}">${esc(t)}</div>`); if (mOut.length > 220) mOut.shift();
+  const c = $('#mvcConsole'); c.innerHTML = mOut.join(''); c.scrollTop = c.scrollHeight;
+};
+let showBeats = true, pktQueueEnd = 0;
+const sendPkt = (edge, text, beat) => {
+  const now = performance.now();
+  const start = beat ? now : Math.max(now, pktQueueEnd);
+  if (!beat) pktQueueEnd = start + (reduce ? 0 : 330);
+  const run = () => {
+    mvcFlash(LP, edge, true);
+    setTimeout(() => mvcFlash(LP, edge, false), reduce ? 300 : 650);
+    if (reduce) return;
+    const path = document.getElementById(`${LP}-e-${edge}`), len = path.getTotalLength();
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', 'mvc-pkt' + (beat ? ' beat' : ''));
+    g.innerHTML = `<circle r="${beat ? 5 : 7}"/>${beat ? '' : `<text y="-11" text-anchor="middle">${esc(text)}</text>`}`;
+    document.getElementById(`${LP}-pk`).appendChild(g);
+    const t0 = performance.now(), dur = beat ? 420 : 620;
+    const tick = t => {
+      const k = Math.min(1, (t - t0) / dur), pt = path.getPointAtLength(len * k);
+      g.setAttribute('transform', `translate(${pt.x},${pt.y})`);
+      if (k < 1) requestAnimationFrame(tick); else g.remove();
+    };
+    requestAnimationFrame(tick);
+  };
+  setTimeout(run, start - now);
+};
+const setNode = (k, t, s) => { if (t != null) document.getElementById(`${LP}-nt-${k}`).textContent = t; if (s != null) document.getElementById(`${LP}-ns-${k}`).textContent = s; };
+
+class BeatModel {
+  constructor() { this.beatObs = []; this.bpmObs = []; this.bpm = 0; this.running = false; this.timer = null; }
+  initialize() {}
+  on() { this.bpm = 90; this.notifyBPM(); this.running = true; this.schedule(); }
+  off() { this.running = false; clearTimeout(this.timer); this.setBPM(0); }
+  setBPM(n) { this.bpm = Math.max(0, Math.min(300, n | 0)); this.notifyBPM(); if (this.running) { clearTimeout(this.timer); this.schedule(); } }
+  getBPM() { return this.bpm; }
+  schedule() { if (!this.running) return; this.timer = setTimeout(() => { this.notifyBeat(); this.schedule(); }, 60000 / Math.max(this.bpm, 20)); }
+  notifyBeat() { this.beatObs.forEach(o => o.updateBeat()); }
+  notifyBPM() { if (this.bpmObs.length) { mLog(`  BeatModel.notifyBPMObservers() → ${this.bpmObs.length} observer${this.bpmObs.length > 1 ? 's' : ''}`, 'm'); sendPkt('mv', 'updateBPM()'); } this.bpmObs.forEach(o => o.updateBPM()); setNode('model', null, 'bpm = ' + this.bpm + (this.running ? ' · running' : '')); }
+  registerBeat(o) { this.beatObs.push(o); }
+  registerBPM(o) { this.bpmObs.push(o); }
+  removeBPM(o) { this.bpmObs = this.bpmObs.filter(x => x !== o); }
+  removeBeat(o) { this.beatObs = this.beatObs.filter(x => x !== o); }
+  dispose() { this.running = false; clearTimeout(this.timer); this.beatObs = []; this.bpmObs = []; }
+}
+class HeartModel {           // measures a heart: always running, rate drifts
+  constructor() { this.beatObs = []; this.bpmObs = []; this.rate = 72; this.live = true; this.beat(); this.drift = setInterval(() => this.change(), 2600); }
+  getHeartRate() { return this.rate; }
+  change() {
+    const next = Math.max(55, Math.min(118, this.rate + Math.round((Math.random() - .45) * 9)));
+    if (next === this.rate) return;
+    this.rate = next;
+    if (this.bpmObs.length) { mLog(`  HeartModel: heart rate changed → notify ${this.bpmObs.length} BPM observer${this.bpmObs.length > 1 ? 's' : ''}`, 'm'); sendPkt('mv', 'updateBPM()'); }
+    this.bpmObs.forEach(o => o.updateBPM());
+    setNode('model', null, 'HeartModel: ' + this.rate);
+  }
+  beat() { if (!this.live) return; this.timer = setTimeout(() => { this.beatObs.forEach(o => o.updateBeat()); this.beat(); }, 60000 / this.rate); }
+  registerBeat(o) { this.beatObs.push(o); }
+  registerBPM(o) { this.bpmObs.push(o); }
+  removeBPM(o) { this.bpmObs = this.bpmObs.filter(x => x !== o); }
+  removeBeat(o) { this.beatObs = this.beatObs.filter(x => x !== o); }
+  dispose() { this.live = false; clearTimeout(this.timer); clearInterval(this.drift); this.beatObs = []; this.bpmObs = []; }
+}
+class HeartAdapter {        // HeartModel → BeatModelInterface
+  constructor(heart) { this.heart = heart; }
+  initialize() {} on() {} off() {} setBPM() {}
+  getBPM() { return this.heart.getHeartRate(); }
+  registerBeat(o) { this.heart.registerBeat(o); }
+  registerBPM(o) { this.heart.registerBPM(o); }
+  removeBPM(o) { this.heart.removeBPM(o); }
+  removeBeat(o) { this.heart.removeBeat(o); }
+  dispose() { this.heart.dispose(); }
+}
+
+/* Views: both are observers. They read state with getBPM() (pull). */
+const fill = $('#beatFill');
+const djView = {
+  model: null, controller: null,
+  attach(model, controller) { this.model = model; this.controller = controller; model.registerBeat(this); model.registerBPM(this); },
+  updateBPM() {
+    const bpm = this.model.getBPM();
+    sendPkt('vm', 'getBPM()');
+    mLog(`  DJView.updateBPM() → model.getBPM() = ${bpm}`, 't');
+    const heart = mode === 'heart';
+    $('#bpmOut').innerHTML = bpm === 0 ? 'offline' : `${heart ? '<span class="heart" id="heartIcon">♥</span> ' : ''}${bpm} <small>${heart ? 'heart rate' : 'Current BPM'}</small>`;
+    setNode('view', null, bpm === 0 ? 'offline' : (heart ? 'heart ' : 'BPM ') + bpm);
+    if (bpm > 0 && !heart) { $('#cRange').value = Math.max(40, Math.min(200, bpm)); $('#cNum').value = bpm; }
+    fill.style.setProperty('--beat', Math.min(1400, 60000 / Math.max(bpm, 1)) + 'ms');
+  },
+  updateBeat() {
+    fill.classList.remove('pulse'); void fill.offsetWidth; fill.classList.add('pulse');
+    const h = $('#heartIcon'); if (h) { h.classList.add('beat'); setTimeout(() => h.classList.remove('beat'), 140); }
+    if (showBeats) sendPkt('mv', '', true);
+  },
+  // methods the controller may call
+  enableStart(on) { $('#cStart').disabled = !on; },
+  enableStop(on) { $('#cStop').disabled = !on; },
+  enableTempo(on) { ['#cInc', '#cDec', '#cSet', '#cRange', '#cNum'].forEach(s => $(s).disabled = !on); }
+};
+const hist = [], histView = {
+  model: null,
+  updateBPM() { hist.push(this.model.getBPM()); if (hist.length > 40) hist.shift(); drawHist(); }
+};
+const drawHist = () => {
+  const src = hist.length === 1 ? [hist[0], hist[0]] : hist, n = src.length, pts = src.map((v, i) => `${(i / Math.max(1, n - 1)) * 300},${62 - Math.min(200, v) / 200 * 58}`);
+  $('#hist').innerHTML = `<line x1="0" y1="62" x2="300" y2="62"/><line x1="0" y1="33" x2="300" y2="33" stroke-dasharray="3 4"/>` + (n ? `<path d="M${pts.join(' L')}"/>` : '');
+};
+
+/* Controllers: two strategies for the same view */
+const ctlCall = (name, arg) => { sendPkt('vc', name + '(' + (arg ?? '') + ')'); mLog(`> view → controller.${name}(${arg ?? ''})`, 'u'); };
+class BeatController {
+  constructor(model) {
+    this.model = model;
+    mLog('new BeatController(beatModel) → new DJView(this, beatModel)', 'p');
+    djView.attach(model, this);
+    sendPkt('cv', 'enable/disable');
+    mLog('  view.disableStopMenuItem(); view.enableStartMenuItem()', 'm');
+    djView.enableStop(false); djView.enableStart(true); djView.enableTempo(true);
+    model.initialize();
+  }
+  start() { ctlCall('start'); sendPkt('cm', 'on()'); mLog('  BeatController → model.on()', 'm'); this.model.on(); sendPkt('cv', 'disableStart…'); mLog('  BeatController → view.disableStartMenuItem(); view.enableStopMenuItem()', 'm'); djView.enableStart(false); djView.enableStop(true); }
+  stop() { ctlCall('stop'); sendPkt('cm', 'off()'); mLog('  BeatController → model.off()', 'm'); this.model.off(); sendPkt('cv', 'disableStop…'); mLog('  BeatController → view.disableStopMenuItem(); view.enableStartMenuItem()', 'm'); djView.enableStop(false); djView.enableStart(true); }
+  increaseBPM() { ctlCall('increaseBPM'); this.set(this.model.getBPM() + 1); }
+  decreaseBPM() { ctlCall('decreaseBPM'); this.set(this.model.getBPM() - 1); }
+  setBPM(n) { ctlCall('setBPM', n); this.set(n); }
+  set(n) { n = Math.max(0, n); sendPkt('cm', `setBPM(${n})`); mLog(`  BeatController → model.setBPM(${n})`, 'm'); this.model.setBPM(n); }
+}
+class HeartController {
+  constructor(heart) {
+    this.model = heart;
+    mLog('new HeartController(heartModel) → new DJView(this, new HeartAdapter(heartModel))', 'p');
+    djView.attach(new HeartAdapter(heart), this);
+    sendPkt('cv', 'disable Start/Stop');
+    mLog('  view.disableStartMenuItem(); view.disableStopMenuItem()', 'm');
+    djView.enableStart(false); djView.enableStop(false); djView.enableTempo(true);
+  }
+  start() {} stop() {}
+  ignored(name, arg) { ctlCall(name, arg); mLog(`  HeartController.${name}() does nothing: a heart rate can't be set from a button`, 'r'); }
+  increaseBPM() { this.ignored('increaseBPM'); }
+  decreaseBPM() { this.ignored('decreaseBPM'); }
+  setBPM(n) { this.ignored('setBPM', n); }
+}
+
+let mode = 'beat', model = null, controller = null;
+const wire = m => {
+  if (model) model.dispose();
+  mode = m; hist.length = 0; drawHist();
+  fill.classList.remove('pulse');
+  if (m === 'beat') {
+    model = new BeatModel();
+    setNode('model', 'BeatModel', 'bpm = 0'); setNode('ctl', 'BeatController', 'ControllerInterface');
+    $('#viewKind').textContent = 'observer of BeatModel';
+    controller = new BeatController(model);
+    $('#ctlNote').textContent = 'BeatController turns every control into a model call.';
+  } else {
+    const heart = new HeartModel();
+    model = heart;
+    setNode('model', 'HeartAdapter', 'HeartModel: ' + heart.rate); setNode('ctl', 'HeartController', 'ControllerInterface');
+    $('#viewKind').textContent = 'observer of HeartAdapter';
+    controller = new HeartController(heart);
+  }
+  histView.model = mode === 'beat' ? model : {getBPM: () => model.getHeartRate()};
+  if ($('#histOn').checked) { model.registerBPM(histView); mLog('  tempo history view registered as a BPMObserver', 'm'); histView.updateBPM(); }
+  djView.updateBPM();
+  if (m === 'heart') $('#ctlNote').textContent = 'HeartController ignores tempo changes and has disabled Start and Stop. DJView itself did not change.';
+  document.querySelectorAll('[data-ctl]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ctl === m));
+};
+$('#cStart').addEventListener('click', () => controller.start());
+$('#cStop').addEventListener('click', () => controller.stop());
+$('#cInc').addEventListener('click', () => controller.increaseBPM());
+$('#cDec').addEventListener('click', () => controller.decreaseBPM());
+$('#cSet').addEventListener('click', () => { const n = parseInt($('#cNum').value, 10); if (!isNaN(n)) controller.setBPM(n); });
+$('#cNum').addEventListener('keydown', e => { if (e.key === 'Enter') $('#cSet').click(); });
+$('#cRange').addEventListener('input', e => { $('#cNum').value = e.target.value; });
+$('#cRange').addEventListener('change', e => controller.setBPM(+e.target.value));
+$('#ctlSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-ctl]'); if (!b || b.dataset.ctl === mode) return;
+  mLog(`— swapping the view's strategy: ${b.dataset.ctl === 'heart' ? 'HeartController' : 'BeatController'} —`, 'u');
+  wire(b.dataset.ctl);
+});
+$('#histOn').addEventListener('change', e => {
+  const target = model;
+  if (e.target.checked) { target.registerBPM(histView); mLog('model.registerObserver(tempoHistoryView)', 'u'); histView.updateBPM(); }
+  else { target.removeBPM(histView); mLog('model.removeObserver(tempoHistoryView): one fewer observer, model unchanged', 'u'); }
+  $('#histWrap').style.opacity = e.target.checked ? 1 : .35;
+  $('#histTog').classList.toggle('on', e.target.checked);
+});
+$('#histTog').classList.add('on');
+$('#mvcBeats').addEventListener('click', () => { showBeats = !showBeats; $('#mvcBeats').textContent = 'Show beat messages: ' + (showBeats ? 'on' : 'off'); });
+$('#mvcClear').addEventListener('click', () => { mOut.length = 0; $('#mvcConsole').innerHTML = ''; });
+wire('beat');
+
+/* claude:export rows for the quiz */
+addEventListener('claude:export', e => e.detail?.setRows?.('#masterQuiz', Q.m.map((q, i) => ({Question: `${i + 1}. ${q.q}`, Answer: q.o[q.a], Why: q.e[q.a]}))));
+}
+</script>
+</body>
+</html>

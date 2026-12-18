@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 13 · Better Living with Patterns</title>
+<meta name="claude:search" content="A study guide for Chapter 13 of Head First Design Patterns, Better Living with Patterns, laid out as a dark lesson page with a sidebar of sections. The reader learns what a design pattern really is (a solution to a problem in a context, shaped by forces), how a catalog entry is organized, how new patterns are discovered with the rule of three, how patterns are grouped into creational, structural and behavioral, class and object, when to use or remove a pattern, the shared vocabulary, the Gang of Four, other kinds of patterns and anti-patterns such as the Golden Hammer. It includes a pattern sorter, a which-pattern scenario matcher, a catalog-entry builder and an anti-pattern spotter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sidebar-w:280px;
+  --void:#05060a;--bg:#0a0c12;--panel:#11141c;--panel-solid:#141822;
+  --ink:#f5f6f8;--body:#b4bac8;--muted:#7a8294;
+  --accent:#ff6a3d;--accent-2:#f5c15a;--accent-soft:rgba(255,106,61,.12);
+  --line:rgba(255,255,255,.075);--line-strong:rgba(255,255,255,.12);
+  --sidebar-bg:#080a10;--sidebar-text:#9aa3b5;
+  --code-bg:#0a0d14;--success:#3dd68c;--danger:#ff5d6a;--warning:#f5c15a;--info:#6cb6ff;
+  --behavioral:#3dd68c;
+  --display:'Syne',sans-serif;--main:'DM Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+  --radius:14px;--radius-sm:10px;
+  --shadow:0 0 0 1px rgba(255,255,255,.04),0 12px 40px rgba(0,0,0,.45);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --strong:#fff;--analogy-strong:#ffe7b0;
+  --k-kw:#ff8f6b;--k-cls:#7dd3fc;--k-fn:#86efac;--k-str:#fde68a;--k-cm:#6b7280;--k-num:#c4b5fd;--k-var:#e8e4dc;
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --void:#f4f2ee;--bg:#f4f2ee;--panel:#ffffff;--panel-solid:#ffffff;
+  --ink:#14161c;--body:#3b4150;--muted:#6a7180;
+  --accent:#d9481c;--accent-2:#b7791f;--accent-soft:rgba(217,72,28,.09);
+  --line:rgba(15,23,42,.09);--line-strong:rgba(15,23,42,.16);
+  --sidebar-bg:#ffffff;--sidebar-text:#4b5262;
+  --code-bg:#f7f6f3;--success:#15803d;--danger:#c81e2c;--warning:#b45309;--info:#0369a1;
+  --behavioral:#15803d;
+  --shadow:0 0 0 1px rgba(15,23,42,.06),0 10px 30px rgba(15,23,42,.07);
+  --strong:#14161c;--analogy-strong:#9a3412;
+  --k-kw:#c2410c;--k-cls:#0369a1;--k-fn:#15803d;--k-str:#a16207;--k-cm:#8a909c;--k-num:#7c3aed;--k-var:#1f2430;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:var(--main);background:var(--void);color:var(--ink);line-height:1.7;overflow-x:clip;font-size:16px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.86em;background:var(--accent-soft);color:var(--k-kw);padding:.08em .38em;border-radius:5px;overflow-wrap:anywhere}
+#space{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 55% at 15% -10%,rgba(255,106,61,.10),transparent 50%),
+  radial-gradient(ellipse 60% 45% at 90% 10%,rgba(108,182,255,.07),transparent 45%),
+  radial-gradient(ellipse 70% 50% at 50% 100%,rgba(61,214,140,.05),transparent 50%)}
+:root[data-theme=light] #space{opacity:.5}
+
+/* Sidebar */
+#sidebar{width:var(--sidebar-w);background:var(--sidebar-bg);color:var(--sidebar-text);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;display:flex;flex-direction:column;border-right:1px solid var(--line);transition:transform .35s var(--ease)}
+#sidebar::-webkit-scrollbar{width:3px}#sidebar::-webkit-scrollbar-thumb{background:rgba(128,128,128,.35)}
+.sb-head{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid var(--line)}
+.sb-kicker{font-size:.7rem;font-weight:700;color:var(--accent);margin-bottom:.35rem}
+.sb-title{font-family:var(--display);font-size:1.35rem;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
+.sb-sub{font-size:.8rem;color:var(--muted);margin-top:.25rem}
+.sb-tools{display:flex;gap:.4rem;margin-top:.9rem}
+.theme-btn{flex:1;font:600 .78rem var(--main);padding:.45rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--sidebar-text);cursor:pointer;min-height:36px}
+.theme-btn[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.progress{padding:.85rem 1.25rem;border-bottom:1px solid var(--line)}
+.progress-label{font-size:.72rem;color:var(--muted);margin-bottom:.4rem;display:flex;justify-content:space-between}
+.progress-track{background:var(--line-strong);border-radius:4px;height:3px;overflow:hidden}
+.progress-fill{background:linear-gradient(90deg,var(--accent),var(--accent-2));height:100%;width:0;transition:width .5s var(--ease)}
+#sidebar nav{padding:.4rem 0 2rem;flex:1}
+.nav-section{padding:.7rem 1.25rem .25rem;font-size:.72rem;font-weight:700;color:var(--muted);opacity:.75;margin-top:.55rem}
+.nav-link{display:flex;align-items:center;gap:.55rem;margin:1px .65rem;padding:.48rem .7rem;font-size:.84rem;color:var(--sidebar-text);text-decoration:none;border-radius:8px;line-height:1.35;transition:background .15s,color .15s}
+.nav-link:hover{background:var(--accent-soft);color:var(--ink)}
+.nav-link.active{color:var(--ink);background:linear-gradient(90deg,rgba(255,106,61,.16),rgba(255,106,61,.05));box-shadow:inset 2px 0 0 var(--accent)}
+.nav-dot{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;flex-shrink:0;opacity:.55}
+.nav-dot.visited{background:var(--accent);border-color:var(--accent);opacity:1}
+.nav-badge{margin-left:auto;font-size:.62rem;padding:1px 6px;border-radius:4px;font-weight:700}
+.b-bh{background:rgba(61,214,140,.16);color:var(--behavioral)}
+.b-st{background:rgba(108,182,255,.16);color:var(--info)}
+.b-ex{background:rgba(245,193,90,.16);color:var(--accent-2)}
+.b-qz{background:rgba(255,106,61,.16);color:var(--accent)}
+#menu{display:none;position:fixed;top:12px;left:12px;z-index:120;font:700 .9rem var(--main);padding:.6rem 1rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:44px;cursor:pointer;box-shadow:var(--shadow)}
+
+/* Main */
+#main{margin-left:var(--sidebar-w);position:relative;z-index:1;padding-bottom:5rem}
+.wrap{max-width:980px;padding:0 3rem}
+.hero{min-height:min(92vh,860px);display:flex;flex-direction:column;justify-content:center;padding:3rem 3rem 3.5rem;max-width:980px}
+.hero-kicker{font-size:.85rem;font-weight:700;color:var(--accent);margin-bottom:.85rem}
+.hero-chip{display:inline-flex;align-self:flex-start;margin-bottom:1rem;font:.74rem var(--mono);color:var(--body);padding:.42rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--accent-soft)}
+.hero-brand{font-family:var(--display);font-size:clamp(2.4rem,6.4vw,5.2rem);font-weight:800;letter-spacing:-.045em;line-height:.92;color:var(--strong);margin-bottom:1.2rem}
+.hero-brand span{background:linear-gradient(105deg,var(--strong) 15%,#ffb195 55%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-lead{font-size:clamp(1.02rem,1.5vw,1.18rem);color:var(--body);max-width:34rem;margin-bottom:1.9rem;line-height:1.6}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.85rem}
+.btn{font:700 .92rem var(--main);padding:.82rem 1.35rem;border-radius:999px;border:1px solid transparent;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;transition:transform .25s var(--ease),background .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--accent);color:#1a0b06}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+.btn-ghost:hover{border-color:var(--accent);background:var(--accent-soft)}
+.hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-top:3rem;max-width:720px}
+.hero-stats div{border-top:1px solid var(--line-strong);padding-top:.7rem}
+.hero-stats b{display:block;font-family:var(--display);font-size:1.6rem;color:var(--strong);line-height:1.1}
+.hero-stats span{font-size:.82rem;color:var(--muted)}
+@keyframes heroIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero>*{animation:heroIn .7s var(--ease) both}.hero>*:nth-child(2){animation-delay:.06s}.hero>*:nth-child(3){animation-delay:.12s}.hero>*:nth-child(4){animation-delay:.22s}.hero>*:nth-child(5){animation-delay:.32s}
+
+.guide-section,.pattern-section{margin-bottom:3.5rem;scroll-margin-top:24px}
+.section-eyebrow{font-size:.8rem;font-weight:700;color:var(--accent);margin-bottom:.4rem}
+.section-title{font-family:var(--display);font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:700;letter-spacing:-.03em;line-height:1.08;color:var(--strong);margin-bottom:.35rem}
+.section-rule{height:2px;width:64px;background:linear-gradient(90deg,var(--accent),transparent);margin:.8rem 0 1.4rem;border-radius:2px}
+.guide-section p,.pattern-body p{color:var(--body);margin-bottom:.9rem;max-width:70ch}
+.guide-section h3{font-family:var(--display);font-size:1.25rem;color:var(--strong);margin:1.8rem 0 .6rem;letter-spacing:-.01em}
+.guide-section ul{margin:0 0 1rem 1.2rem;color:var(--body)}
+.guide-section li{margin-bottom:.35rem}
+strong{color:var(--strong)}
+
+.card,.pattern-section,.quiz-card{background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card{padding:1.3rem 1.4rem;margin:1rem 0}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+
+/* Pattern section */
+.pattern-section{padding:0;overflow:hidden}
+.pattern-header{display:flex;gap:1.2rem;align-items:flex-start;padding:1.8rem 1.8rem 1.4rem;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(61,214,140,.06),transparent)}
+.pattern-icon{width:58px;height:58px;flex-shrink:0;border-radius:14px;display:grid;place-items:center;font:800 1.3rem var(--display);background:rgba(61,214,140,.14);color:var(--behavioral);border:1px solid rgba(61,214,140,.35)}
+.pattern-number{font-size:.8rem;font-weight:600;color:var(--muted)}
+.pattern-name{font-family:var(--display);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;letter-spacing:-.03em;color:var(--strong);line-height:1.1}
+.pattern-tagline{color:var(--body);margin-top:.3rem}
+.chip{display:inline-block;font-size:.74rem;font-weight:700;padding:.18rem .6rem;border-radius:999px;margin-right:.35rem}
+.badge-int{background:rgba(245,193,90,.14);color:var(--accent-2)}
+.badge-bh{background:rgba(61,214,140,.14);color:var(--behavioral)}
+.badge-ch{background:var(--accent-soft);color:var(--accent)}
+.pattern-body{padding:1.6rem 1.8rem .6rem}
+.pattern-step{margin-bottom:2rem}
+.step-label{display:flex;align-items:center;gap:.75rem;font-family:var(--display);font-size:1.12rem;font-weight:700;color:var(--strong);margin-bottom:.8rem}
+.step-label::after{content:'';flex:1;height:1px;background:var(--line)}
+
+.analogy{background:linear-gradient(135deg,rgba(245,193,90,.09),rgba(255,106,61,.05));border:1px solid rgba(245,193,90,.22);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:1rem;color:var(--body);font-style:italic}
+.analogy strong{font-style:normal;color:var(--analogy-strong)}
+.definition{font-family:var(--display);font-size:clamp(1.15rem,2vw,1.4rem);line-height:1.4;color:var(--strong);border-left:3px solid var(--accent);padding:.4rem 0 .4rem 1.1rem;margin:1rem 0 1.2rem;max-width:44rem}
+.callout{padding:1rem 1.2rem;border-radius:var(--radius-sm);margin:1rem 0;font-size:.93rem;max-width:72ch}
+.callout.info{background:rgba(108,182,255,.1);border-left:3px solid var(--info);color:var(--body)}
+.callout.warning{background:rgba(245,193,90,.1);border-left:3px solid var(--warning);color:var(--body)}
+.callout.danger{background:rgba(255,93,106,.09);border-left:3px solid var(--danger);color:var(--body)}
+.callout.success{background:rgba(61,214,140,.09);border-left:3px solid var(--success);color:var(--body)}
+.callout b{color:var(--strong)}
+
+.uml-diagram{font-family:var(--mono);font-size:.8rem;line-height:1.45;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-cls)}
+
+/* Code */
+.code-wrap{position:relative;margin:.6rem 0 1rem}
+.code-lang-bar{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.55rem}
+.cl-label{font-size:.78rem;color:var(--muted);margin-right:.3rem}
+.lang-tab{font:600 .8rem var(--main);padding:.4rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:36px}
+.lang-tab:hover{border-color:var(--accent)}
+.lang-tab.active{background:var(--accent);border-color:var(--accent);color:#1a0b06}
+.code-block{font-family:var(--mono);font-size:.82rem;line-height:1.6;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-var);tab-size:4}
+.code-block .kw{color:var(--k-kw)}.code-block .cls{color:var(--k-cls)}.code-block .fn{color:var(--k-fn)}
+.code-block .str{color:var(--k-str)}.code-block .cm{color:var(--k-cm);font-style:italic}.code-block .num{color:var(--k-num)}
+.code-title{font:600 .78rem var(--mono);color:var(--muted);margin-bottom:.35rem}
+.copy-btn{position:absolute;top:.5rem;right:.5rem;font:600 .74rem var(--main);padding:.3rem .7rem;border-radius:7px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--body);cursor:pointer;opacity:.85}
+.copy-btn:hover{color:var(--accent);border-color:var(--accent)}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.compare h4{font-size:.88rem;margin-bottom:.4rem}
+.bad h4{color:var(--danger)}.good h4{color:var(--success)}
+
+/* Tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:.75rem 0}
+th{padding:.6rem 1rem;text-align:left;font-weight:700;font-size:.8rem;border-bottom:2px solid var(--line-strong);color:var(--muted)}
+td{padding:.7rem 1rem;border-bottom:1px solid var(--line);vertical-align:top;color:var(--body)}
+tr:last-child td{border-bottom:none}
+.col-benefit{color:var(--success)!important}.col-cost{color:var(--warning)!important}.col-hurt{color:var(--danger)!important}
+td code{white-space:nowrap}
+.checklist{list-style:none;margin:0!important}
+.checklist li{position:relative;padding-left:1.7rem;margin-bottom:.55rem;color:var(--body)}
+.checklist li::before{content:'✓';position:absolute;left:0;top:0;color:var(--success);font-weight:700}
+
+/* Industry */
+.industry-box{border:1px solid rgba(108,182,255,.25);background:rgba(108,182,255,.06);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:.8rem}
+.industry-box .co{font-weight:700;color:var(--info);margin-bottom:.35rem}
+.industry-box p{margin:0}
+
+/* Flow rows */
+.flow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:stretch;margin:1rem 0}
+.flow-step{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem .95rem;position:relative}
+.flow-step .n{font:700 .8rem var(--mono);color:var(--accent)}
+.flow-step b{display:block;color:var(--strong);font-size:.95rem;line-height:1.3;margin:.15rem 0 .3rem}
+.flow-step span{font-size:.84rem;color:var(--body);line-height:1.45;display:block}
+.flow-step .role{margin-top:.5rem;font:600 .74rem var(--mono);color:var(--behavioral)}
+
+
+
+.console{margin-top:.9rem;background:#07090e;color:#b9f5d0;font:.78rem/1.55 var(--mono);border-radius:10px;border:1px solid rgba(255,255,255,.08);padding:.7rem .9rem;height:170px;overflow-y:auto}
+.console .u{color:#f5c15a}.console .m{color:#7dd3fc}
+.lab-tools{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.lab-tools button{font:600 .8rem var(--main);padding:.45rem .85rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:40px}
+.lab-tools button:hover{border-color:var(--accent);color:var(--accent)}
+.lab-note{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+
+
+/* Quiz */
+.quiz-card{padding:1.35rem;margin-top:1rem;background:var(--panel)}
+.quiz-q{font-weight:600;font-size:1rem;color:var(--strong);margin-bottom:1rem}
+.quiz-options{display:flex;flex-direction:column;gap:.5rem}
+.quiz-option{text-align:left;font:500 .92rem var(--main);padding:.7rem 1rem;border-radius:var(--radius-sm);border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:44px;transition:border-color .15s,background .15s}
+.quiz-option:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft);color:var(--strong)}
+.quiz-option.correct{background:rgba(61,214,140,.12);border-color:var(--success);color:var(--success)}
+.quiz-option.wrong{background:rgba(255,93,106,.1);border-color:var(--danger);color:var(--danger)}
+.quiz-option:disabled{cursor:default}
+.quiz-explanation{margin-top:.75rem;padding:.75rem 1rem;background:var(--accent-soft);border-radius:var(--radius-sm);font-size:.88rem;color:var(--body);display:none}
+.quiz-score{font-family:var(--display);font-size:1.3rem;color:var(--strong);margin-top:1rem}
+
+.bullets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;list-style:none;margin:1rem 0!important}
+.bullets li{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem 1rem;font-size:.92rem;color:var(--body);margin:0}
+.toolbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.toolbox .card{margin:0}
+.toolbox h4{font-family:var(--display);color:var(--strong);margin-bottom:.4rem}
+.toolbox ul{margin:0 0 0 1.1rem;font-size:.9rem}
+footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padding-top:1.2rem;margin-top:3rem}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:900px){
+  #sidebar{transform:translateX(-100%);box-shadow:var(--shadow)}
+  body.nav-open #sidebar{transform:none}
+  #menu{display:block}
+  #main{margin-left:0}
+  .wrap{padding:0 1.1rem}
+  .hero{padding:5rem 1.1rem 2.5rem;min-height:auto}
+  .pattern-header,.pattern-body{padding-left:1.1rem;padding-right:1.1rem}
+  .grid-2,.grid-3,.compare,.bullets,.toolbox{grid-template-columns:minmax(0,1fr)}
+  .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--muted)}.stack td:empty{display:none}.pattern-header{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.lab-tools button.primary{background:var(--accent);border-color:var(--accent);color:#1a0b06}
+/* Chapter 13 additions */
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{font:600 .8rem var(--main);padding:.4rem .85rem;border-radius:999px;border:0;background:transparent;color:var(--body);cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#1a0b06}
+.lab-row{display:flex;flex-wrap:wrap;gap:.7rem 1rem;align-items:center;margin-bottom:.8rem}
+.lab-row label{font-size:.8rem;color:var(--muted)}
+.lab-select{font:600 .85rem var(--main);padding:.4rem .6rem;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:38px}
+.lab-select:disabled{opacity:.5}
+:root{--creational:#f5c15a;--structural:#6cb6ff}
+:root[data-theme=light]{--creational:#b45309;--structural:#0369a1}
+.lab{background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.3rem;margin:1rem 0}
+.lab-head{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;justify-content:space-between;margin-bottom:.9rem}
+.lab-title{font-family:var(--display);font-weight:700;color:var(--strong);font-size:1.1rem}
+.status{font-size:.88rem;color:var(--body);min-height:1.5em;margin:.4rem 0 .7rem}
+.status b{color:var(--strong)}
+.pool{display:flex;flex-wrap:wrap;gap:.45rem;min-height:62px;padding:.75rem;border:1px dashed var(--line-strong);border-radius:var(--radius-sm);background:var(--panel);margin-bottom:.9rem;align-content:flex-start}
+.pool-label{width:100%;font-size:.74rem;font-weight:700;color:var(--muted)}
+.pool.armed{border-color:var(--accent)}
+.pchip{font:600 .82rem var(--main);padding:.42rem .75rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);cursor:pointer;min-height:38px;display:inline-flex;align-items:center;gap:.35rem;touch-action:manipulation;transition:border-color .15s,background .15s,transform .15s}
+.pchip:hover{border-color:var(--accent)}
+.pchip small{font:500 .66rem var(--mono);color:var(--muted)}
+.pchip.app{border-style:dashed}
+.pchip.sel{background:var(--accent);border-color:var(--accent);color:#1a0b06;transform:translateY(-2px)}
+.pchip.sel small{color:#3a1a0c}
+.pchip.ok{border-color:var(--success);background:rgba(61,214,140,.12)}
+.pchip.bad{border-color:var(--danger);background:rgba(255,93,106,.12)}
+.pchip.dragging{opacity:.4}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}
+.bin{border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--panel);padding:.7rem;min-height:120px;cursor:pointer;transition:border-color .15s,background .15s}
+.bin:focus-visible{outline:2px solid var(--accent)}
+.bins.armed .bin{border-style:dashed;border-color:var(--accent)}
+.bins.armed .bin:hover,.bin.over{background:var(--accent-soft)}
+.bin-h{font:700 .82rem var(--main);margin-bottom:.15rem;display:flex;justify-content:space-between;gap:.4rem}
+.bin-d{font-size:.74rem;color:var(--muted);line-height:1.35;margin-bottom:.5rem}
+.bin-items{display:flex;flex-wrap:wrap;gap:.35rem}
+.c-cr{color:var(--creational)}.c-st{color:var(--structural)}.c-bh{color:var(--behavioral)}
+.bin.cr{box-shadow:inset 0 3px 0 var(--creational)}.bin.st{box-shadow:inset 0 3px 0 var(--structural)}.bin.bh{box-shadow:inset 0 3px 0 var(--behavioral)}
+.scope-tag{font:600 .66rem var(--mono);color:var(--muted);padding:.05rem .4rem;border:1px solid var(--line-strong);border-radius:5px;white-space:nowrap}
+.fb{list-style:none;margin:.8rem 0 0!important;display:grid;gap:.4rem}
+.fb li{font-size:.86rem;color:var(--body);padding:.5rem .75rem;border-radius:8px;background:rgba(255,93,106,.07);border-left:3px solid var(--danger);margin:0}
+.fb li.good{background:rgba(61,214,140,.08);border-left-color:var(--success)}
+.fb li b{color:var(--strong)}
+.btn-sm{font:600 .8rem var(--main);padding:.45rem .85rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:40px}
+.btn-sm:hover{border-color:var(--accent);color:var(--accent)}
+.btn-sm.primary{background:var(--accent);border-color:var(--accent);color:#1a0b06}
+.btn-sm:disabled{opacity:.45;cursor:default}
+/* Scenario matchers */
+.scen{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem}
+.scen-meta{display:flex;justify-content:space-between;gap:.6rem;font-size:.76rem;color:var(--muted);margin-bottom:.4rem}
+.scen-text{color:var(--strong);font-size:1rem;line-height:1.55;margin-bottom:.9rem}
+.scen-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.scen-opts.wide{grid-template-columns:repeat(2,minmax(0,1fr))}
+.scen-exp{margin-top:.85rem;display:none}
+.scen-exp .row{font-size:.88rem;color:var(--body);margin-bottom:.4rem}
+.scen-exp .row b{color:var(--strong)}
+.scen-nav{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.9rem}
+.pips{display:flex;gap:5px;flex-wrap:wrap;margin-left:auto}
+.pips span{width:9px;height:9px;border-radius:50%;background:var(--line-strong)}
+.pips span.cur{outline:2px solid var(--accent);outline-offset:1px}
+.pips span.ok{background:var(--success)}.pips span.bad{background:var(--danger)}
+.mini-code{font:.78rem/1.55 var(--mono);white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:.7rem .85rem;color:var(--k-var);margin:-.3rem 0 .9rem}
+/* Catalog builder */
+.cat-lab{display:grid;grid-template-columns:230px minmax(0,1fr);gap:1.1rem}
+.field-list{display:flex;flex-direction:column;gap:.3rem}
+.field-btn{display:flex;align-items:center;gap:.5rem;text-align:left;font:600 .84rem var(--main);padding:.5rem .7rem;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--body);cursor:pointer;min-height:40px}
+.field-btn .fn{font:600 .7rem var(--mono);color:var(--muted);width:1.4rem}
+.field-btn.on{color:var(--strong);border-color:var(--line-strong)}
+.field-btn.on .fn{color:var(--success)}
+.field-btn.cur{border-color:var(--accent);background:var(--accent-soft);color:var(--strong)}
+.field-btn.hot{box-shadow:inset 3px 0 0 var(--accent-2)}
+.entry{background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.2rem 1.3rem;min-height:420px}
+.entry-top{display:flex;justify-content:space-between;align-items:flex-start;gap:.8rem;border-bottom:2px solid var(--line-strong);padding-bottom:.6rem;margin-bottom:.8rem}
+.entry-name{font:800 1.5rem var(--display);letter-spacing:.02em;color:var(--strong);text-transform:uppercase}
+.entry-class{font:600 .74rem var(--mono);color:var(--muted);text-align:right}
+.entry-sec{margin-bottom:.85rem;padding:.55rem .7rem;border-radius:8px;border:1px solid transparent;animation:secIn .35s var(--ease)}
+.entry-sec.cur{border-color:var(--accent);background:var(--accent-soft)}
+.entry-sec h5{font:700 .8rem var(--main);color:var(--accent);margin-bottom:.2rem;letter-spacing:.02em}
+.entry-sec p{font-size:.9rem;color:var(--body);margin:0}
+.entry-sec pre{font:.74rem/1.45 var(--mono);color:var(--k-cls);white-space:pre;overflow-x:auto;margin:.2rem 0 0}
+.entry-ph{font-size:.88rem;color:var(--muted);font-style:italic}
+@keyframes secIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.field-note{margin-top:.8rem;font-size:.86rem;color:var(--body);background:rgba(108,182,255,.08);border-left:3px solid var(--info);padding:.6rem .8rem;border-radius:8px;min-height:3em}
+.field-note b{color:var(--strong)}
+/* Zoo + misc */
+.zoo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.zoo .card{margin:0}
+.zoo h4{font-family:var(--display);color:var(--strong);margin-bottom:.3rem;font-size:1rem}
+.zoo p{font-size:.88rem;margin:0 0 .5rem}
+.zoo .eg{font:.74rem var(--mono);color:var(--muted)}
+.mind{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.mind .card{margin:0}
+.mind h4{font-family:var(--display);color:var(--strong);margin-bottom:.3rem}
+.mind .says{font:.8rem var(--mono);color:var(--accent-2);margin:.4rem 0 0}
+.forces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:.8rem 0}
+.forces .card{margin:0}
+.forces h4{font-size:.9rem;margin-bottom:.35rem}
+.forces ul{margin:0 0 0 1.1rem;color:var(--body);font-size:.9rem}
+.ap-entry td:first-child{white-space:nowrap;font-weight:700;color:var(--strong)}
+@media (max-width:900px){.bins,.zoo,.mind,.forces,.scen-opts,.scen-opts.wide{grid-template-columns:minmax(0,1fr)}.cat-lab{grid-template-columns:minmax(0,1fr)}.field-list{flex-direction:row;flex-wrap:wrap}.field-btn{flex:1 1 140px}}
+@media (max-width:600px){.lab{padding:.9rem}.seg{border-radius:14px}.scen{padding:.9rem}.entry{padding:.9rem;min-height:0}}
+@media (min-width:601px) and (max-width:900px){.bins{grid-template-columns:repeat(2,minmax(0,1fr))}.zoo{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="space"></div>
+<button id="menu" aria-controls="sidebar" aria-expanded="false">☰ Sections</button>
+
+<aside id="sidebar">
+  <div class="sb-head">
+    <a href="index.html" style="display:inline-block;font-size:.8rem;font-weight:600;color:var(--muted);text-decoration:none;margin-bottom:.7rem">← All lessons</a>
+    <div class="sb-kicker">Head First Design Patterns</div>
+    <div class="sb-title">Chapter 13 · Patterns in the Real World</div>
+    <div class="sb-sub">Better Living with Patterns · one lesson, one page</div>
+    <div class="sb-tools">
+      <button class="theme-btn" data-t="dark" aria-pressed="false">Dark</button>
+      <button class="theme-btn" data-t="light" aria-pressed="false">Light</button>
+    </div>
+  </div>
+  <div class="progress">
+    <div class="progress-label"><span>Progress</span><span id="prog-txt">0%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+  </div>
+  <nav id="nav"></nav>
+</aside>
+
+<main id="main">
+  <header class="hero" id="top">
+    <div class="hero-kicker">Head First Design Patterns · Chapter 13</div>
+    <div class="hero-chip">context · problem · solution · forces</div>
+    <h1 class="hero-brand">Better Living <span>with Patterns</span></h1>
+    <p class="hero-lead">You know a dozen patterns by now. This chapter is about using them out in the world: what a pattern actually is, how catalogs describe them, how they are grouped, when to reach for one and when to leave it out, and how to recognize the bad solutions that keep coming back.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#s1">Start learning</a>
+      <a class="btn btn-ghost" href="#s6">Try the pattern sorter</a>
+    </div>
+    <div class="hero-stats">
+      <div><b>23</b><span>patterns in the original Gang of Four catalog</span></div>
+      <div><b>3</b><span>purposes: creational, structural, behavioral</span></div>
+      <div><b>2</b><span>scopes: class patterns and object patterns</span></div>
+      <div><b>3</b><span>real uses before a candidate counts as a pattern</span></div>
+    </div>
+  </header>
+
+  <div class="wrap">
+
+  <!-- S1 INTRO -->
+  <section class="guide-section" id="s1">
+    <div class="section-eyebrow">Section 1 · Leaving Objectville</div>
+    <h2 class="section-title">From the classroom to the real world</h2>
+    <div class="section-rule"></div>
+    <p>Every chapter so far followed the same rhythm: a messy design, a principle, a pattern that cleans it up. Real projects are less tidy. Requirements are vague, teams argue about names, and a pattern that fit a textbook example perfectly needs bending before it fits your code. This last main chapter steps back from individual patterns and gives you a field guide for working with patterns in general.</p>
+    <div class="flow">
+      <div class="flow-step"><span class="n">1</span><b>Define it</b><span>What makes something a pattern, and why "a solution to a problem in a context" is only the start.</span></div>
+      <div class="flow-step"><span class="n">2</span><b>Look it up</b><span>How catalogs describe patterns, and how to read an entry when you are choosing or implementing one.</span></div>
+      <div class="flow-step"><span class="n">3</span><b>Organize it</b><span>Creational, structural and behavioral; class and object. What the categories are good for.</span></div>
+      <div class="flow-step"><span class="n">4</span><b>Use it well</b><span>Keep it simple, add patterns for real change, refactor toward them and remove them when they stop paying.</span></div>
+      <div class="flow-step"><span class="n">5</span><b>Avoid the traps</b><span>Anti-patterns: the attractive bad solutions, like the Golden Hammer, that teams fall into again and again.</span></div>
+    </div>
+    <div class="callout info"><b>No new pattern this time.</b> Instead of one pattern definition block, the highlighted section below defines the idea of a pattern itself. The labs use every pattern from the book, including the nine short ones from the appendix (Bridge, Builder, Chain of Responsibility, Flyweight, Interpreter, Mediator, Memento, Prototype and Visitor). Those are marked with a dashed outline.</div>
+  </section>
+
+  <!-- PATTERN SECTION: WHAT IS A PATTERN -->
+  <section class="pattern-section" id="p-def">
+    <div class="pattern-header">
+      <div class="pattern-icon">Dp</div>
+      <div>
+        <div class="pattern-number">The idea behind every chapter · Chapter 13</div>
+        <h2 class="pattern-name">What Is a Design Pattern?</h2>
+        <div class="pattern-tagline">A named, reusable solution to a problem that keeps coming up in a particular kind of situation.</div>
+        <div style="margin-top:.55rem">
+          <span class="chip badge-int">Foundational</span><span class="chip badge-bh">Applies to all 23</span><span class="chip badge-ch">Context · Problem · Solution</span>
+        </div>
+      </div>
+    </div>
+    <div class="pattern-body">
+      <div class="pattern-step">
+        <div class="step-label">① The Definition</div>
+        <div class="analogy"><strong>A well-worn hiking route.</strong> Hikers who reach a particular valley (the context) all want the same thing: get over the ridge before dark without running out of water (the problem, with its goal and limits). Over the years a route has emerged that balances distance, slope and water sources (the solution). It has a name, people describe it to each other, and you still adapt it to the weather on the day.</div>
+        <div class="definition">A Pattern is a solution to a problem in a context.</div>
+        <p>That sentence is the definition you will hear most often. It is short enough to remember and, on its own, too vague to be much use. The rest of this section unpacks each word and then adds the pieces the short version leaves out.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">② Context, Problem, Solution</div>
+        <div class="flow">
+          <div class="flow-step"><span class="n">Context</span><b>Where you are</b><span>The situation in which the pattern applies. It must be a situation that <em>recurs</em>, not a one-off accident.</span><div class="role">Iterator: you hold a collection of objects</div></div>
+          <div class="flow-step"><span class="n">Problem</span><b>What you want, and what limits you</b><span>The goal you are trying to reach in that context, together with the constraints that make it hard.</span><div class="role">Iterator: walk every item without exposing how the collection stores them</div></div>
+          <div class="flow-step"><span class="n">Solution</span><b>A general design</b><span>A design anyone can apply that reaches the goal while respecting the constraints.</span><div class="role">Iterator: move the traversal into its own object</div></div>
+        </div>
+        <p>You can apply the same lens to every pattern you have met. Try reading each row as one sentence: "when you are in <em>this context</em> and need <em>this</em>, do <em>that</em>."</p>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th>Pattern</th><th>Context</th><th>Problem (goal + constraint)</th><th>Solution</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Strategy</strong></td><td>A class has a behavior that comes in several variants</td><td>Switch variants without editing or subclassing the class</td><td>Put each variant behind an interface and compose the class with one</td></tr>
+            <tr><td><strong>Observer</strong></td><td>One object's data is shown or used by several others</td><td>Keep them all up to date without the source knowing their concrete types</td><td>Dependents register with the subject, which notifies them through a common interface</td></tr>
+            <tr><td><strong>Facade</strong></td><td>A subsystem with many classes and calls</td><td>Let most clients do common tasks easily without hiding the subsystem from experts</td><td>Add one class with a few high-level methods that drive the subsystem</td></tr>
+            <tr><td><strong>State</strong></td><td>An object behaves differently depending on its mode</td><td>Avoid repeated conditionals on a status field as modes are added</td><td>One class per state; the object delegates to the current one</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">③ Forces: Goals vs Constraints</div>
+        <p>Pattern authors have a name for the goal and constraints that make up a problem: <strong>forces</strong>. The word is a reminder that they pull in different directions. A useful pattern is one whose solution <em>balances</em> its forces: it reaches the goal without breaking the constraints. A solution that ignores a force is not wrong, but it is not the pattern either.</p>
+        <div class="forces">
+          <div class="card"><h4 class="c-bh">Goals pushing one way (Iterator)</h4><ul><li>Visit every element of the collection</li><li>Use the same loop for different kinds of collection</li><li>Support more than one traversal at a time</li></ul></div>
+          <div class="card"><h4 style="color:var(--danger)">Constraints pushing back</h4><ul><li>The collection's internal storage must stay private</li><li>The collection class should not take on traversal logic as well as storage</li><li>Clients should not depend on arrays, lists or maps specifically</li></ul></div>
+        </div>
+        <p>Moving traversal into a separate iterator object satisfies both columns at once. That is what "resolving the forces" means.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">④ Why the Short Definition Isn't Enough</div>
+        <p>Here is something that technically fits "solution to a problem in a context" and is still not a pattern. <em>Context:</em> the build server's disk fills up every Friday night. <em>Problem:</em> builds must run on Saturday. <em>Solution:</em> someone logs in late on Friday and deletes the temp folder by hand. It has all three parts. It even works. What is missing?</p>
+        <ul class="checklist">
+          <li><b>It does not generalize.</b> It fixes one server on one schedule. A pattern is a design you can carry to a new system and adapt.</li>
+          <li><b>It does not balance the forces.</b> It reaches the goal by ignoring a constraint (people's time) instead of resolving it.</li>
+          <li><b>Nobody else could apply it from a description.</b> A pattern is written so another developer can apply it to their own, different problem.</li>
+          <li><b>It has no name.</b> Without a name it cannot become part of a shared vocabulary, and you cannot say "let's use it here".</li>
+          <li><b>It has not been proven elsewhere.</b> Patterns are discovered from solutions that have worked repeatedly (Section 4 calls this the rule of three).</li>
+        </ul>
+        <div class="callout info"><b>Practical advice:</b> when someone says "a pattern is a solution to a problem in a context", agree; they mean the right thing. Just keep in mind that a real pattern also has a name, recurs, resolves its forces, can be taught, and comes with documented consequences. Catalogs exist to capture all of that.</div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑤ Can I Change a Pattern?</div>
+        <p>Yes. Patterns are guidelines, in the same spirit as the design principles, not laws. Many real-world uses, including several you saw in this book (the Java iterator with its optional <code>remove()</code>, Swing's take on Composite, the many flavors of factory), differ from the textbook diagram. When you adapt a pattern, write down <em>how</em> yours differs from the classic form, in a comment or design note. Other developers will recognize the pattern immediately and will not be surprised by your change.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑥ Quick Quiz</div>
+        <div id="quickQuiz"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S2 CATALOGS -->
+  <section class="guide-section" id="s2" style="margin-top:3.5rem">
+    <div class="section-eyebrow">Section 2 · Patterns catalogs</div>
+    <h2 class="section-title">Anatomy of a catalog entry</h2>
+    <div class="section-rule"></div>
+    <p>A <strong>patterns catalog</strong> is a collection of patterns, each described in detail using the same template, along with how the patterns relate to each other. The first and most famous is <em>Design Patterns: Elements of Reusable Object-Oriented Software</em> (1995) by Gamma, Helm, Johnson and Vlissides, which lays out 23 fundamental patterns. Many more catalogs followed for specific areas, such as enterprise applications, concurrent and distributed systems, and cloud architecture.</p>
+    <p>The template is what makes a catalog useful. Because every entry has the same sections in the same order, you know where to look for "when should I use this?" or "what will it cost me?" without reading the whole thing.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Section</th><th>What it tells you</th><th>You read it when…</th></tr></thead>
+      <tbody id="fieldTable"></tbody>
+    </table></div>
+    <h3>How an experienced developer uses a catalog</h3>
+    <p>A catalog is not something you search blindly each time you have a problem. The most effective approach is to know the patterns roughly in advance, then use the catalog to confirm and to implement.</p>
+    <div class="flow">
+      <div class="flow-step"><span class="n">1</span><b>Know them first</b><span>Read through the patterns and how they relate before you need them, so a candidate comes to mind.</span></div>
+      <div class="flow-step"><span class="n">2</span><b>Confirm the fit</b><span>Check Intent, Motivation and Applicability against your situation.</span></div>
+      <div class="flow-step"><span class="n">3</span><b>Check the cost</b><span>Read Consequences for side effects you might not be able to live with.</span></div>
+      <div class="flow-step"><span class="n">4</span><b>Map the design</b><span>Use Structure and Participants to decide which of your classes plays which role, adjusting as needed.</span></div>
+      <div class="flow-step"><span class="n">5</span><b>Build it</b><span>Read Implementation and Sample Code for techniques and pitfalls.</span></div>
+    </div>
+  </section>
+
+  <!-- S3 CATALOG LAB -->
+  <section class="guide-section" id="s3">
+    <div class="section-eyebrow">Section 3 · Lab</div>
+    <h2 class="section-title">Catalog-entry builder</h2>
+    <div class="section-rule"></div>
+    <p>Pick a pattern you already know and build its catalog entry one section at a time. Click any section on the left, or use <strong>Add next section</strong>. The note under the entry explains what that section is for. Use the reading-order buttons to see which sections matter most when you are <em>choosing</em> a pattern versus <em>implementing</em> one.</p>
+    <div class="lab">
+      <div class="lab-head">
+        <div class="lab-row" style="margin:0">
+          <label for="catPick">Pattern</label>
+          <select class="lab-select" id="catPick"></select>
+        </div>
+        <div class="seg" role="group" aria-label="Reading order">
+          <button data-ro="none" aria-pressed="true">All sections</button>
+          <button data-ro="choose" aria-pressed="false">Choosing</button>
+          <button data-ro="build" aria-pressed="false">Implementing</button>
+        </div>
+      </div>
+      <div class="cat-lab">
+        <div>
+          <div class="field-list" id="fieldList"></div>
+          <div class="lab-tools">
+            <button id="catNext">Add next section</button>
+            <button id="catAll">Show whole entry</button>
+            <button id="catClear">Clear</button>
+          </div>
+        </div>
+        <div>
+          <div class="entry" id="entry" aria-live="polite"></div>
+          <div class="field-note" id="fieldNote"></div>
+        </div>
+      </div>
+    </div>
+    <div class="callout success"><b>Notice the last section.</b> "Related patterns" is where a catalog tells you that State and Strategy share a diagram, or that Decorator and Proxy both wrap an object. Those comparisons are often the quickest way to understand a pattern.</div>
+  </section>
+
+  <!-- S4 WRITING PATTERNS -->
+  <section class="guide-section" id="s4">
+    <div class="section-eyebrow">Section 4 · Discovering patterns</div>
+    <h2 class="section-title">So you want to write your own pattern</h2>
+    <div class="section-rule"></div>
+    <p>Patterns are not invented in a meeting; they are <em>discovered</em> in working systems. Anyone can find one, but most "new" designs turn out to be variations of patterns that already exist. If you think you have found one, here is the path the pattern community expects.</p>
+    <div class="flow">
+      <div class="flow-step"><span class="n">1</span><b>Know what exists</b><span>Study the existing patterns well. You need to be able to tell a genuinely new design from a variant of an old one.</span></div>
+      <div class="flow-step"><span class="n">2</span><b>Reflect on experience</b><span>Look back over problems you have solved for designs that keep recurring. Be honest about whether the idea is general or too narrow.</span></div>
+      <div class="flow-step"><span class="n">3</span><b>Write it down</b><span>Use an existing template (such as the GoF sections) so readers recognize the format and can apply it.</span></div>
+      <div class="flow-step"><span class="n">4</span><b>Get feedback, refine</b><span>Have others try it and review it. Treat the description as a work in progress that improves with each round.</span></div>
+    </div>
+    <div class="definition" style="font-size:1.15rem">The rule of three: a candidate only counts as a pattern once it has been applied successfully in three real-world solutions.</div>
+    <p>The rule of three is a guard against wishful thinking. One success might be luck; two might be the same team repeating itself. Three independent uses suggest the design really does solve a recurring problem. It is also a good reason to share early: other people's projects are where those uses come from.</p>
+    <div class="callout warning"><b>Do not confuse two rules of three.</b> There is also a refactoring rule of thumb with the same name: wait until you have written similar code three times before extracting an abstraction. Both say the same thing in spirit: generalize from evidence, not from a single case.</div>
+  </section>
+
+  <!-- S5 ORGANIZING -->
+  <section class="guide-section" id="s5">
+    <div class="section-eyebrow">Section 5 · Organizing patterns</div>
+    <h2 class="section-title">Creational, structural, behavioral; class and object</h2>
+    <div class="section-rule"></div>
+    <p>As the number of patterns grows, grouping them helps in three ways: you can talk about a group ("we need some kind of creational pattern here") before you know the exact member, you can compare patterns inside a group, and you can narrow your search. A grocery store works the same way: you do not know which cereal you want, but you know which aisle to walk down.</p>
+    <h3>First axis: purpose</h3>
+    <div class="grid-3">
+      <div class="card"><h4 class="c-cr" style="font-family:var(--display);margin-bottom:.3rem">Creational</h4><p style="margin:0">About <strong>making objects</strong>. They decouple a client from the concrete classes it needs to instantiate.</p><p class="lab-note">Factory Method, Abstract Factory, Singleton…</p></div>
+      <div class="card"><h4 class="c-st" style="font-family:var(--display);margin-bottom:.3rem">Structural</h4><p style="margin:0">About <strong>composing</strong> classes or objects into larger structures, often to add or change what a structure can do.</p><p class="lab-note">Adapter, Decorator, Composite…</p></div>
+      <div class="card"><h4 class="c-bh" style="font-family:var(--display);margin-bottom:.3rem">Behavioral</h4><p style="margin:0">About how classes and objects <strong>interact</strong> and how responsibility is divided among them.</p><p class="lab-note">Observer, Strategy, Command…</p></div>
+    </div>
+    <h3>Second axis: scope</h3>
+    <div class="grid-2">
+      <div class="card"><h4 style="font-family:var(--display);color:var(--strong);margin-bottom:.3rem">Class patterns</h4><p style="margin:0">Describe relationships between classes defined through <strong>inheritance</strong>. They are fixed at compile time. There are only a handful: Factory Method, Template Method, Interpreter and the class form of Adapter.</p></div>
+      <div class="card"><h4 style="font-family:var(--display);color:var(--strong);margin-bottom:.3rem">Object patterns</h4><p style="margin:0">Describe relationships between objects, mostly through <strong>composition</strong>. They are set up at runtime, so they are more dynamic and flexible. Most patterns are object patterns, which fits "favor composition over inheritance".</p></div>
+    </div>
+    <h3>Common confusions</h3>
+    <div class="grid-2">
+      <div class="card"><h4 style="color:var(--strong);margin-bottom:.4rem">"Decorator adds behavior, so isn't it behavioral?"</h4><p style="margin:0">Its <em>intent</em> is structural: it gets new functionality by wrapping one object inside another and composing them at runtime. Behavioral patterns are about how objects communicate and share work. When a pattern seems to fit two categories, ask what it is mainly <em>for</em>.</p></div>
+      <div class="card"><h4 style="color:var(--strong);margin-bottom:.4rem">"Why three categories and not five?"</h4><p style="margin:0">Three is simply a convenient split that stuck. Other schemes add groups such as "decoupling patterns", and you are free to invent your own if it helps you remember. The categories are a thinking aid; knowing the patterns and their relationships matters more.</p></div>
+      <div class="card"><h4 style="color:var(--strong);margin-bottom:.4rem">"Adapter appears in both scopes"</h4><p style="margin:0">The original catalog describes a class adapter (inherit from both target and adaptee) and an object adapter (compose the adaptee). Java has no multiple inheritance of classes, so Chapter 7 used the object form. The sorter accepts either scope for Adapter.</p></div>
+      <div class="card"><h4 style="color:var(--strong);margin-bottom:.4rem">"Abstract Factory uses factory methods, so is it a class pattern?"</h4><p style="margin:0">No. A client is <em>composed with</em> a factory object chosen at runtime, which makes it an object pattern. Factory Method relies on a subclass overriding a method, which makes it a class pattern.</p></div>
+    </div>
+  </section>
+
+  <!-- S6 SORTER LAB -->
+  <section class="guide-section" id="s6">
+    <div class="section-eyebrow">Section 6 · Lab</div>
+    <h2 class="section-title">Pattern sorter</h2>
+    <div class="section-rule"></div>
+    <p>Sort every pattern into its category. <strong>Tap a pattern, then tap a box</strong> to place it (on a desktop you can also drag). Tap a placed pattern to pick it up again, or tap the pool to send it back. Start with purpose only, then switch on scope for the full Gang of Four grid. Dashed chips are the appendix patterns.</p>
+    <div class="lab">
+      <div class="lab-head">
+        <div class="seg" role="group" aria-label="Sorting mode">
+          <button data-mode="p" aria-pressed="true">Purpose (3 boxes)</button>
+          <button data-mode="ps" aria-pressed="false">Purpose + scope (6 boxes)</button>
+        </div>
+        <div class="seg" role="group" aria-label="Which patterns">
+          <button data-set="main" aria-pressed="false">Book chapters (14)</button>
+          <button data-set="all" aria-pressed="true">All 23</button>
+        </div>
+      </div>
+      <div class="status" id="sortStatus" aria-live="polite"></div>
+      <div class="pool" id="pool" role="button" tabindex="0" aria-label="Unplaced patterns. Activate to return the selected pattern here."></div>
+      <div class="bins" id="bins"></div>
+      <div class="lab-tools">
+        <button class="primary" id="sortCheck">Check answers</button>
+        <button id="sortShow">Show answers</button>
+        <button id="sortShuffle">Shuffle</button>
+        <button id="sortReset">Reset</button>
+      </div>
+      <ul class="fb" id="sortFb"></ul>
+    </div>
+  </section>
+
+  <!-- S7 THINKING -->
+  <section class="guide-section" id="s7">
+    <div class="section-eyebrow">Section 7 · Thinking in patterns</div>
+    <h2 class="section-title">When to use a pattern, and when not to</h2>
+    <div class="section-rule"></div>
+    <p>Definitions, catalogs and categories are useful, but they will not make you better at design on their own. Thinking in patterns means looking at a design and seeing where a pattern fits naturally, and also where it does not. These are the habits that get you there.</p>
+    <h3>Keep it simple</h3>
+    <p>Aim for the simplest design that does the job, not "which pattern can I use here?" Using no pattern is not a sign of an unsophisticated developer; colleagues will thank you for code they can read in one pass. Sometimes, though, the simplest <em>flexible</em> design is a pattern. That is when you use one.</p>
+    <h3>Patterns are not a magic bullet</h3>
+    <p>Patterns are general solutions that many developers have tested, which is reassuring. But you cannot drop one in and walk away. Every pattern changes the shape of the code around it, adds classes or indirection, and has consequences you have to think through for the rest of your design.</p>
+    <h3>You know you need a pattern when…</h3>
+    <div class="flow">
+      <div class="flow-step"><span class="n">1</span><b>Simple first</b><span>Try the plainest solution. If it is good enough, stop.</span></div>
+      <div class="flow-step"><span class="n">2</span><b>Name the forces</b><span>If it is not, write down the goal and the constraints the solution must live with.</span></div>
+      <div class="flow-step"><span class="n">3</span><b>Find candidates</b><span>Match them to patterns you know, or survey Intent and Applicability in a catalog.</span></div>
+      <div class="flow-step"><span class="n">4</span><b>Check consequences</b><span>Make sure the costs are acceptable and look at the effect on the rest of the design.</span></div>
+      <div class="flow-step"><span class="n">5</span><b>Apply and adapt</b><span>Fit it to your code, and note where you departed from the classic form.</span></div>
+    </div>
+    <div class="callout info"><b>The one exception to "simple first":</b> when you <em>know</em> part of the system is going to vary, a pattern can be worth it even if something simpler works today. Identifying what varies is exactly how most of this book's patterns started. The key word is <em>know</em>: plan for practical change you can point to, not hypothetical change that might happen one day.</div>
+    <h3>Refactoring time is pattern time</h3>
+    <p>Design is not the only moment to introduce a pattern. <strong>Refactoring</strong>, improving the structure of code without changing what it does, is often a better one, because by then the code shows you where it hurts. Some common signals:</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>What you notice in the code</th><th>Pattern worth considering</th></tr></thead>
+      <tbody>
+        <tr><td>The same <code>if/else</code> on a status field in many methods</td><td><strong>State</strong> (Chapter 10)</td></tr>
+        <tr><td><code>new ConcreteThing()</code> scattered everywhere, with a switch to pick the class</td><td><strong>Factory Method</strong> or a simple factory (Chapter 4)</td></tr>
+        <tr><td>A switch that picks one of several algorithms</td><td><strong>Strategy</strong> (Chapter 1)</td></tr>
+        <tr><td>Two classes with the same steps in the same order and small differences</td><td><strong>Template Method</strong> (Chapter 8)</td></tr>
+        <tr><td>One object calling update methods on a fixed list of other objects</td><td><strong>Observer</strong> (Chapter 2)</td></tr>
+        <tr><td>Subclasses for every combination of optional features</td><td><strong>Decorator</strong> (Chapter 3)</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Take out what you don't need</h3>
+    <p>People rarely talk about <em>removing</em> a pattern, but it is a normal part of design. If the flexibility a pattern was added for never materialized, and the system would be simpler without it, take it out. A Strategy interface with exactly one implementation five years later is just an extra hop.</p>
+    <div class="compare">
+      <div class="bad"><h4>Pattern added for change that never came</h4><div class="code-wrap"><div class="code-block" data-code="overBuilt" data-lang="java"></div></div></div>
+      <div class="good"><h4>The same behavior, simply</h4><div class="code-wrap"><div class="code-block" data-code="simple" data-lang="java"></div></div></div>
+    </div>
+    <div class="callout warning"><b>If you don't need it now, don't build it now.</b> Patterns make it tempting to design for change from every direction. Each unneeded pattern adds classes, indirection and things for the next reader to understand, for a benefit you may never collect.</div>
+    <h3>Three stages of a pattern mind</h3>
+    <p>Most developers go through roughly the same stages as they learn patterns:</p>
+    <div class="mind">
+      <div class="card"><h4>Beginner</h4><p style="margin:0">Uses patterns everywhere and assumes more patterns means a better design. This is fine: it is how you get practice. The lesson still to learn is that a pattern should earn its place.</p><p class="says">"I need a pattern for this login form."</p></div>
+      <div class="card"><h4>Intermediate</h4><p style="margin:0">Starts to see where patterns are needed and where they are not. Still sometimes forces the wrong pattern onto a problem, but learns from it.</p><p class="says">"Maybe a Singleton isn't right here."</p></div>
+      <div class="card"><h4>Experienced</h4><p style="margin:0">Looks for the simplest solution and lets patterns appear where they fit naturally, adapting them as needed. Sees how related patterns differ, and stays curious like a beginner.</p><p class="says">"This is a natural place for Decorator."</p></div>
+    </div>
+  </section>
+
+  <!-- S8 MATCHER LAB -->
+  <section class="guide-section" id="s8">
+    <div class="section-eyebrow">Section 8 · Lab</div>
+    <h2 class="section-title">Which pattern fits?</h2>
+    <div class="section-rule"></div>
+    <p>Each card describes a real-world situation. Pick the pattern whose <em>intent</em> matches best. After you answer you get the reasoning, plus a note on the tempting wrong choice. Watch out: one of the cards does not need a pattern at all.</p>
+    <div class="lab">
+      <div class="scen" id="matchCard"></div>
+      <div class="scen-nav">
+        <button class="btn-sm" id="matchPrev">← Back</button>
+        <button class="btn-sm primary" id="matchNext">Next →</button>
+        <button class="btn-sm" id="matchReset">Start over</button>
+        <div class="pips" id="matchPips"></div>
+      </div>
+      <div class="status" id="matchScore" style="margin-top:.7rem"></div>
+    </div>
+  </section>
+
+  <!-- S9 VOCABULARY -->
+  <section class="guide-section" id="s9">
+    <div class="section-eyebrow">Section 9 · The human side</div>
+    <h2 class="section-title">The power of a shared vocabulary</h2>
+    <div class="section-rule"></div>
+    <p>It is easy to think of patterns only as code structures, but one of their biggest benefits is social. A pattern name packs a whole design, with its roles, trade-offs and variations, into one or two words. When everyone on a team knows the names, design conversations get shorter and more precise.</p>
+    <div class="compare">
+      <div class="bad"><h4>Without the vocabulary</h4><div class="card" style="margin:0"><p style="margin:0">"So the price feed keeps a list of things that want to hear about price changes, and anything can add itself to that list or take itself off later, and when a new price comes in it loops over the list and calls a method on each one, and the feed doesn't know what the things actually are as long as they have that method…"</p></div></div>
+      <div class="good"><h4>With it</h4><div class="card" style="margin:0"><p style="margin:0">"The price feed is a <strong>Subject</strong>; the widgets are <strong>Observers</strong>."</p><p class="lab-note" style="margin-top:.6rem">Shorter, complete, and it brings the known consequences along: loose coupling, no guaranteed notification order, take care with memory leaks from forgotten listeners.</p></div></div>
+    </div>
+    <h3>Five places to use it</h3>
+    <ul class="checklist">
+      <li><b>Design meetings.</b> Talking in patterns and principles keeps the discussion at the design level for longer, before it sinks into implementation details.</li>
+      <li><b>Conversations with other developers.</b> Using the names spreads them; others pick up patterns from you, and the team's shared language grows.</li>
+      <li><b>Architecture documentation.</b> "Payments are processed by a Chain of Responsibility of validators" replaces a page of prose.</li>
+      <li><b>Code comments and names.</b> Name classes and methods so the pattern shows through (<code>ReportExporterFactory</code>, <code>LoggingDecorator</code>), and say so in a comment when it is not obvious.</li>
+      <li><b>Interested groups.</b> Give a lunch-time talk or a session at a local meetup. Explaining patterns is also one of the best ways to learn them.</li>
+    </ul>
+    <div class="code-wrap"><button class="copy-btn" data-copy="naming">Copy</button><div class="code-title">Names and comments that reveal the pattern</div><div class="code-block" data-code="naming" data-lang="java"></div></div>
+  </section>
+
+  <!-- S10 GoF -->
+  <section class="guide-section" id="s10">
+    <div class="section-eyebrow">Section 10 · Where patterns came from</div>
+    <h2 class="section-title">The Gang of Four and the pattern community</h2>
+    <div class="section-rule"></div>
+    <p><strong>The Gang of Four</strong> (GoF) are Erich Gamma, Richard Helm, Ralph Johnson and John Vlissides, the authors of the 1995 <em>Design Patterns</em> book. Their catalog of 23 patterns started the software patterns movement and is the basis for the patterns in this book. Nobody is quite sure where the nickname came from; it simply stuck. John Vlissides died in 2005.</p>
+    <p>The idea itself is older and comes from building, not software. <strong>Christopher Alexander</strong>, an architect and professor at Berkeley, wrote <em>A Pattern Language</em> and <em>The Timeless Way of Building</em> about recurring solutions for houses, streets and towns that people enjoy living in. Software developers noticed how well the approach carried over to flexible, maintainable programs.</p>
+    <div class="grid-2">
+      <div class="card"><h4 style="color:var(--strong);margin-bottom:.4rem">Beyond the four</h4><p style="margin:0">Many others shaped the field, including Ward Cunningham, Kent Beck, Jim Coplien, Grady Booch, Richard Gabriel, Doug Lea and Doug Schmidt. Today there are far more patterns than in the GoF book.</p></div>
+      <div class="card"><h4 style="color:var(--strong);margin-bottom:.4rem">The community</h4><p style="margin:0">The Portland Pattern Repository, Ward Cunningham's original wiki, hosts years of pattern discussion. The Hillside Group supports pattern writing and runs the Pattern Languages of Programs (PLoP) conferences, where candidate patterns are workshopped.</p></div>
+    </div>
+    <h3>Advice in the spirit of the GoF</h3>
+    <ul class="checklist">
+      <li>Patterns are tools, not rules. Tweak and adapt them to your problem.</li>
+      <li>Aim for practical extensibility: be flexible in the ways that actually matter, not in every imaginable direction.</li>
+      <li>Go for simplicity. If a solution without a pattern is simpler, use it.</li>
+      <li>The 23 are a starting point. Keep learning the patterns that have been documented since.</li>
+    </ul>
+  </section>
+
+  <!-- S11 ZOO -->
+  <section class="guide-section" id="s11">
+    <div class="section-eyebrow">Section 11 · Other kinds of patterns</div>
+    <h2 class="section-title">The patterns zoo</h2>
+    <div class="section-rule"></div>
+    <p>The pattern idea works anywhere problems recur in similar situations. Object-oriented design patterns are just one species. Here are the others you are most likely to run into.</p>
+    <div class="zoo">
+      <div class="card"><h4>Architectural (buildings)</h4><p>The original patterns: how to shape rooms, buildings and towns so they work well for the people in them. Alexander's work lives here.</p><div class="eg">e.g. light on two sides of every room</div></div>
+      <div class="card"><h4>Application / system architecture</h4><p>Patterns for the overall structure of a software system: how it is split into tiers, services and components.</p><div class="eg">e.g. layered, client-server, MVC, microservices</div></div>
+      <div class="card"><h4>Domain-specific</h4><p>Patterns for problems that only arise in a particular field, such as enterprise systems, concurrency or real-time software.</p><div class="eg">e.g. Repository, Unit of Work, Thread Pool, Producer-Consumer</div></div>
+      <div class="card"><h4>Business process</h4><p>Describe how businesses, customers and data interact, and how to make and communicate decisions well.</p><div class="eg">e.g. approval workflows, escalation paths</div></div>
+      <div class="card"><h4>Organizational</h4><p>Describe the structures and habits of human organizations, mostly teams that build and support software.</p><div class="eg">e.g. code ownership, a dedicated architect role</div></div>
+      <div class="card"><h4>User interface</h4><p>Address how to design interactive software that people can use: games, GUIs, web and mobile apps.</p><div class="eg">e.g. undo, wizard, breadcrumbs, progressive disclosure</div></div>
+    </div>
+    <div class="callout info"><b>MVC, which you met in Chapter 12,</b> is often described as an application-level pattern even though it is built from design patterns (Observer, Strategy and Composite). Patterns at one level are frequently assembled from patterns at the level below.</div>
+  </section>
+
+  <!-- S12 ANTI-PATTERNS -->
+  <section class="guide-section" id="s12">
+    <div class="section-eyebrow">Section 12 · The dark side</div>
+    <h2 class="section-title">Anti-patterns</h2>
+    <div class="section-rule"></div>
+    <p>If a pattern takes you from a recurring problem to a good solution, an <strong>anti-pattern</strong> documents the route from a recurring problem to a <em>bad</em> one. Why write down bad solutions? Because the ones that recur are the ones that look good at first. Naming them helps other developers recognize the trap before they step into it.</p>
+    <div class="flow">
+      <div class="flow-step"><span class="n">1</span><b>Why it is tempting</b><span>Nobody picks a bad solution on purpose. An anti-pattern explains what makes it attractive up front.</span></div>
+      <div class="flow-step"><span class="n">2</span><b>Why it hurts later</b><span>It describes how the solution causes trouble down the road, so you can see the long-term cost.</span></div>
+      <div class="flow-step"><span class="n">3</span><b>Where to go instead</b><span>It points to better solutions or patterns, so it is a signpost and not just a warning.</span></div>
+    </div>
+    <h3>Example entry: Golden Hammer</h3>
+    <p>"If all you have is a hammer, everything looks like a nail." Here is the anti-pattern written up with the same kind of template as a design pattern, in our own words:</p>
+    <div class="scroll"><table class="ap-entry">
+      <tbody>
+        <tr><td>Name</td><td>Golden Hammer. Like any pattern, it needs a name to become shared vocabulary.</td></tr>
+        <tr><td>Problem</td><td>A team must pick technologies for new work and believes one familiar technology should dominate everything.</td></tr>
+        <tr><td>Context</td><td>The new system or feature does not suit the tools the team already knows well.</td></tr>
+        <tr><td>Forces</td><td>The team is invested in what it knows; it is unfamiliar with alternatives; new tools feel risky; estimates are easier with familiar tools.</td></tr>
+        <tr><td>Supposed solution</td><td>Use the familiar technology anyway, everywhere, including places it clearly does not fit.</td></tr>
+        <tr><td>Refactored solution</td><td>Broaden the team's knowledge through training, study groups and small experiments, so it can choose the right tool for each job.</td></tr>
+        <tr><td>Examples</td><td>Forcing a relational database to act as a message queue; writing every service in one framework because it is the house standard; and, in our world, using one favorite design pattern for every problem.</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Other anti-patterns worth knowing</h3>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Anti-pattern</th><th>Looks like</th><th>Better direction</th></tr></thead>
+      <tbody id="apTable"></tbody>
+    </table></div>
+    <div class="callout danger"><b>Patterns can become anti-patterns.</b> Singleton used as a convenient global variable, or a stack of patterns added "for flexibility" that nobody needs, are among the most common anti-patterns in object-oriented code. The pattern is fine; the reason for using it is not.</div>
+  </section>
+
+  <!-- S13 ANTI-PATTERN LAB -->
+  <section class="guide-section" id="s13">
+    <div class="section-eyebrow">Section 13 · Lab</div>
+    <h2 class="section-title">Anti-pattern spotter</h2>
+    <div class="section-rule"></div>
+    <p>Read each situation and name the anti-pattern. Some come with a code snippet. One of them is actually a healthy design, so "no anti-pattern" is a real option. After answering you see why the bad solution was tempting, why it hurts, and a refactored solution, the same three parts a written anti-pattern has.</p>
+    <div class="lab">
+      <div class="scen" id="apCard"></div>
+      <div class="scen-nav">
+        <button class="btn-sm" id="apPrev">← Back</button>
+        <button class="btn-sm primary" id="apNext">Next →</button>
+        <button class="btn-sm" id="apReset">Start over</button>
+        <div class="pips" id="apPips"></div>
+      </div>
+      <div class="status" id="apScore" style="margin-top:.7rem"></div>
+    </div>
+  </section>
+
+  <!-- S14 WRAP -->
+  <section class="guide-section" id="s14">
+    <div class="section-eyebrow">Section 14 · Tools for your design toolbox</div>
+    <h2 class="section-title">Bullet points</h2>
+    <div class="section-rule"></div>
+    <ul class="bullets" id="bullets"></ul>
+    <h3>Your finished toolbox</h3>
+    <div class="toolbox">
+      <div class="card"><h4>OO principles</h4><ul><li>Encapsulate what varies</li><li>Favor composition over inheritance</li><li>Program to interfaces, not implementations</li><li>Strive for loosely coupled designs</li><li>Open for extension, closed for modification</li><li>Depend on abstractions</li><li>Only talk to your friends</li><li>Don't call us, we'll call you</li><li>One reason to change</li></ul></div>
+      <div class="card"><h4>Patterns you can now name</h4><ul><li>Strategy, Observer, Decorator</li><li>Factory Method, Abstract Factory, Singleton</li><li>Command, Adapter, Facade</li><li>Template Method, Iterator, Composite</li><li>State, Proxy, compound patterns (MVC)</li><li>Plus nine more from the appendix</li></ul></div>
+      <div class="card"><h4>New from this chapter</h4><ul><li>Pattern = solution to a problem in a context</li><li>Forces: goals and constraints</li><li>Catalog templates</li><li>Rule of three</li><li>Purpose and scope categories</li><li>Anti-patterns</li></ul></div>
+    </div>
+  </section>
+
+  <!-- S15 QUIZ -->
+  <section class="guide-section" id="s15">
+    <div class="section-eyebrow">Section 15 · Practice</div>
+    <h2 class="section-title">Chapter quiz</h2>
+    <div class="section-rule"></div>
+    <p>Ten questions covering the whole chapter. Your score updates as you answer.</p>
+    <div id="masterQuiz"></div>
+    <div class="quiz-score" id="score">Score: 0 / 10</div>
+    <footer>Study notes for Chapter 13 of <em>Head First Design Patterns</em>, 2nd edition, by Eric Freeman and Elisabeth Robson (O'Reilly, 2020). The explanations, examples, scenarios and catalog entries are original summaries written for this page.</footer>
+  </section>
+  </div>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('ch13-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('ch13-' + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* ---------- Theme ---------- */
+const root = document.documentElement;
+const setTheme = t => {
+  root.dataset.theme = t;
+  $$('.theme-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+  try { localStorage.setItem('ch13-theme', t); } catch (e) {}
+};
+let saved = null; try { saved = localStorage.getItem('ch13-theme'); } catch (e) {}
+setTheme(saved || root.dataset.theme || 'dark');
+$$('.theme-btn').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)));
+
+/* ---------- Nav ---------- */
+const NAV = [
+  ['Start', [['top','Overview','']]],
+  ['The idea', [['s1','Into the real world','st'],['p-def','What is a pattern?','bh']]],
+  ['Catalogs', [['s2','Anatomy of an entry','st'],['s3','Catalog-entry builder','ex'],['s4','Writing your own patterns','st']]],
+  ['Organizing', [['s5','Categories & scope','st'],['s6','Pattern sorter','ex']]],
+  ['Using patterns', [['s7','Thinking in patterns','bh'],['s8','Which pattern fits?','ex'],['s9','Shared vocabulary','st']]],
+  ['The wider world', [['s10','Gang of Four & community','st'],['s11','The patterns zoo','st'],['s12','Anti-patterns','bh'],['s13','Anti-pattern spotter','ex']]],
+  ['Wrap-up', [['s14','Bullet points & toolbox','st'],['s15','Chapter quiz','qz']]]
+];
+const tag = {st:['b-st','HF'],bh:['b-bh','KEY'],ex:['b-ex','LAB'],qz:['b-qz','QZ']};
+$('#nav').innerHTML = NAV.map(([g, items]) => `<div class="nav-section">${g}</div>` + items.map(([id, t, k]) =>
+  `<a class="nav-link" href="#${id}" data-id="${id}"><span class="nav-dot"></span>${t}${k ? `<span class="nav-badge ${tag[k][0]}">${tag[k][1]}</span>` : ''}</a>`).join('')).join('');
+const ids = NAV.flatMap(g => g[1].map(i => i[0]));
+let visited = new Set();
+try { visited = new Set(JSON.parse(localStorage.getItem('ch13-visited') || '[]')); } catch (e) {}
+const paint = () => {
+  $$('.nav-link').forEach(a => a.querySelector('.nav-dot').classList.toggle('visited', visited.has(a.dataset.id)));
+  const pct = Math.round(100 * ids.filter(i => visited.has(i)).length / ids.length);
+  $('#prog').style.width = pct + '%'; $('#prog-txt').textContent = pct + '%';
+};
+const navObs = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const id = e.target.id;
+    $$('.nav-link').forEach(a => a.classList.toggle('active', a.dataset.id === id));
+    visited.add(id);
+    try { localStorage.setItem('ch13-visited', JSON.stringify([...visited])); } catch (err) {}
+    paint();
+  });
+}, {rootMargin: '-35% 0px -55% 0px'});
+ids.forEach(i => { const el = document.getElementById(i); if (el) navObs.observe(el); });
+paint();
+const menu = $('#menu');
+menu.addEventListener('click', () => { const o = document.body.classList.toggle('nav-open'); menu.setAttribute('aria-expanded', o); });
+$('#nav').addEventListener('click', e => { if (e.target.closest('a')) { document.body.classList.remove('nav-open'); menu.setAttribute('aria-expanded', false); } });
+
+/* ---------- Highlighter ---------- */
+const KW = {
+  java: 'public private protected class interface implements extends void new return if else for int static final null this import throws try catch while boolean enum abstract super double'
+};
+const kwSets = Object.fromEntries(Object.entries(KW).map(([k, v]) => [k, new Set(v.split(' '))]));
+const hl = (src, lang) => {
+  const kws = kwSets[lang] || kwSets.java;
+  const re = /(\/\/.*)|("(?:[^"\\]|\\.)*")|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)|([\s\S])/g;
+  let out = '', m;
+  while ((m = re.exec(src))) {
+    if (m[1]) out += `<span class="cm">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="str">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="num">${m[3]}</span>`;
+    else if (m[4]) {
+      const w = m[4], next = src.slice(re.lastIndex).match(/^\s*\(/);
+      if (kws.has(w)) out += `<span class="kw">${w}</span>`;
+      else if (/^[A-Z]/.test(w)) out += `<span class="cls">${w}</span>`;
+      else if (next) out += `<span class="fn">${w}</span>`;
+      else out += w;
+    } else out += esc(m[5]);
+  }
+  return out;
+};
+
+/* ---------- Code samples ---------- */
+const CODE = {
+overBuilt: `// Added "in case tax rules change" ... five years ago
+public interface TaxPolicy {
+    double taxFor(double amount);
+}
+public class FlatTaxPolicy implements TaxPolicy {   // the only one
+    public double taxFor(double amount) { return amount * 0.08; }
+}
+public class TaxPolicyFactory {
+    public static TaxPolicy create() { return new FlatTaxPolicy(); }
+}
+
+public class Checkout {
+    private final TaxPolicy policy = TaxPolicyFactory.create();
+    public double total(double amount) {
+        return amount + policy.taxFor(amount);
+    }
+}`,
+simple: `public class Checkout {
+    private static final double TAX_RATE = 0.08;
+
+    public double total(double amount) {
+        return amount + amount * TAX_RATE;
+    }
+}
+
+// If a second tax rule really arrives,
+// re-introduce Strategy then: it is a
+// small, safe refactoring at that point.`,
+naming: `/**
+ * Facade over the video subsystem (Decoder, Scaler, Muxer, AudioMixer).
+ * Clients that need fine control can still use those classes directly.
+ */
+public class VideoConverter {
+    public void convert(File input, Format target) { /* ... */ }
+}
+
+// Decorator: adds retries around any HttpClient.
+public class RetryingHttpClient implements HttpClient {
+    private final HttpClient wrapped;
+    public RetryingHttpClient(HttpClient wrapped) { this.wrapped = wrapped; }
+    public Response send(Request r) { /* try wrapped.send(r) up to 3 times */ }
+}
+
+// Observer: dashboards register to hear about new prices.
+public interface PriceListener { void onPrice(String symbol, double price); }`
+};
+$$('[data-code]').forEach(el => { el.innerHTML = hl(CODE[el.dataset.code], el.dataset.lang); });
+$$('.copy-btn').forEach(b => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(CODE[b.dataset.copy]); b.textContent = 'Copied'; }
+  catch (e) { b.textContent = 'Copy blocked'; }
+  setTimeout(() => b.textContent = 'Copy', 1400);
+}));
+
+/* ---------- Catalog fields (shared by table + builder) ---------- */
+const FIELDS = [
+  ['name','Name & classification','A short, memorable name plus the pattern\'s category (for example "object creational"). The name is what turns a design into vocabulary.','Always: it is how you find and discuss the pattern.'],
+  ['intent','Intent','One or two sentences on what the pattern does: essentially its definition.','Choosing: a quick first filter.'],
+  ['motivation','Motivation','A concrete scenario showing the problem and how the pattern solves it.','Choosing: to check the problem really is yours.'],
+  ['applicability','Applicability','The situations in which the pattern is a good fit.','Choosing: confirming the fit.'],
+  ['structure','Structure','A class diagram showing the classes involved and how they relate.','Implementing: mapping your classes to roles.'],
+  ['participants','Participants','Each class or object in the design and its responsibility.','Implementing: deciding who does what.'],
+  ['collaborations','Collaborations','How the participants work together at runtime.','Implementing: understanding the call flow.'],
+  ['consequences','Consequences','The results of using the pattern, good and bad: what you gain and what it costs.','Choosing: making sure you can live with the side effects.'],
+  ['implementation','Implementation & sample code','Techniques, pitfalls and language-specific issues, usually with example code.','Implementing: avoiding known gotchas.'],
+  ['uses','Known uses','Real systems where the pattern has been used.','Either: evidence it works in practice.'],
+  ['related','Related patterns','How this pattern compares with and combines with others.','Either: often the fastest way to understand it.']
+];
+const RO = {
+  choose: ['name','intent','motivation','applicability','consequences','related'],
+  build: ['structure','participants','collaborations','implementation']
+};
+$('#fieldTable').innerHTML = FIELDS.map(([, n, what, when]) => `<tr><td><strong>${n}</strong></td><td>${what}</td><td>${when}</td></tr>`).join('');
+
+const ENTRIES = {
+  Strategy: {cls:'Object · Behavioral', aka:'Policy',
+    intent:'Define a family of algorithms, put each one in its own class, and make them interchangeable so the algorithm can vary independently of the code that uses it.',
+    motivation:'A duck simulator needs many flying and quacking behaviors. Inheriting them forces every subclass to carry behaviors it should not have, and copying code between subclasses spreads changes everywhere. Pulling each behavior into its own class lets ducks be composed with the behavior they need.',
+    applicability:'Many related classes differ only in a behavior; you need different variants of an algorithm; a class has a big conditional choosing between behaviors; an algorithm uses data the client should not see.',
+    structure:'Context ──has-a──▶ «interface» Strategy\n   request()              algorithm()\n     └─ strategy.algorithm()   ▲\n                      ┌────────┴────────┐\n               ConcreteStrategyA  ConcreteStrategyB',
+    participants:'Strategy declares the common interface. ConcreteStrategy implements one algorithm. Context holds a Strategy and calls it.',
+    collaborations:'The client usually picks a ConcreteStrategy and hands it to the Context. The Context forwards requests to it, passing any data the algorithm needs.',
+    consequences:'+ Removes conditionals and subclass explosions. + Behaviors can be swapped at runtime. − Clients must know the strategies to choose one. − More objects, and some communication overhead between context and strategy.',
+    implementation:'Decide whether the context passes data to the strategy or the strategy asks the context. A strategy can be optional with a sensible default. With lambdas, a single-method strategy can be a function.',
+    uses:'Comparator passed to a sort; layout managers in GUI toolkits; pricing, routing and compression options chosen at runtime.',
+    related:'State has the same diagram but changes itself; Template Method varies steps with inheritance instead of whole algorithms with composition; Decorator changes the skin, Strategy the guts.'},
+  Observer: {cls:'Object · Behavioral', aka:'Publish-Subscribe, Dependents',
+    intent:'Define a one-to-many dependency so that when one object changes state, all its dependents are notified and updated automatically.',
+    motivation:'A weather station feeds several displays. Hard-coding calls to each display ties the station to every concrete display and makes adding a new one a code change. Letting displays register themselves removes that coupling.',
+    applicability:'A change to one object requires changing others and you do not know how many; an object should notify others without making assumptions about who they are.',
+    structure:'«interface» Subject ──notifies──▶ «interface» Observer\n register() remove() notify()         update()\n        ▲                                ▲\n  ConcreteSubject              ConcreteObserver',
+    participants:'Subject knows its observers and offers register/remove. Observer defines update(). ConcreteSubject stores the state and notifies on change. ConcreteObserver keeps a reference or copy of what it needs.',
+    collaborations:'Observers register with the subject. When its state changes, the subject calls update() on each one; observers may then pull more data from the subject (pull) or receive it in the call (push).',
+    consequences:'+ Subject and observers are loosely coupled. + Observers can be added at any time. − Notification order is not guaranteed. − A small change can trigger a cascade of updates. − Forgotten registrations can leak memory.',
+    implementation:'Choose push or pull. Make sure the subject\'s state is consistent before notifying. Consider unregistering automatically and guarding against an observer that throws.',
+    uses:'GUI event listeners; JavaBeans property-change listeners; reactive streams; the model in MVC.',
+    related:'Mediator can centralize complex update logic; MVC combines Observer with Strategy and Composite; Singleton is sometimes used for a unique change manager.'},
+  Decorator: {cls:'Object · Structural', aka:'Wrapper',
+    intent:'Attach additional responsibilities to an object dynamically, providing a flexible alternative to subclassing for extending functionality.',
+    motivation:'A coffee shop sells beverages with any mix of condiments. A subclass for every combination explodes, and flags in the base class force every beverage to know about every condiment. Wrapping a beverage in condiment objects lets you build any combination at runtime.',
+    applicability:'You want to add responsibilities to individual objects without affecting others; responsibilities can be withdrawn; subclassing would produce too many classes or is not possible.',
+    structure:'«abstract» Component ◀───────────────┐\n   operation()                        │ wraps\n     ▲            ▲                   │\nConcreteComponent  Decorator ──has-a──┘\n                     ▲\n           ConcreteDecoratorA, B',
+    participants:'Component defines the interface. ConcreteComponent is the object being decorated. Decorator holds a Component and has the same type. ConcreteDecorator adds behavior before or after delegating.',
+    collaborations:'A decorator forwards requests to the component it wraps, doing extra work before or after. Decorators can wrap other decorators to any depth.',
+    consequences:'+ More flexible than static inheritance. + Pay only for the features you use. − Lots of small look-alike objects. − Code that checks for a specific concrete type breaks when it is wrapped. − Setting up wrapped objects can be verbose (factories or builders help).',
+    implementation:'Keep the Component interface small. Decorators must match the component\'s type, which usually means inheritance for type and composition for behavior.',
+    uses:'java.io streams (BufferedInputStream wrapping FileInputStream); middleware stacks; collection wrappers such as unmodifiable views.',
+    related:'Adapter changes an interface, Decorator keeps it and adds behavior; Proxy has the same shape but controls access; Composite also uses recursive composition, but to build trees.'},
+  'Factory Method': {cls:'Class · Creational', aka:'Virtual Constructor',
+    intent:'Define an interface for creating an object, but let subclasses decide which class to instantiate.',
+    motivation:'A pizza store\'s ordering steps are the same everywhere, but each regional franchise makes a different style of pizza. Putting an abstract createPizza() in the store lets each franchise subclass supply its own pizzas while the ordering code stays in one place.',
+    applicability:'A class cannot anticipate which class of objects it must create; a class wants its subclasses to specify the objects it creates.',
+    structure:'Creator                         «interface» Product\n  factoryMethod()  (abstract)          ▲\n  anOperation() ─ uses product   ConcreteProduct\n     ▲                                  ▲\nConcreteCreator ── factoryMethod() creates ┘',
+    participants:'Product defines the interface of created objects. ConcreteProduct implements it. Creator declares the factory method and uses its result. ConcreteCreator overrides it to return a ConcreteProduct.',
+    collaborations:'The Creator relies on its subclasses to define the factory method so that it returns the right ConcreteProduct.',
+    consequences:'+ Removes the need to bind code to concrete product classes. + Gives subclasses a hook. − You may need a creator subclass just to make one particular product.',
+    implementation:'The creator can be abstract or supply a default. A parameter can select among product kinds. Naming conventions (createX, newX) help readers spot it.',
+    uses:'Collection.iterator() returning a collection-specific iterator; framework hooks such as createConnection() overridden by a driver.',
+    related:'Abstract Factory is often built from factory methods; Template Method commonly calls factory methods; Prototype avoids subclassing the creator.'},
+  Command: {cls:'Object · Behavioral', aka:'Action, Transaction',
+    intent:'Encapsulate a request as an object, so you can parameterize clients with different requests, queue or log requests, and support undoable operations.',
+    motivation:'A universal remote has slots for devices that do not exist yet, each with completely different APIs. Turning each button press into a command object with execute() lets the remote stay ignorant of the devices, and recording the last command makes undo easy.',
+    applicability:'You want to parameterize objects with an action; specify, queue and run requests at different times; support undo; log changes to replay after a crash; build high-level operations from primitive ones.',
+    structure:'Invoker ──has──▶ «interface» Command ──▶ Receiver\n  setCommand()        execute() undo()     action()\n                          ▲\n                   ConcreteCommand\n                    execute(){ receiver.action() }',
+    participants:'Command declares execute(). ConcreteCommand binds a receiver to an action. Client creates the command and sets its receiver. Invoker asks the command to carry out the request. Receiver knows how to do the actual work.',
+    collaborations:'The client creates a command and gives it to the invoker. Later the invoker calls execute(), and the command calls methods on its receiver. For undo, the command stores what it needs to reverse itself.',
+    consequences:'+ Decouples the object that invokes an operation from the one that performs it. + Commands are first-class objects you can store, combine (macro commands) and log. − One class per action can mean many small classes.',
+    implementation:'Decide how smart a command is: just forwarding or doing the work itself. Store state needed for undo. Use a NoCommand null object for empty slots.',
+    uses:'GUI menu items and buttons; undo stacks in editors; job queues and thread pools; transaction logs.',
+    related:'Composite builds macro commands; Memento can store state for undo; Prototype can copy commands before putting them in a history list.'},
+  State: {cls:'Object · Behavioral', aka:'Objects for States',
+    intent:'Allow an object to alter its behavior when its internal state changes. The object will appear to change its class.',
+    motivation:'A gumball machine responds differently to the same buttons depending on whether it has a quarter, is sold out, and so on. Conditionals on a status field in every method become unmanageable once a new state arrives. Giving each state its own class keeps each state\'s rules together.',
+    applicability:'An object\'s behavior depends on its state and must change at runtime; operations have large multipart conditionals that branch on the same status.',
+    structure:'Context ──state──▶ «interface» State\n  request()           handle()\n   └ state.handle()      ▲\n               ┌─────────┴─────────┐\n        ConcreteStateA      ConcreteStateB',
+    participants:'Context defines the interface clients use and keeps the current state. State defines an interface for state-specific behavior. ConcreteState implements behavior for one state and often picks the next one.',
+    collaborations:'The Context delegates state-specific requests to its current state object, possibly passing itself. Either the context or the states decide transitions.',
+    consequences:'+ Localizes state-specific behavior. + Makes transitions explicit. − More classes. − States that pick their successors depend on one another.',
+    implementation:'Decide who owns transitions. State objects with no per-context data can be shared. Consider an abstract State with default "not allowed" behavior.',
+    uses:'Network connection objects (listening, established, closed); workflow objects such as orders and documents; game character modes.',
+    related:'Strategy has the same structure but is chosen by the client; Flyweight explains how to share state objects; Singleton is often used for state instances.'}
+};
+const CAT_NAMES = Object.keys(ENTRIES);
+const cat = {p: store.get('catPick', 'Strategy'), shown: new Set(), cur: null, ro: 'none'};
+if (!ENTRIES[cat.p]) cat.p = 'Strategy';
+$('#catPick').innerHTML = CAT_NAMES.map(n => `<option${n === cat.p ? ' selected' : ''}>${n}</option>`).join('');
+const fieldText = (e, k) => {
+  if (k === 'name') return `${cat.p}${e.aka ? ' (also known as ' + e.aka + ')' : ''}. Classification: ${e.cls}.`;
+  if (k === 'related') return e.related;
+  return e[k];
+};
+const renderCat = () => {
+  const e = ENTRIES[cat.p], hot = RO[cat.ro] || [];
+  $('#fieldList').innerHTML = FIELDS.map(([k, n], i) => `<button class="field-btn${cat.shown.has(k) ? ' on' : ''}${cat.cur === k ? ' cur' : ''}${hot.includes(k) ? ' hot' : ''}" data-f="${k}"><span class="fn">${cat.shown.has(k) ? '✓' : String(i + 1).padStart(2, '0')}</span>${n}</button>`).join('');
+  const secs = FIELDS.filter(([k]) => cat.shown.has(k)).map(([k, n]) => {
+    const body = k === 'structure' ? `<pre>${esc(e.structure)}</pre>` : `<p>${esc(fieldText(e, k))}</p>`;
+    return `<div class="entry-sec${cat.cur === k ? ' cur' : ''}" data-sec="${k}"><h5>${n.toUpperCase()}</h5>${body}</div>`;
+  }).join('');
+  $('#entry').innerHTML = `<div class="entry-top"><div class="entry-name">${esc(cat.p)}</div><div class="entry-class">${esc(e.cls)}<br>${cat.shown.size} / ${FIELDS.length} sections</div></div>` +
+    (secs || `<div class="entry-ph">The entry is empty. Choose a section on the left, or press "Add next section" to build it in catalog order.</div>`);
+  const f = FIELDS.find(x => x[0] === cat.cur);
+  $('#fieldNote').innerHTML = f ? `<b>${f[1]}:</b> ${f[2]} <b>Read it when</b> ${f[3].charAt(0).toLowerCase() + f[3].slice(1)}`
+    : (cat.ro === 'choose' ? '<b>Choosing a pattern?</b> The highlighted sections answer "is this the right pattern, and can I live with it?"'
+      : cat.ro === 'build' ? '<b>Implementing a pattern?</b> The highlighted sections answer "which of my classes plays which role, and what could go wrong?"'
+      : 'Every GoF entry uses the same sections in the same order. Pick one to see what it is for.');
+};
+const showField = k => {
+  cat.shown.add(k); cat.cur = k; renderCat();
+  const el = $(`#entry [data-sec="${k}"]`);
+  if (el && el.scrollIntoView && window.innerWidth <= 900) el.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+};
+$('#fieldList').addEventListener('click', ev => { const b = ev.target.closest('.field-btn'); if (b) showField(b.dataset.f); });
+$('#catNext').addEventListener('click', () => {
+  const order = cat.ro !== 'none' ? [...RO[cat.ro], ...FIELDS.map(f => f[0])] : FIELDS.map(f => f[0]);
+  const k = order.find(x => !cat.shown.has(x));
+  if (k) showField(k); else { cat.cur = null; renderCat(); }
+});
+$('#catAll').addEventListener('click', () => { FIELDS.forEach(([k]) => cat.shown.add(k)); cat.cur = null; renderCat(); });
+$('#catClear').addEventListener('click', () => { cat.shown.clear(); cat.cur = null; renderCat(); });
+$('#catPick').addEventListener('change', ev => { cat.p = ev.target.value; store.set('catPick', cat.p); renderCat(); });
+$$('[data-ro]').forEach(b => b.addEventListener('click', () => {
+  cat.ro = b.dataset.ro; cat.cur = null;
+  $$('[data-ro]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  renderCat();
+}));
+cat.shown = new Set(['name', 'intent']); cat.cur = 'intent';
+renderCat();
+
+/* ---------- Pattern sorter ---------- */
+// [name, purpose, scope (c = class, o = object, b = both), chapter, why]
+const PATS = [
+  ['Strategy','bh','o','1','It decides how an algorithm is chosen and called, and the context is composed with a strategy object at runtime.'],
+  ['Observer','bh','o','2','It is about communication: how a subject notifies dependents that register with it at runtime.'],
+  ['Decorator','st','o','3','Its intent is structural: it composes objects by wrapping them to add functionality, at runtime.'],
+  ['Factory Method','cr','c','4','It creates objects, and relies on a subclass (inheritance) overriding the factory method.'],
+  ['Abstract Factory','cr','o','4','It creates families of objects, and the client is composed with a factory object chosen at runtime.'],
+  ['Singleton','cr','o','5','It controls instantiation (only one instance) and is about an object, not an inheritance relationship.'],
+  ['Command','bh','o','6','It is about how requests are passed between an invoker and a receiver, wrapped in objects.'],
+  ['Adapter','st','b','7','It changes how classes fit together (an interface conversion). GoF define a class form (inheritance) and an object form (composition), so either scope is accepted.'],
+  ['Facade','st','o','7','It structures access to a subsystem by composing a simplified front object over it.'],
+  ['Template Method','bh','c','8','It distributes the steps of an algorithm between a superclass and subclasses, which is inheritance.'],
+  ['Iterator','bh','o','9','It is about how a client and a collection interact during traversal, through a separate iterator object.'],
+  ['Composite','st','o','9','It composes objects into tree structures so parts and wholes are treated the same.'],
+  ['State','bh','o','10','It is about how behavior is distributed across state objects and switched at runtime.'],
+  ['Proxy','st','o','11','It places a surrogate object in front of another to control access: a structural wrapper made by composition.'],
+  ['Bridge','st','o','App','It separates an abstraction from its implementation so both can vary, connecting them by composition.'],
+  ['Builder','cr','o','App','It constructs a complex object step by step through a separate builder object.'],
+  ['Chain of Responsibility','bh','o','App','It passes a request along a chain of handler objects until one handles it: object communication.'],
+  ['Flyweight','st','o','App','It structures many fine-grained objects to share common state, using composition.'],
+  ['Interpreter','bh','c','App','It represents a grammar as a class hierarchy and evaluates sentences through it, which relies on inheritance.'],
+  ['Mediator','bh','o','App','It centralizes how a set of objects talk to each other in a mediator object.'],
+  ['Memento','bh','o','App','It lets an object hand out and later restore a snapshot of its state without exposing internals.'],
+  ['Prototype','cr','o','App','It creates new objects by copying an existing instance at runtime.'],
+  ['Visitor','bh','o','App','It adds operations to an object structure by passing a visitor object that each element calls back.']
+];
+const PMAP = Object.fromEntries(PATS.map(p => [p[0], p]));
+const PURPOSE = {cr:['Creational','Making objects; decoupling clients from what they instantiate.'], st:['Structural','Composing classes or objects into larger structures.'], bh:['Behavioral','How objects interact and divide responsibility.']};
+const SCOPE = {c:['Class','via inheritance, fixed at compile time'], o:['Object','via composition, set up at runtime']};
+const sorter = {mode: store.get('sortMode', 'p'), set: store.get('sortSet', 'all'), placed: {}, sel: null, checked: false, order: []};
+const binsFor = () => sorter.mode === 'p' ? ['cr','st','bh'] : ['cr-c','st-c','bh-c','cr-o','st-o','bh-o'];
+const activeNames = () => sorter.order.filter(n => sorter.set === 'all' || PMAP[n][3] !== 'App');
+const isRight = (n, bin) => {
+  const [, p, s] = PMAP[n], [bp, bs] = bin.split('-');
+  if (p !== bp) return false;
+  return !bs || s === 'b' || s === bs;
+};
+const correctBin = n => { const [, p, s] = PMAP[n]; return sorter.mode === 'p' ? p : `${p}-${s === 'b' ? 'c' : s}`; };
+const chip = n => {
+  const p = PMAP[n], cls = ['pchip'];
+  if (p[3] === 'App') cls.push('app');
+  if (sorter.sel === n) cls.push('sel');
+  if (sorter.checked && sorter.placed[n]) cls.push(isRight(n, sorter.placed[n]) ? 'ok' : 'bad');
+  return `<button class="${cls.join(' ')}" data-n="${esc(n)}" draggable="true" aria-pressed="${sorter.sel === n}">${esc(n)}<small>${p[3] === 'App' ? 'App' : 'Ch' + p[3]}</small></button>`;
+};
+const renderSorter = () => {
+  const names = activeNames();
+  const pool = names.filter(n => !sorter.placed[n]);
+  $('#pool').innerHTML = `<div class="pool-label">Unplaced patterns (${pool.length})</div>` + (pool.map(chip).join('') || '<span class="lab-note" style="margin:0">All placed. Press "Check answers".</span>');
+  $('#bins').innerHTML = binsFor().map(b => {
+    const [p, s] = b.split('-');
+    const items = names.filter(n => sorter.placed[n] === b);
+    return `<div class="bin ${p}" data-bin="${b}" role="button" tabindex="0" aria-label="${PURPOSE[p][0]}${s ? ' ' + SCOPE[s][0] : ''} box">
+      <div class="bin-h"><span class="c-${p}">${PURPOSE[p][0]}</span>${s ? `<span class="scope-tag">${SCOPE[s][0]} scope</span>` : `<span class="scope-tag">${items.length}</span>`}</div>
+      <div class="bin-d">${s ? SCOPE[s][1] : PURPOSE[p][1]}</div>
+      <div class="bin-items">${items.map(chip).join('')}</div></div>`;
+  }).join('');
+  $('#bins').classList.toggle('armed', !!sorter.sel);
+  $('#pool').classList.toggle('armed', !!sorter.sel && !!sorter.placed[sorter.sel]);
+  const placedN = names.filter(n => sorter.placed[n]).length;
+  $('#sortStatus').innerHTML = sorter.sel
+    ? `Selected <b>${esc(sorter.sel)}</b>. Now tap a box to place it${sorter.placed[sorter.sel] ? ', or tap the pool to unplace it' : ''}. Tap the pattern again to cancel.`
+    : `Placed <b>${placedN}</b> of <b>${names.length}</b>. Tap a pattern to pick it up.`;
+  $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === sorter.mode));
+  $$('[data-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.set === sorter.set));
+};
+const uncheck = () => { if (sorter.checked) { sorter.checked = false; $('#sortFb').innerHTML = ''; } };
+const place = (n, bin) => { uncheck(); if (bin) sorter.placed[n] = bin; else delete sorter.placed[n]; sorter.sel = null; renderSorter(); };
+const shuffle = () => {
+  const a = PATS.map(p => p[0]);
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  sorter.order = a;
+};
+const resetSorter = () => { sorter.placed = {}; sorter.sel = null; uncheck(); shuffle(); renderSorter(); };
+const sortRoot = $('#s6 .lab');
+sortRoot.addEventListener('click', ev => {
+  const c = ev.target.closest('.pchip');
+  if (c) { ev.stopPropagation(); const n = c.dataset.n; sorter.sel = sorter.sel === n ? null : n; renderSorter(); return; }
+  const bin = ev.target.closest('.bin');
+  if (bin && sorter.sel) { place(sorter.sel, bin.dataset.bin); return; }
+  if (ev.target.closest('#pool') && sorter.sel) place(sorter.sel, null);
+});
+sortRoot.addEventListener('keydown', ev => {
+  if (ev.key !== 'Enter' && ev.key !== ' ') return;
+  const bin = ev.target.closest('.bin, #pool');
+  if (!bin || ev.target.closest('.pchip') || !sorter.sel) return;
+  ev.preventDefault();
+  place(sorter.sel, bin.dataset.bin || null);
+});
+/* Optional drag and drop (desktop) */
+sortRoot.addEventListener('dragstart', ev => {
+  const c = ev.target.closest('.pchip'); if (!c) return;
+  ev.dataTransfer.setData('text/plain', c.dataset.n); ev.dataTransfer.effectAllowed = 'move';
+  c.classList.add('dragging');
+});
+sortRoot.addEventListener('dragend', ev => { const c = ev.target.closest && ev.target.closest('.pchip'); if (c) c.classList.remove('dragging'); $$('.bin.over').forEach(b => b.classList.remove('over')); });
+sortRoot.addEventListener('dragover', ev => {
+  const t = ev.target.closest('.bin, #pool'); if (!t) return;
+  ev.preventDefault();
+  $$('.bin.over').forEach(b => b !== t && b.classList.remove('over'));
+  if (t.classList.contains('bin')) t.classList.add('over');
+});
+sortRoot.addEventListener('drop', ev => {
+  const t = ev.target.closest('.bin, #pool'); if (!t) return;
+  ev.preventDefault();
+  const n = ev.dataTransfer.getData('text/plain');
+  if (PMAP[n]) place(n, t.dataset.bin || null);
+});
+$('#sortCheck').addEventListener('click', () => {
+  const names = activeNames(), placed = names.filter(n => sorter.placed[n]);
+  sorter.checked = true; sorter.sel = null; renderSorter();
+  const wrong = placed.filter(n => !isRight(n, sorter.placed[n]));
+  const right = placed.length - wrong.length, missing = names.length - placed.length;
+  const best = Math.max(store.get('sortBest-' + sorter.mode, 0), missing ? 0 : right);
+  if (!missing) store.set('sortBest-' + sorter.mode, best);
+  const lab = b => { const [p, s] = b.split('-'); return PURPOSE[p][0] + (s ? ' · ' + SCOPE[s][0] : ''); };
+  $('#sortStatus').innerHTML = `<b>${right} / ${names.length}</b> correct${missing ? ` · ${missing} still unplaced` : ''}${wrong.length ? ` · ${wrong.length} to fix (red)` : (missing ? '' : ' · perfect sort!')}${!missing && best ? ` · best in this mode: ${best}` : ''}`;
+  $('#sortFb').innerHTML = wrong.length
+    ? wrong.map(n => `<li><b>${esc(n)}</b> belongs in <b>${lab(correctBin(n))}</b>${PMAP[n][2] === 'b' && sorter.mode === 'ps' ? ' (class or object)' : ''}, not ${lab(sorter.placed[n])}. ${esc(PMAP[n][4])}</li>`).join('')
+    : (placed.length ? `<li class="good"><b>Everything you placed is correct.</b>${missing ? ' Place the rest and check again.' : sorter.mode === 'p' ? ' Now try "Purpose + scope" for the full grid.' : ' That is the full Gang of Four grid.'}</li>` : '<li>Place some patterns first.</li>');
+});
+$('#sortShow').addEventListener('click', () => {
+  sorter.placed = {}; activeNames().forEach(n => { sorter.placed[n] = correctBin(n); });
+  sorter.sel = null; sorter.checked = true; renderSorter();
+  $('#sortStatus').innerHTML = 'Answers shown. Notice how few class patterns there are, and press <b>Reset</b> to try again.';
+  $('#sortFb').innerHTML = `<li class="good"><b>Class scope:</b> Factory Method, Template Method, Interpreter and Adapter (class form). Everything else is an object pattern.</li>`;
+});
+$('#sortShuffle').addEventListener('click', () => { shuffle(); renderSorter(); });
+$('#sortReset').addEventListener('click', resetSorter);
+$$('[data-mode]').forEach(b => b.addEventListener('click', () => { if (sorter.mode === b.dataset.mode) return; sorter.mode = b.dataset.mode; store.set('sortMode', sorter.mode); resetSorter(); }));
+$$('[data-set]').forEach(b => b.addEventListener('click', () => { if (sorter.set === b.dataset.set) return; sorter.set = b.dataset.set; store.set('sortSet', sorter.set); uncheck(); sorter.sel = null; renderSorter(); }));
+shuffle(); renderSorter();
+
+/* ---------- Generic scenario stepper (used by two labs) ---------- */
+const stepper = (cfg) => {
+  const st = {i: 0, ans: store.get(cfg.key, {})};
+  const pips = () => $(cfg.pips).innerHTML = cfg.items.map((s, i) => `<span class="${i === st.i ? 'cur ' : ''}${st.ans[i] === undefined ? '' : st.ans[i] === s.a ? 'ok' : 'bad'}"></span>`).join('');
+  const score = () => {
+    const done = Object.keys(st.ans).length, ok = cfg.items.filter((s, i) => st.ans[i] === s.a).length;
+    $(cfg.score).innerHTML = `Answered <b>${done} / ${cfg.items.length}</b> · correct <b>${ok}</b>${done === cfg.items.length ? (ok === cfg.items.length ? ' · flawless!' : ' · press "Start over" to try again') : ''}`;
+  };
+  const render = () => {
+    const s = cfg.items[st.i], picked = st.ans[st.i], opts = cfg.opts(s);
+    const done = picked !== undefined;
+    $(cfg.card).innerHTML = `<div class="scen-meta"><span>${cfg.label} ${st.i + 1} of ${cfg.items.length}</span><span>${s.tag || ''}</span></div>
+      <div class="scen-text">${s.s}</div>${s.code ? `<div class="mini-code">${esc(s.code)}</div>` : ''}
+      <div class="scen-opts">${opts.map((o, j) => `<button class="quiz-option${done && j === s.a ? ' correct' : ''}${done && j === picked && j !== s.a ? ' wrong' : ''}" data-j="${j}"${done ? ' disabled' : ''}>${esc(o)}</button>`).join('')}</div>
+      <div class="scen-exp quiz-explanation" style="display:${done ? 'block' : 'none'}">${done ? cfg.explain(s, picked) : ''}</div>`;
+    $(cfg.prev).disabled = st.i === 0;
+    $(cfg.next).textContent = st.i === cfg.items.length - 1 ? 'Finish' : 'Next →';
+    pips(); score();
+  };
+  $(cfg.card).addEventListener('click', ev => {
+    const b = ev.target.closest('.quiz-option'); if (!b || b.disabled) return;
+    st.ans[st.i] = +b.dataset.j; store.set(cfg.key, st.ans); render();
+  });
+  $(cfg.prev).addEventListener('click', () => { if (st.i > 0) { st.i--; render(); } });
+  $(cfg.next).addEventListener('click', () => { if (st.i < cfg.items.length - 1) { st.i++; render(); } else score(); });
+  $(cfg.reset).addEventListener('click', () => { st.ans = {}; st.i = 0; store.set(cfg.key, st.ans); render(); });
+  render();
+};
+
+/* ---------- Which pattern? ---------- */
+const MATCH = [
+  {s:'A checkout page supports card, digital wallet and bank transfer. The customer picks one, and each calculates fees and authorizes payment in its own way. New methods are added every quarter.', o:['Strategy','State','Template Method','Decorator'], a:0,
+   why:'Interchangeable algorithms chosen by the client and plugged into the checkout: that is Strategy\'s intent.', trap:'State has the same diagram, but here nothing about the checkout\'s own situation makes it switch; the customer chooses.'},
+  {s:'In a spreadsheet, when a cell value changes, every chart and summary panel that depends on it must refresh. Panels are opened and closed all the time.', o:['Mediator','Observer','Command','Iterator'], a:1,
+   why:'A one-to-many dependency where dependents come and go at runtime is Observer.', trap:'Mediator centralizes many-to-many chatter between peers; here one source simply broadcasts to listeners.'},
+  {s:'A text editor needs undo and redo for every edit, and a macro feature that records a series of edits and replays them later.', o:['Memento','Strategy','Command','Observer'], a:2,
+   why:'Wrapping each edit as an object with execute() and undo() lets you store, replay and reverse requests: Command.', trap:'Memento can help a command remember the state it needs to undo, but it does not model the requests themselves.'},
+  {s:'Your Notifier interface has send(user, message). The SMS vendor you just signed with exposes dispatchText(phone, body, options), and you cannot change their library.', o:['Facade','Adapter','Proxy','Bridge'], a:1,
+   why:'Converting one existing interface into the one your clients expect is exactly Adapter.', trap:'Facade simplifies a whole subsystem; here you are translating a single interface to match another.'},
+  {s:'A video library has a dozen classes for decoding, scaling, audio mixing and muxing. Most of the app only ever needs to convert a file to MP4.', o:['Adapter','Composite','Facade','Mediator'], a:2,
+   why:'One simple entry point in front of a complicated subsystem, while experts can still reach the details: Facade.', trap:'Adapter would be right if you needed to match an interface someone already expects; here you are designing a simpler one.'},
+  {s:'A document can be Draft, In Review, Published or Archived. edit(), submit() and publish() are allowed in some of those and refused or different in others.', o:['Strategy','Chain of Responsibility','State','Observer'], a:2,
+   why:'Behavior that changes as the object\'s own status changes, with explicit transitions: State.', trap:'Strategy would mean someone outside choosing the behavior; here the document moves itself from state to state.'},
+  {s:'A file manager shows folders that contain files and other folders. size() and delete() must work the same whether you call them on a file or a whole folder.', o:['Decorator','Composite','Visitor','Iterator'], a:1,
+   why:'Treating parts and wholes uniformly in a tree is Composite.', trap:'Visitor can add new operations over such a tree later, but the tree itself is a Composite.'},
+  {s:'A photo gallery shows thousands of high-resolution images. Each should appear as a light placeholder and only load the full image when it scrolls into view.', o:['Flyweight','Decorator','Proxy','Prototype'], a:2,
+   why:'A stand-in object that controls access to an expensive real object and creates it on demand is a virtual Proxy.', trap:'Decorator has the same wrapping shape, but its intent is adding behavior, not controlling when or whether the real object is used.'},
+  {s:'An HTTP client needs logging, retries and caching. Different services need different combinations, and you do not want a subclass for every mix.', o:['Decorator','Proxy','Strategy','Builder'], a:0,
+   why:'Stackable wrappers that add responsibilities in any combination are Decorators.', trap:'A caching wrapper on its own is often called a proxy, but combining several optional features is Decorator\'s territory.'},
+  {s:'CSV and PDF reports always run the same steps: load data, filter, format, export. Only formatting and export differ between them.', o:['Strategy','Factory Method','Template Method','Builder'], a:2,
+   why:'A fixed algorithm in a superclass with subclass-supplied steps is Template Method.', trap:'Strategy swaps the whole algorithm by composition; here the skeleton is shared and must not change.'},
+  {s:'A UI toolkit must create buttons, menus and dialogs that match the operating system\'s look, and must never mix widgets from two different looks.', o:['Factory Method','Abstract Factory','Prototype','Singleton'], a:1,
+   why:'Creating families of related objects that must be used together is Abstract Factory.', trap:'Factory Method makes one product per method via subclassing; the key need here is a consistent family.'},
+  {s:'A one-off script needs to add up the five numbers in a short list and print the total.', o:['Iterator','Strategy','Composite','None: write a plain loop'], a:3, tag:'trick question',
+   why:'No variation, no change pressure, no structure to manage. The simplest solution is the right one.', trap:'Your language\'s for-each loop already uses an iterator for you; building patterns on top would be pure overhead.'}
+];
+stepper({items: MATCH, key: 'match', card: '#matchCard', pips: '#matchPips', score: '#matchScore', prev: '#matchPrev', next: '#matchNext', reset: '#matchReset', label: 'Scenario',
+  opts: s => s.o,
+  explain: (s, j) => `<div class="row"><b>${j === s.a ? 'Correct!' : 'Not quite: the best fit is ' + esc(s.o[s.a]) + '.'}</b> ${esc(s.why)}</div><div class="row"><b>The tempting alternative:</b> ${esc(s.trap)}</div>`});
+
+/* ---------- Anti-patterns ---------- */
+const AP_OPTS = ['Golden Hammer','Pattern overload','God Object','Copy-paste programming','Lava Flow','Singleton as a global','Spaghetti code','No anti-pattern: healthy design'];
+const AP_INFO = [
+  ['Golden Hammer','One familiar tool or technique used for every problem, including those it does not fit.','Learn alternatives; choose tools per problem.'],
+  ['Pattern overload (speculative generality)','Layers of interfaces, factories and strategies with a single implementation each, built for change that never came.','Start simple; add a pattern when real variation appears.'],
+  ['God Object','One huge class that knows and does nearly everything.','Split by responsibility; one reason to change per class.'],
+  ['Copy-paste programming','The same logic duplicated in many places, so fixes land in some copies but not others.','Extract shared code; Template Method or Strategy for varying parts.'],
+  ['Lava Flow','Dead or mysterious code kept forever because nobody dares remove it.','Use version control and tests, then delete it.'],
+  ['Singleton as a global','Singletons used as convenient global variables, hiding dependencies and coupling tests together.','Pass dependencies in; keep Singleton for genuine single resources.'],
+  ['Spaghetti code','Tangled control flow with no clear structure, often driven by shared flags.','Refactor into small methods and objects; State or Strategy where flags pick behavior.']
+];
+$('#apTable').innerHTML = AP_INFO.map(([n, l, b]) => `<tr><td><strong>${n}</strong></td><td>${l}</td><td>${b}</td></tr>`).join('');
+const AP = [
+  {s:'A team that knows one relational database uses it for everything in a new product, including a high-volume real-time event stream and full-text search, because "it\'s what we know and it\'s easy to estimate".', a:0,
+   lure:'Familiar tools are quick to start with, easy to estimate and feel safe.', hurt:'Performance and complexity problems grow wherever the tool is a poor fit, and the team never learns better options.', fix:'Invest in learning: training, study groups and small experiments, then pick the right tool for each job.'},
+  {s:'A two-screen internal admin form has FormFactoryProvider, AbstractFormFactory, FormValidationStrategy and FormRenderVisitor. Each interface has exactly one implementation.', a:1,
+   code:'TaxPolicyFactory.create()      // returns the only TaxPolicy\nFormFactoryProvider.get()      // returns the only factory\n  .createForm()                // returns the only form',
+   lure:'Patterns feel like good engineering, and flexibility "for later" seems free.', hurt:'Every reader must trace several layers to find one line of logic, and the hoped-for variation may never arrive.', fix:'Remove the indirection and write the simple version. Reintroduce a pattern when a second real variant appears.'},
+  {s:'ApplicationManager.java is 6,000 lines long. It handles login, billing, email, report generation and caching. Every feature change touches it, and merge conflicts in it are a daily event.', a:2,
+   lure:'Putting new code where everything else already is avoids decisions about where it belongs.', hurt:'The class has dozens of reasons to change; every edit risks breaking unrelated features, and it is impossible to test in isolation.', fix:'Split it by responsibility into focused classes (and Facades if callers need a single entry point).'},
+  {s:'The same 40-line input-validation block has been pasted into nine controllers. Last month a security fix was applied to five of them.', a:3,
+   lure:'Copying working code is faster than designing a shared abstraction.', hurt:'Every copy has to be found and fixed by hand, and copies drift apart over time.', fix:'Extract the validation into one place. If parts vary per controller, use Template Method or a Strategy for those parts.'},
+  {s:'A package full of classes nobody understands has been kept for years with the comment "DO NOT DELETE – might still be used somewhere". No test touches it.', a:4,
+   lure:'Removing code feels risky and nobody owns it, so leaving it costs nothing today.', hurt:'It hardens into the codebase, confuses new developers and blocks refactoring around it.', fix:'Find out whether it is reachable (tooling, logs), then delete it. Version control keeps it if you are wrong.'},
+  {s:'Almost every class starts with Config.getInstance(), Cache.getInstance() and Session.getInstance(), and reads and writes values on them. Tests pass alone but fail when run together.', a:5,
+   code:'double rate = Config.getInstance().get("rate");\nSession.getInstance().put("cart", cart);   // hidden shared state',
+   lure:'Global access is convenient: any class can get anything without passing parameters.', hurt:'Dependencies are hidden, state leaks between tests and features, and swapping an implementation is hard.', fix:'Pass dependencies in through constructors. Keep Singleton for things that truly must be unique, and access them through an interface.'},
+  {s:'A duck simulator puts flying behavior behind a FlyBehavior interface. There are already three ducks that fly differently, and product has asked for a fourth.', a:7,
+   lure:'(Nothing bad here.)', hurt:'The variation is real and current, so the interface pays for itself immediately.', fix:'Keep it. This is Strategy applied for practical, present-day change, exactly as Section 7 recommends.'},
+  {s:'processOrder() is 400 lines of nested ifs, with boolean flags like skipStep3 and retryMode set in one branch and checked far away in another.', a:6,
+   code:'if (a) { skipStep3 = true; }\n...\nif (!skipStep3 && (retryMode || b)) { ... if (c) { retryMode = false; ... } }',
+   lure:'Each fix is a small, local patch with another flag, so it feels cheap.', hurt:'Nobody can predict the flow any more, so every change causes regressions.', fix:'Break the method into named steps; where flags select behavior, replace them with State or Strategy objects.'}
+];
+stepper({items: AP, key: 'ap', card: '#apCard', pips: '#apPips', score: '#apScore', prev: '#apPrev', next: '#apNext', reset: '#apReset', label: 'Situation',
+  opts: () => AP_OPTS,
+  explain: (s, j) => `<div class="row"><b>${j === s.a ? 'Correct!' : 'Not quite: this is ' + esc(AP_OPTS[s.a]) + '.'}</b></div>` +
+    (s.a === 7 ? `<div class="row"><b>Why it is healthy:</b> ${esc(s.hurt)}</div><div class="row"><b>Verdict:</b> ${esc(s.fix)}</div>`
+      : `<div class="row"><b>Why it is tempting:</b> ${esc(s.lure)}</div><div class="row"><b>Why it hurts:</b> ${esc(s.hurt)}</div><div class="row"><b>Refactored solution:</b> ${esc(s.fix)}</div>`)});
+
+/* ---------- Bullets ---------- */
+const BULLETS = [
+  'Let design patterns emerge in your designs; do not force them in just for the sake of using a pattern.',
+  'Design patterns are not set in stone. Adapt and tweak them to your needs, and document how yours differs.',
+  'Always use the simplest solution that meets your needs, even if it does not include a pattern.',
+  'Study patterns catalogs to get familiar with patterns and the relationships among them.',
+  'A pattern is a solution to a problem in a context; the problem\'s goals and constraints are called forces.',
+  'A candidate needs three successful real-world uses (the rule of three) before it is considered a pattern.',
+  'Pattern categories (creational, structural, behavioral; class and object) group patterns; they are a thinking aid, not a rule.',
+  'You need to be committed to being a patterns writer: it takes time, patience and a willingness to refine.',
+  'Most patterns you think you have discovered are variations of existing ones.',
+  'Build your team\'s shared vocabulary. It is one of the most powerful benefits of patterns.',
+  'Like any community, the patterns community has its own lingo. Do not let it hold you back.',
+  'Anti-patterns describe attractive bad solutions, why they hurt, and the better path. Learn to recognize them.'
+];
+$('#bullets').innerHTML = BULLETS.map(b => `<li>${esc(b)}</li>`).join('');
+
+/* ---------- Quizzes ---------- */
+const mkQuiz = (q, i, prefix) => `<div class="quiz-card" data-q="${prefix}${i}"><div class="quiz-q">${i + 1}. ${q.q}</div><div class="quiz-options">${
+  q.o.map((o, j) => `<button class="quiz-option" data-j="${j}">${'ABCD'[j]}) ${o}</button>`).join('')}</div><div class="quiz-explanation"></div></div>`;
+const QUICK = [{q:'Someone restarts a crashed server by hand every Monday. It has a context, a problem and a solution. Why is it still not a design pattern?', o:['Patterns must involve classes','It is not a general, named, reusable design that resolves its forces and has been proven across systems','Patterns cannot involve servers','It is a pattern; anything with those three parts is'], a:1, e:['Patterns exist well outside code; see the patterns zoo.','Correct! The three-part definition is necessary but not sufficient.','Plenty of patterns deal with servers and operations.','That is exactly the misconception this section clears up.']}];
+const MASTER = [
+  {q:'In "a solution to a problem in a context", what is the context?', o:['The programming language you use','The recurring situation in which the pattern applies','The goal you are trying to reach','The class diagram'], a:1, e:['Patterns are language independent.','Correct! And it must be a situation that recurs.','The goal is part of the problem.','The diagram is part of the solution\'s description.']},
+  {q:'What are "forces" in a pattern description?', o:['The classes in the Structure section','The goals and constraints that make up the problem and must be balanced','Runtime exceptions','The number of known uses'], a:1, e:['Those are participants.','Correct! A good pattern resolves its forces.','No relation.','That is the rule of three idea.']},
+  {q:'Which catalog section should you check to make sure a pattern will not have side effects you cannot accept?', o:['Intent','Structure','Consequences','Known uses'], a:2, e:['Intent says what it does, not what it costs.','Structure shows classes, not trade-offs.','Correct! It lists the benefits and the costs.','Known uses show where it worked, not its costs for you.']},
+  {q:'What does the rule of three say about pattern discovery?', o:['A pattern must have exactly three classes','A candidate must have been applied successfully in three real-world solutions','Every pattern has three categories','Patterns must be reviewed by three people'], a:1, e:['Pattern size varies widely.','Correct! Evidence, not one lucky design.','Categories are about classification, not discovery.','Review helps, but this is about real uses.']},
+  {q:'Why is Decorator classified as structural even though it adds behavior?', o:['Because it was published first','Because its intent is composing objects by wrapping them to gain functionality','Because it uses inheritance','Because it is a class pattern'], a:1, e:['Publication order is irrelevant.','Correct! Look at what the pattern is mainly for.','It uses inheritance only for typing; the work is done by composition.','It is an object pattern.']},
+  {q:'Which of these is a class pattern?', o:['Abstract Factory','Template Method','Observer','Composite'], a:1, e:['The client is composed with a factory object: object scope.','Correct! Subclasses fill in steps, a relationship fixed through inheritance.','Observers register at runtime: object scope.','The tree is built from objects at runtime.']},
+  {q:'You expect a requirement might change some day, but nobody has asked for it. What does the chapter suggest?', o:['Add the pattern now to be safe','Do not add the pattern; build for practical change, not hypothetical change','Add every related pattern','Write it as an anti-pattern'], a:1, e:['That adds complexity you may never need.','Correct! If you do not need it now, do not build it now.','Even worse.','Anti-patterns describe bad recurring solutions, not future requirements.']},
+  {q:'When is it reasonable to remove a pattern from a design?', o:['Never; patterns are best practice','When the flexibility it provided is not needed and a simpler design would be better','Only during the first week of a project','When the pattern has more than three classes'], a:1, e:['Patterns are tools, not obligations.','Correct! Simpler is better when the flexibility is unused.','Timing has nothing to do with it.','Class count alone is not the test.']},
+  {q:'What is the biggest non-technical benefit of design patterns according to the chapter?', o:['They make code run faster','A shared vocabulary that makes design communication short and precise','They remove the need for documentation','They guarantee bug-free code'], a:1, e:['Patterns are about design, not speed.','Correct! One word can carry a whole design and its trade-offs.','They reduce documentation, they do not eliminate it.','Nothing guarantees that.']},
+  {q:'What does an anti-pattern describe?', o:['A pattern that has been deprecated','A recurring, attractive-looking bad solution, why it hurts, and a better alternative','Any code that does not use a pattern','A pattern written in another language'], a:1, e:['Patterns are not deprecated that way.','Correct! The Golden Hammer is the chapter\'s example.','Code without patterns is often the best code.','Language has nothing to do with it.']}
+];
+$('#quickQuiz').innerHTML = QUICK.map((q, i) => mkQuiz(q, i, 'k')).join('').replace('1. ', '');
+$('#masterQuiz').innerHTML = MASTER.map((q, i) => mkQuiz(q, i, 'm')).join('');
+let score = 0, answered = 0;
+document.addEventListener('click', e => {
+  const b = e.target.closest('.quiz-option'); if (!b || b.disabled) return;
+  const card = b.closest('.quiz-card[data-q]'); if (!card) return;
+  const id = card.dataset.q, isM = id[0] === 'm';
+  const q = (isM ? MASTER : QUICK)[+id.slice(1)], j = +b.dataset.j;
+  card.querySelectorAll('.quiz-option').forEach(o => { o.disabled = true; if (+o.dataset.j === q.a) o.classList.add('correct'); });
+  if (j !== q.a) b.classList.add('wrong');
+  const ex = card.querySelector('.quiz-explanation'); ex.textContent = q.e[j]; ex.style.display = 'block';
+  if (isM) { answered++; if (j === q.a) score++; $('#score').textContent = `Score: ${score} / ${MASTER.length}` + (answered === MASTER.length ? (score === MASTER.length ? ' · perfect!' : ' · review the sections you missed') : ''); }
+});
+
+/* claude:export rows for the quiz */
+addEventListener('claude:export', e => e.detail?.setRows?.('#masterQuiz', MASTER.map((q, i) => ({Question: `${i + 1}. ${q.q}`, Answer: q.o[q.a], Why: q.e[q.a]}))));
+}
+</script>
+</body>
+</html>

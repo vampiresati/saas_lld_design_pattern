@@ -4,8 +4,8 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Head First Design Patterns · Lessons 1–10</title>
-<meta name="claude:search" content="A dark index page for interactive study lessons on chapters 1 to 10 of Head First Design Patterns. Each card links to one lesson: Strategy, Observer, Decorator, Factory, Singleton, Command, Adapter and Facade, Template Method, Iterator and Composite, and State, with its lab and what it covers. Laid out like a course library with a sidebar.">
+<title>Head First Design Patterns · Lessons 1–14</title>
+<meta name="claude:search" content="A dark index page for interactive study lessons on chapters 1 to 14 (including the appendix) of Head First Design Patterns. Each card links to one lesson: Strategy, Observer, Decorator, Factory, Singleton, Command, Adapter and Facade, Template Method, Iterator and Composite, State, Proxy, Compound Patterns and MVC, Patterns in the Real World, and the appendix of leftover patterns, with its lab and what it covers. Laid out like a course library with a sidebar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
@@ -336,14 +336,14 @@ footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padd
   <div class="sb-head">
     <div class="sb-kicker">Head First Design Patterns</div>
     <div class="sb-title">Lesson Library</div>
-    <div class="sb-sub">Chapters 1–10 · one lesson per page</div>
+    <div class="sb-sub">Chapters 1–14 · one lesson per page</div>
     <div class="sb-tools">
       <button class="theme-btn" data-t="dark" aria-pressed="false">Dark</button>
       <button class="theme-btn" data-t="light" aria-pressed="false">Light</button>
     </div>
   </div>
   <div class="progress">
-    <div class="progress-label"><span>Lessons opened</span><span id="prog-txt">0 / 10</span></div>
+    <div class="progress-label"><span>Lessons opened</span><span id="prog-txt">0 / 14</span></div>
     <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
   </div>
   <nav id="nav"></nav>
@@ -352,14 +352,14 @@ footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padd
 <main id="main">
   <header class="hero" id="top" style="min-height:auto;padding-bottom:2rem">
     <div class="hero-kicker">Head First Design Patterns · 2nd edition</div>
-    <div class="hero-chip">Strategy · Observer · Decorator · Factory · Singleton · Command · Adapter · Facade · Template Method · Iterator · Composite · State</div>
-    <h1 class="hero-brand">Design Patterns, <span>ten lessons</span></h1>
+    <div class="hero-chip">Strategy · Observer · Decorator · Factory · Singleton · Command · Adapter · Facade · Template Method · Iterator · Composite · State · Proxy · MVC · Leftover Patterns</div>
+    <h1 class="hero-brand">Design Patterns, <span>fourteen lessons</span></h1>
     <p class="hero-lead">One interactive page per chapter. Each lesson tells the book's story, explains the pattern step by step, animates it, shows code in five languages, and ends with a lab you can play with and a quiz.</p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="chapter1_strategy_pattern.html">Start with Chapter 1</a>
       <a class="btn btn-ghost" href="#lessons">See all lessons</a>
     </div>
-    <div class="path" aria-label="Lesson order"><span>Strategy</span><i>→</i><span>Observer</span><i>→</i><span>Decorator</span><i>→</i><span>Factory</span><i>→</i><span>Singleton</span><i>→</i><span>Command</span><i>→</i><span>Adapter &amp; Facade</span><i>→</i><span>Template Method</span><i>→</i><span>Iterator &amp; Composite</span><i>→</i><span>State</span></div>
+    <div class="path" aria-label="Lesson order"><span>Strategy</span><i>→</i><span>Observer</span><i>→</i><span>Decorator</span><i>→</i><span>Factory</span><i>→</i><span>Singleton</span><i>→</i><span>Command</span><i>→</i><span>Adapter &amp; Facade</span><i>→</i><span>Template Method</span><i>→</i><span>Iterator &amp; Composite</span><i>→</i><span>State</span><i>→</i><span>Proxy</span><i>→</i><span>Compound &amp; MVC</span><i>→</i><span>Real World</span><i>→</i><span>Leftovers</span></div>
   </header>
 
   <div class="wrap">
@@ -372,7 +372,7 @@ footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padd
 
     <section class="guide-section" id="principles">
       <div class="section-eyebrow">What you build up</div>
-      <h2 class="section-title">Design principles across the ten chapters</h2>
+      <h2 class="section-title">Design principles across the chapters</h2>
       <div class="section-rule"></div>
       <ol class="principles">
         <li><span>Encapsulate what varies.<small>Chapter 1 · Strategy</small></span></li>
@@ -385,7 +385,7 @@ footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padd
         <li><span>The Hollywood Principle: don't call us, we'll call you.<small>Chapter 8 · Template Method</small></span></li>
         <li><span>A class should have only one reason to change.<small>Chapter 9 · Iterator</small></span></li>
       </ol>
-      <footer>Study notes for chapters 1–10 of <em>Head First Design Patterns</em>, 2nd edition, by Eric Freeman and Elisabeth Robson (O'Reilly, 2020).</footer>
+      <footer>Study notes for chapters 1–13 and the appendix of <em>Head First Design Patterns</em>, 2nd edition, by Eric Freeman and Elisabeth Robson (O'Reilly, 2020).</footer>
     </section>
   </div>
 </main>
@@ -423,9 +423,21 @@ const LESSONS = [
    lab:'Step one waitress loop over an array, list and hash map, then grow a menu tree and watch print() recurse.', tags:['hasNext()','MenuComponent','part-whole']},
   {n:10, file:'chapter10_state_pattern.html', title:'State', chapter:'The State of Things', kind:'bh', cat:'Behavioral',
    text:'A Mighty Gumball machine outgrows its if/else chains when a 1-in-10 winner game arrives. Give each state its own class and let the machine delegate to whichever one is current.',
-   lab:'Gumball machine: live state diagram, winner game, refill, and an if/else vs state-objects toggle.', tags:['setState()','WinnerState','State vs Strategy']}
+   lab:'Gumball machine: live state diagram, winner game, refill, and an if/else vs state-objects toggle.', tags:['setState()','WinnerState','State vs Strategy']},
+  {n:11, file:'chapter11_proxy_pattern.html', title:'Proxy', chapter:'Controlling Object Access', kind:'st', cat:'Structural',
+   text:'The CEO wants to watch gumball machines in other cities. A proxy stands in for the real object with the same interface and controls access to it: across a network, until it is loaded, or by who is calling.',
+   lab:'Follow a remote call through stub, network and skeleton, load album covers through a virtual proxy, and test owner vs non-owner dynamic proxies.', tags:['RMI stub','ImageProxy','InvocationHandler']},
+  {n:12, file:'chapter12_compound_patterns.html', title:'Compound Patterns & MVC', chapter:'Patterns of Patterns', kind:'bh', cat:'Compound',
+   text:'The ducks return and the simulator gains an adapter, a quack-counting decorator, a factory, flocks and an observer. Then MVC turns out to be Observer, Strategy and Composite working together.',
+   lab:'Toggle pattern layers on a live duck simulator, then drive an MVC beat machine and swap in a heart-monitor controller.', tags:['QuackCounter','Model-View-Controller','HeartAdapter']},
+  {n:13, file:'chapter13_better_living_with_patterns.html', title:'Patterns in the Real World', chapter:'Better Living with Patterns', kind:'bh', cat:'Patterns in practice',
+   text:'What a pattern really is (a solution to a problem in a context), how catalogs describe and group patterns, when to add or remove one, and how to spot anti-patterns.',
+   lab:'Sort all 23 patterns by purpose and scope, match scenarios to patterns, build catalog entries, and spot anti-patterns.', tags:['context · problem · solution','rule of three','anti-patterns']},
+  {n:14, file:'chapter14_leftover_patterns.html', title:'Leftover Patterns', chapter:'Appendix', kind:'bh', cat:'Mixed',
+   text:'Nine less common Gang of Four patterns in one tour: Bridge, Builder, Chain of Responsibility, Flyweight, Interpreter, Mediator, Memento, Prototype and Visitor.',
+   lab:'Nine mini-labs: remote × TV bridge, trip builder, email chain, 100k-tree flyweight forest, duck-language interpreter, smart-home mediator, game saves, monster cloning and nutrition visitors.', tags:['double dispatch','deep vs shallow copy','intrinsic state']}
 ];
-const READY = new Set([1,2,3,4,5,6,7,8,9,10]);
+const READY = new Set([1,2,3,4,5,6,7,8,9,10,11,12,13,14]);
 
 /* theme */
 const root = document.documentElement;
@@ -460,7 +472,7 @@ $('#cards').innerHTML = LESSONS.map(l => {
   return `<article class="lesson ${ok ? '' : 'pending'}">
     <div class="lesson-top"><div class="num c-${l.kind}">${l.n}</div>
       <div><div class="ch">Chapter ${l.n} · ${l.chapter} · ${l.cat}</div>
-      <h3>${ok ? `<a href="${l.file}" data-n="${l.n}">${l.title} Pattern${l.title.includes('&')?'s':''}</a>` : `${l.title} Pattern`}</h3></div></div>
+      <h3>${ok ? `<a href="${l.file}" data-n="${l.n}">${/Pattern|World/.test(l.title)?l.title:l.title+' Pattern'+(l.title.includes('&')?'s':'')}</a>` : `${l.title}`}</h3></div></div>
     <p>${l.text}</p>
     <div class="lab"><b>Lab:</b> ${l.lab}</div>
     <div class="tags">${l.tags.map(t => `<span>${t}</span>`).join('')}</div>

@@ -1,0 +1,2187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 11 · The Proxy Pattern</title>
+<meta name="claude:search" content="A study guide for Chapter 11 of Head First Design Patterns, the Proxy Pattern, laid out as a dark lesson page with a sidebar of sections. The reader follows the Mighty Gumball CEO who wants to monitor machines from far away, learns the remote proxy idea and Java RMI (stubs, skeletons, the registry, Serializable return values and transient fields), then meets the Proxy definition, a virtual proxy that shows a loading message while an album cover downloads, a protection proxy built with java.lang.reflect.Proxy and InvocationHandler for a dating service, the proxy zoo, and Proxy versus Decorator and Adapter. It includes a remote call lab with latency and failures, an image loading lab and an owner versus non-owner access lab, plus quizzes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sidebar-w:280px;
+  --void:#05060a;--bg:#0a0c12;--panel:#11141c;--panel-solid:#141822;
+  --ink:#f5f6f8;--body:#b4bac8;--muted:#7a8294;
+  --accent:#ff6a3d;--accent-2:#f5c15a;--accent-soft:rgba(255,106,61,.12);
+  --line:rgba(255,255,255,.075);--line-strong:rgba(255,255,255,.12);
+  --sidebar-bg:#080a10;--sidebar-text:#9aa3b5;
+  --code-bg:#0a0d14;--success:#3dd68c;--danger:#ff5d6a;--warning:#f5c15a;--info:#6cb6ff;
+  --behavioral:#3dd68c;
+  --display:'Syne',sans-serif;--main:'DM Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+  --radius:14px;--radius-sm:10px;
+  --shadow:0 0 0 1px rgba(255,255,255,.04),0 12px 40px rgba(0,0,0,.45);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --strong:#fff;--analogy-strong:#ffe7b0;
+  --k-kw:#ff8f6b;--k-cls:#7dd3fc;--k-fn:#86efac;--k-str:#fde68a;--k-cm:#6b7280;--k-num:#c4b5fd;--k-var:#e8e4dc;
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --void:#f4f2ee;--bg:#f4f2ee;--panel:#ffffff;--panel-solid:#ffffff;
+  --ink:#14161c;--body:#3b4150;--muted:#6a7180;
+  --accent:#d9481c;--accent-2:#b7791f;--accent-soft:rgba(217,72,28,.09);
+  --line:rgba(15,23,42,.09);--line-strong:rgba(15,23,42,.16);
+  --sidebar-bg:#ffffff;--sidebar-text:#4b5262;
+  --code-bg:#f7f6f3;--success:#15803d;--danger:#c81e2c;--warning:#b45309;--info:#0369a1;
+  --behavioral:#15803d;
+  --shadow:0 0 0 1px rgba(15,23,42,.06),0 10px 30px rgba(15,23,42,.07);
+  --strong:#14161c;--analogy-strong:#9a3412;
+  --k-kw:#c2410c;--k-cls:#0369a1;--k-fn:#15803d;--k-str:#a16207;--k-cm:#8a909c;--k-num:#7c3aed;--k-var:#1f2430;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:var(--main);background:var(--void);color:var(--ink);line-height:1.7;overflow-x:clip;font-size:16px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.86em;background:var(--accent-soft);color:var(--k-kw);padding:.08em .38em;border-radius:5px;overflow-wrap:anywhere}
+#space{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 55% at 15% -10%,rgba(255,106,61,.10),transparent 50%),
+  radial-gradient(ellipse 60% 45% at 90% 10%,rgba(108,182,255,.07),transparent 45%),
+  radial-gradient(ellipse 70% 50% at 50% 100%,rgba(61,214,140,.05),transparent 50%)}
+:root[data-theme=light] #space{opacity:.5}
+
+/* Sidebar */
+#sidebar{width:var(--sidebar-w);background:var(--sidebar-bg);color:var(--sidebar-text);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;display:flex;flex-direction:column;border-right:1px solid var(--line);transition:transform .35s var(--ease)}
+#sidebar::-webkit-scrollbar{width:3px}#sidebar::-webkit-scrollbar-thumb{background:rgba(128,128,128,.35)}
+.sb-head{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid var(--line)}
+.sb-kicker{font-size:.7rem;font-weight:700;color:var(--accent);margin-bottom:.35rem}
+.sb-title{font-family:var(--display);font-size:1.35rem;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
+.sb-sub{font-size:.8rem;color:var(--muted);margin-top:.25rem}
+.sb-tools{display:flex;gap:.4rem;margin-top:.9rem}
+.theme-btn{flex:1;font:600 .78rem var(--main);padding:.45rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--sidebar-text);cursor:pointer;min-height:36px}
+.theme-btn[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.progress{padding:.85rem 1.25rem;border-bottom:1px solid var(--line)}
+.progress-label{font-size:.72rem;color:var(--muted);margin-bottom:.4rem;display:flex;justify-content:space-between}
+.progress-track{background:var(--line-strong);border-radius:4px;height:3px;overflow:hidden}
+.progress-fill{background:linear-gradient(90deg,var(--accent),var(--accent-2));height:100%;width:0;transition:width .5s var(--ease)}
+#sidebar nav{padding:.4rem 0 2rem;flex:1}
+.nav-section{padding:.7rem 1.25rem .25rem;font-size:.72rem;font-weight:700;color:var(--muted);opacity:.75;margin-top:.55rem}
+.nav-link{display:flex;align-items:center;gap:.55rem;margin:1px .65rem;padding:.48rem .7rem;font-size:.84rem;color:var(--sidebar-text);text-decoration:none;border-radius:8px;line-height:1.35;transition:background .15s,color .15s}
+.nav-link:hover{background:var(--accent-soft);color:var(--ink)}
+.nav-link.active{color:var(--ink);background:linear-gradient(90deg,rgba(255,106,61,.16),rgba(255,106,61,.05));box-shadow:inset 2px 0 0 var(--accent)}
+.nav-dot{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;flex-shrink:0;opacity:.55}
+.nav-dot.visited{background:var(--accent);border-color:var(--accent);opacity:1}
+.nav-badge{margin-left:auto;font-size:.62rem;padding:1px 6px;border-radius:4px;font-weight:700}
+.b-bh{background:rgba(61,214,140,.16);color:var(--behavioral)}
+.b-st{background:rgba(108,182,255,.16);color:var(--info)}
+.b-ex{background:rgba(245,193,90,.16);color:var(--accent-2)}
+.b-qz{background:rgba(255,106,61,.16);color:var(--accent)}
+#menu{display:none;position:fixed;top:12px;left:12px;z-index:120;font:700 .9rem var(--main);padding:.6rem 1rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:44px;cursor:pointer;box-shadow:var(--shadow)}
+
+/* Main */
+#main{margin-left:var(--sidebar-w);position:relative;z-index:1;padding-bottom:5rem}
+.wrap{max-width:980px;padding:0 3rem}
+.hero{min-height:min(92vh,860px);display:flex;flex-direction:column;justify-content:center;padding:3rem 3rem 3.5rem;max-width:980px}
+.hero-kicker{font-size:.85rem;font-weight:700;color:var(--accent);margin-bottom:.85rem}
+.hero-chip{display:inline-flex;align-self:flex-start;margin-bottom:1rem;font:.74rem var(--mono);color:var(--body);padding:.42rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--accent-soft)}
+.hero-brand{font-family:var(--display);font-size:clamp(2.4rem,6.4vw,5.2rem);font-weight:800;letter-spacing:-.045em;line-height:.92;color:var(--strong);margin-bottom:1.2rem}
+.hero-brand span{background:linear-gradient(105deg,var(--strong) 15%,#ffb195 55%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-lead{font-size:clamp(1.02rem,1.5vw,1.18rem);color:var(--body);max-width:34rem;margin-bottom:1.9rem;line-height:1.6}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.85rem}
+.btn{font:700 .92rem var(--main);padding:.82rem 1.35rem;border-radius:999px;border:1px solid transparent;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;transition:transform .25s var(--ease),background .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--accent);color:#1a0b06}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+.btn-ghost:hover{border-color:var(--accent);background:var(--accent-soft)}
+.hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-top:3rem;max-width:720px}
+.hero-stats div{border-top:1px solid var(--line-strong);padding-top:.7rem}
+.hero-stats b{display:block;font-family:var(--display);font-size:1.6rem;color:var(--strong);line-height:1.1}
+.hero-stats span{font-size:.82rem;color:var(--muted)}
+@keyframes heroIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero>*{animation:heroIn .7s var(--ease) both}.hero>*:nth-child(2){animation-delay:.06s}.hero>*:nth-child(3){animation-delay:.12s}.hero>*:nth-child(4){animation-delay:.22s}.hero>*:nth-child(5){animation-delay:.32s}
+
+.guide-section,.pattern-section{margin-bottom:3.5rem;scroll-margin-top:24px}
+.section-eyebrow{font-size:.8rem;font-weight:700;color:var(--accent);margin-bottom:.4rem}
+.section-title{font-family:var(--display);font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:700;letter-spacing:-.03em;line-height:1.08;color:var(--strong);margin-bottom:.35rem}
+.section-rule{height:2px;width:64px;background:linear-gradient(90deg,var(--accent),transparent);margin:.8rem 0 1.4rem;border-radius:2px}
+.guide-section p,.pattern-body p{color:var(--body);margin-bottom:.9rem;max-width:70ch}
+.guide-section h3{font-family:var(--display);font-size:1.25rem;color:var(--strong);margin:1.8rem 0 .6rem;letter-spacing:-.01em}
+.guide-section ul{margin:0 0 1rem 1.2rem;color:var(--body)}
+.guide-section li{margin-bottom:.35rem}
+strong{color:var(--strong)}
+
+.card,.pattern-section,.anim-widget,.quiz-card,.gum-lab{background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card{padding:1.3rem 1.4rem;margin:1rem 0}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+
+/* Pattern section */
+.pattern-section{padding:0;overflow:hidden}
+.pattern-header{display:flex;gap:1.2rem;align-items:flex-start;padding:1.8rem 1.8rem 1.4rem;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(61,214,140,.06),transparent)}
+.pattern-icon{width:58px;height:58px;flex-shrink:0;border-radius:14px;display:grid;place-items:center;font:800 1.3rem var(--display);background:rgba(61,214,140,.14);color:var(--behavioral);border:1px solid rgba(61,214,140,.35)}
+.pattern-number{font-size:.8rem;font-weight:600;color:var(--muted)}
+.pattern-name{font-family:var(--display);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;letter-spacing:-.03em;color:var(--strong);line-height:1.1}
+.pattern-tagline{color:var(--body);margin-top:.3rem}
+.chip{display:inline-block;font-size:.74rem;font-weight:700;padding:.18rem .6rem;border-radius:999px;margin-right:.35rem}
+.badge-int{background:rgba(245,193,90,.14);color:var(--accent-2)}
+.badge-bh{background:rgba(61,214,140,.14);color:var(--behavioral)}
+.badge-ch{background:var(--accent-soft);color:var(--accent)}
+.pattern-body{padding:1.6rem 1.8rem .6rem}
+.pattern-step{margin-bottom:2rem}
+.step-label{display:flex;align-items:center;gap:.75rem;font-family:var(--display);font-size:1.12rem;font-weight:700;color:var(--strong);margin-bottom:.8rem}
+.step-label::after{content:'';flex:1;height:1px;background:var(--line)}
+
+.analogy{background:linear-gradient(135deg,rgba(245,193,90,.09),rgba(255,106,61,.05));border:1px solid rgba(245,193,90,.22);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:1rem;color:var(--body);font-style:italic}
+.analogy strong{font-style:normal;color:var(--analogy-strong)}
+.definition{font-family:var(--display);font-size:clamp(1.15rem,2vw,1.4rem);line-height:1.4;color:var(--strong);border-left:3px solid var(--accent);padding:.4rem 0 .4rem 1.1rem;margin:1rem 0 1.2rem;max-width:44rem}
+.callout{padding:1rem 1.2rem;border-radius:var(--radius-sm);margin:1rem 0;font-size:.93rem;max-width:72ch}
+.callout.info{background:rgba(108,182,255,.1);border-left:3px solid var(--info);color:var(--body)}
+.callout.warning{background:rgba(245,193,90,.1);border-left:3px solid var(--warning);color:var(--body)}
+.callout.danger{background:rgba(255,93,106,.09);border-left:3px solid var(--danger);color:var(--body)}
+.callout.success{background:rgba(61,214,140,.09);border-left:3px solid var(--success);color:var(--body)}
+.callout b{color:var(--strong)}
+
+.uml-diagram{font-family:var(--mono);font-size:.8rem;line-height:1.45;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-cls)}
+
+/* Code */
+.code-wrap{position:relative;margin:.6rem 0 1rem}
+.code-lang-bar{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.55rem}
+.cl-label{font-size:.78rem;color:var(--muted);margin-right:.3rem}
+.lang-tab{font:600 .8rem var(--main);padding:.4rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:36px}
+.lang-tab:hover{border-color:var(--accent)}
+.lang-tab.active{background:var(--accent);border-color:var(--accent);color:#1a0b06}
+.code-block{font-family:var(--mono);font-size:.82rem;line-height:1.6;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-var);tab-size:4}
+.code-block .kw{color:var(--k-kw)}.code-block .cls{color:var(--k-cls)}.code-block .fn{color:var(--k-fn)}
+.code-block .str{color:var(--k-str)}.code-block .cm{color:var(--k-cm);font-style:italic}.code-block .num{color:var(--k-num)}
+.code-title{font:600 .78rem var(--mono);color:var(--muted);margin-bottom:.35rem}
+.copy-btn{position:absolute;top:.5rem;right:.5rem;font:600 .74rem var(--main);padding:.3rem .7rem;border-radius:7px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--body);cursor:pointer;opacity:.85}
+.copy-btn:hover{color:var(--accent);border-color:var(--accent)}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.compare h4{font-size:.88rem;margin-bottom:.4rem}
+.bad h4{color:var(--danger)}.good h4{color:var(--success)}
+
+/* Tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:.75rem 0}
+th{padding:.6rem 1rem;text-align:left;font-weight:700;font-size:.8rem;border-bottom:2px solid var(--line-strong);color:var(--muted)}
+td{padding:.7rem 1rem;border-bottom:1px solid var(--line);vertical-align:top;color:var(--body)}
+tr:last-child td{border-bottom:none}
+.col-benefit{color:var(--success)!important}.col-cost{color:var(--warning)!important}.col-hurt{color:var(--danger)!important}
+td code{white-space:nowrap}
+.checklist{list-style:none;margin:0!important}
+.checklist li{position:relative;padding-left:1.7rem;margin-bottom:.55rem;color:var(--body)}
+.checklist li::before{content:'✓';position:absolute;left:0;top:0;color:var(--success);font-weight:700}
+
+/* Industry */
+.industry-box{border:1px solid rgba(108,182,255,.25);background:rgba(108,182,255,.06);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:.8rem}
+.industry-box .co{font-weight:700;color:var(--info);margin-bottom:.35rem}
+.industry-box p{margin:0}
+
+/* Flow rows */
+.flow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:stretch;margin:1rem 0}
+.flow-step{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem .95rem;position:relative}
+.flow-step .n{font:700 .8rem var(--mono);color:var(--accent)}
+.flow-step b{display:block;color:var(--strong);font-size:.95rem;line-height:1.3;margin:.15rem 0 .3rem}
+.flow-step span{font-size:.84rem;color:var(--body);line-height:1.45;display:block}
+.flow-step .role{margin-top:.5rem;font:600 .74rem var(--mono);color:var(--behavioral)}
+
+
+/* Animation */
+.anim-widget{padding:1.2rem 1.2rem .4rem;margin:.75rem 0;background:var(--panel)}
+.anim-mode-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem}
+.anim-mode-label{font-size:.8rem;color:var(--muted)}
+.anim-mode-select{font:600 1rem var(--main);padding:.45rem .7rem;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:40px}
+.anim-svg{width:100%;height:auto;display:block;user-select:none}
+.anim-box{fill:var(--panel-solid);stroke:var(--line-strong);stroke-width:1.5;transition:stroke .25s,fill .25s,opacity .25s}
+.anim-box.active{stroke:var(--accent);stroke-width:2.5;filter:drop-shadow(0 0 8px rgba(255,106,61,.45))}
+.anim-box.made{fill:rgba(61,214,140,.12);stroke:var(--success)}
+.anim-label{font:700 13px var(--main);fill:var(--ink)}
+.anim-sub{font:11px var(--main);fill:var(--muted)}
+.anim-role{font:600 10.5px var(--mono);fill:var(--behavioral)}
+.anim-edge{stroke:var(--line-strong);stroke-width:2;fill:none;stroke-linecap:round;transition:stroke .25s}
+.anim-edge.flash{stroke:var(--accent);stroke-width:2.8}
+.anim-packet{opacity:0;transition:opacity .2s}
+.anim-packet circle{fill:var(--accent)}
+.anim-packet text{font:700 11px var(--mono);fill:var(--accent-2)}
+.anim-teach{border-top:1px solid var(--line);padding:.85rem 0 .4rem;margin-top:.4rem;min-height:120px}
+.anim-teach-meta{display:flex;gap:.6rem;align-items:center;font-size:.76rem}
+.anim-phase{font-weight:700;padding:.12rem .55rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.anim-step-num{color:var(--muted)}
+.anim-teach-title{font-family:var(--display);font-weight:700;color:var(--strong);font-size:1.05rem;margin:.35rem 0 .15rem}
+.anim-caption{color:var(--body);font-size:.93rem}
+.anim-code-hint{font:.8rem var(--mono);color:var(--k-fn);margin-top:.35rem;min-height:1.2em}
+.anim-controls{display:flex;align-items:center;gap:.6rem;padding:.4rem 0 .9rem;flex-wrap:wrap}
+.anim-controls button{font:700 .85rem var(--main);padding:.55rem 1rem;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#1a0b06;cursor:pointer;min-height:40px}
+.anim-controls button.secondary{background:transparent;color:var(--accent)}
+.anim-step-dots{display:flex;gap:5px;margin-left:.25rem}
+.anim-step-dots span{width:7px;height:7px;border-radius:50%;background:var(--line-strong)}
+.anim-step-dots span.on{background:var(--accent)}
+
+.console{margin-top:.9rem;background:#07090e;color:#b9f5d0;font:.78rem/1.55 var(--mono);border-radius:10px;border:1px solid rgba(255,255,255,.08);padding:.7rem .9rem;height:170px;overflow-y:auto}
+.console .u{color:#f5c15a}.console .m{color:#7dd3fc}
+.lab-tools{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.lab-tools button{font:600 .8rem var(--main);padding:.45rem .85rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:40px}
+.lab-tools button:hover{border-color:var(--accent);color:var(--accent)}
+.lab-note{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+
+
+/* Quiz */
+.quiz-card{padding:1.35rem;margin-top:1rem;background:var(--panel)}
+.quiz-q{font-weight:600;font-size:1rem;color:var(--strong);margin-bottom:1rem}
+.quiz-options{display:flex;flex-direction:column;gap:.5rem}
+.quiz-option{text-align:left;font:500 .92rem var(--main);padding:.7rem 1rem;border-radius:var(--radius-sm);border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:44px;transition:border-color .15s,background .15s}
+.quiz-option:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft);color:var(--strong)}
+.quiz-option.correct{background:rgba(61,214,140,.12);border-color:var(--success);color:var(--success)}
+.quiz-option.wrong{background:rgba(255,93,106,.1);border-color:var(--danger);color:var(--danger)}
+.quiz-option:disabled{cursor:default}
+.quiz-explanation{margin-top:.75rem;padding:.75rem 1rem;background:var(--accent-soft);border-radius:var(--radius-sm);font-size:.88rem;color:var(--body);display:none}
+.quiz-score{font-family:var(--display);font-size:1.3rem;color:var(--strong);margin-top:1rem}
+
+.bullets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;list-style:none;margin:1rem 0!important}
+.bullets li{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem 1rem;font-size:.92rem;color:var(--body);margin:0}
+.toolbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.toolbox .card{margin:0}
+.toolbox h4{font-family:var(--display);color:var(--strong);margin-bottom:.4rem}
+.toolbox ul{margin:0 0 0 1.1rem;font-size:.9rem}
+footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padding-top:1.2rem;margin-top:3rem}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:1100px){.gum-lab{grid-template-columns:minmax(0,1fr)}.machine-wrap{max-width:340px;width:100%;margin:0 auto}}
+@media (max-width:900px){
+  #sidebar{transform:translateX(-100%);box-shadow:var(--shadow)}
+  body.nav-open #sidebar{transform:none}
+  #menu{display:block}
+  #main{margin-left:0}
+  .wrap{padding:0 1.1rem}
+  .hero{padding:5rem 1.1rem 2.5rem;min-height:auto}
+  .pattern-header,.pattern-body{padding-left:1.1rem;padding-right:1.1rem}
+  .grid-2,.grid-3,.compare,.bullets,.toolbox{grid-template-columns:minmax(0,1fr)}
+  .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--muted)}.stack td:empty{display:none}.pattern-header{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* shared lab controls (from chapter 10) */
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{font:600 .8rem var(--main);padding:.4rem .85rem;border-radius:999px;border:0;background:transparent;color:var(--body);cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#1a0b06}
+.lab-row{display:flex;flex-wrap:wrap;gap:.7rem 1rem;align-items:center;margin-bottom:.8rem}
+.lab-row label{font-size:.8rem;color:var(--muted)}
+.lab-select{font:600 .85rem var(--main);padding:.4rem .6rem;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:38px}
+.lab-select:disabled{opacity:.5}
+.stats{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr));gap:.5rem;margin:.8rem 0 0}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.5rem .65rem}
+.stats b{display:block;font:700 .98rem var(--mono);color:var(--strong);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stats span{font-size:.72rem;color:var(--muted)}
+.console .r{color:#ff8a94}.console .o{color:#e8ebf2}.console .t{color:#86efac}
+.impl-note{font-size:.8rem;color:var(--muted);min-height:1.3em}
+.matrix td:first-child{white-space:nowrap}
+.cell-move{color:var(--success)!important}
+@media (max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:first-child{grid-column:1/-1}}
+
+/* Chapter 11 additions */
+.pattern-icon.st-icon{background:rgba(108,182,255,.14);color:var(--info);border-color:rgba(108,182,255,.35)}
+.pattern-section.st .pattern-header{background:linear-gradient(180deg,rgba(108,182,255,.07),transparent)}
+.badge-st{background:rgba(108,182,255,.14);color:var(--info)}
+.lab{background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.3rem;margin:1rem 0}
+.lab-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:1.4rem}
+.lab-check{display:inline-flex;align-items:center;gap:.4rem;font-size:.84rem;color:var(--body);cursor:pointer;min-height:38px}
+.lab-check input{accent-color:var(--accent);width:18px;height:18px}
+.lab-input{font:500 .85rem var(--mono);padding:.4rem .6rem;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:38px;width:100%}
+.btn-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:.4rem 0 .2rem}
+.mini-btn{font:600 .8rem var(--mono);padding:.45rem .75rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--ink);cursor:pointer;min-height:40px}
+.mini-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.mini-btn.primary{background:var(--accent);border-color:var(--accent);color:#1a0b06}
+.mini-btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Remote proxy lab: the hops */
+.hops{display:flex;align-items:stretch;gap:.35rem;margin:.9rem 0 .4rem}
+.hop{flex:1 1 0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.65rem .7rem;position:relative;transition:border-color .25s,box-shadow .25s,background .25s}
+.hop .jvm{font:600 .64rem var(--mono);color:var(--muted);display:block;margin-bottom:.15rem}
+.hop b{display:block;color:var(--strong);font-size:.88rem;line-height:1.25}
+.hop .cls{display:block;font:500 .72rem var(--mono);color:var(--info);margin-top:.1rem}
+.hop .msg{display:block;font:.72rem/1.4 var(--mono);color:var(--body);margin-top:.45rem;min-height:3.9em;overflow-wrap:anywhere}
+.hop.client{border-top:3px solid var(--info)}
+.hop.server{border-top:3px solid var(--success)}
+.hop.net{border-top:3px dashed var(--accent-2)}
+.hop.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 18px rgba(255,106,61,.25);background:var(--accent-soft)}
+.hop.err{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger);background:rgba(255,93,106,.08)}
+.hop-arrow{flex:0 0 26px;display:grid;place-items:center;font:700 1.1rem var(--mono);color:var(--line-strong);transition:color .2s,transform .2s}
+.hop-arrow.go{color:var(--accent)}
+.hop-arrow.err{color:var(--danger)}
+.jvm-legend{display:flex;flex-wrap:wrap;gap:.9rem;font-size:.76rem;color:var(--muted)}
+.jvm-legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:.35rem;vertical-align:middle}
+.machines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.6rem 0}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.55rem .7rem;font-size:.78rem;color:var(--body)}
+.mcard b{display:block;font:600 .74rem var(--mono);color:var(--strong);overflow-wrap:anywhere}
+.mcard.sel{border-color:var(--accent-2)}
+.report{margin-top:.8rem;background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;font:.8rem/1.6 var(--mono);color:var(--k-fn);white-space:pre-wrap;min-height:4.2em}
+
+/* Virtual proxy lab */
+.album-list{display:flex;flex-direction:column;gap:.4rem}
+.album-btn{display:flex;align-items:center;gap:.6rem;text-align:left;font:500 .85rem var(--main);padding:.45rem .6rem;border-radius:10px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:48px}
+.album-btn:hover:not(:disabled){border-color:var(--accent);color:var(--strong)}
+.album-btn.sel{border-color:var(--accent);background:var(--accent-soft);color:var(--strong)}
+.album-btn .sw{width:30px;height:30px;border-radius:6px;flex-shrink:0}
+.album-btn small{display:block;color:var(--muted);font-size:.72rem}
+.album-btn .cached{margin-left:auto;font:600 .62rem var(--mono);color:var(--success);opacity:0}
+.album-btn .cached.on{opacity:1}
+.viewer{border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;background:var(--panel)}
+.win-bar{display:flex;align-items:center;gap:.45rem;padding:.45rem .7rem;background:var(--code-bg);border-bottom:1px solid var(--line);font:600 .78rem var(--main);color:var(--muted)}
+.win-bar i{width:10px;height:10px;border-radius:50%;background:var(--line-strong)}
+.win-bar span{margin-left:.4rem}
+.win-bar em{margin-left:auto;font:600 .7rem var(--mono);font-style:normal;color:var(--success)}
+.win-bar em.frozen{color:var(--danger)}
+.viewer-body{position:relative;display:grid;place-items:center;padding:1rem;min-height:300px;background:repeating-linear-gradient(45deg,transparent 0 10px,rgba(128,128,128,.04) 10px 20px)}
+.icon-box{position:relative;border:1px dashed var(--line-strong);display:grid;place-items:center;transition:width .35s var(--ease),height .35s var(--ease);max-width:100%}
+.icon-box svg{display:block;width:100%;height:100%}
+.placeholder{font:600 .9rem var(--main);color:var(--muted);text-align:center;padding:1rem}
+.placeholder .bar{width:120px;height:4px;margin:.7rem auto 0;background:var(--line-strong);border-radius:2px;overflow:hidden}
+.placeholder .bar span{display:block;height:100%;width:0;background:var(--accent)}
+.dim-tag{position:absolute;bottom:.45rem;right:.6rem;font:.7rem var(--mono);color:var(--muted)}
+.frozen-veil{position:absolute;inset:0;display:none;place-items:center;background:rgba(10,12,18,.55);color:#fff;font:700 .95rem var(--main);text-align:center;padding:1rem}
+.frozen-veil.show{display:grid}
+.state-chip{display:inline-block;font:600 .74rem var(--mono);padding:.25rem .6rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.state-chip.ok{background:rgba(61,214,140,.12);color:var(--success)}
+.state-chip.idle{background:var(--line);color:var(--muted)}
+
+/* Protection proxy lab */
+.profile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem}
+.profile h4{font-family:var(--display);color:var(--strong);font-size:1.1rem;margin-bottom:.2rem}
+.profile dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.2rem .8rem;font-size:.84rem;margin-top:.5rem}
+.profile dt{color:var(--muted)}.profile dd{color:var(--body);overflow-wrap:anywhere}
+.profile .stars{color:var(--accent-2);letter-spacing:.06em}
+.proxy-chip{display:inline-block;font:700 .76rem var(--mono);padding:.3rem .7rem;border-radius:999px;margin:.3rem 0}
+.proxy-chip.owner{background:rgba(108,182,255,.15);color:var(--info)}
+.proxy-chip.non{background:rgba(245,193,90,.16);color:var(--accent-2)}
+.handler{font:.76rem/1.55 var(--mono);background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:.6rem 0;overflow-x:auto;margin-top:.7rem}
+.handler div{white-space:pre;padding:0 .9rem;color:var(--k-var);border-left:3px solid transparent;transition:background .2s,border-color .2s}
+.handler div.hit{background:var(--accent-soft);border-left-color:var(--accent)}
+.handler div.hit.deny{background:rgba(255,93,106,.12);border-left-color:var(--danger)}
+.handler div.hit.allow{background:rgba(61,214,140,.12);border-left-color:var(--success)}
+.handler .kw{color:var(--k-kw)}.handler .cls{color:var(--k-cls)}.handler .fn{color:var(--k-fn)}.handler .str{color:var(--k-str)}.handler .cm{color:var(--k-cm);font-style:italic}.handler .num{color:var(--k-num)}
+.field-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem;align-items:center;margin:.35rem 0}
+
+/* Zoo & comparisons */
+.zoo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.zoo .card{margin:0;display:flex;flex-direction:column}
+.zoo h4{font-family:var(--display);color:var(--strong);font-size:1.05rem;margin-bottom:.15rem}
+.zoo .habitat{font:600 .72rem var(--mono);color:var(--accent-2);margin-bottom:.45rem}
+.zoo p{font-size:.9rem;margin-bottom:.5rem}
+.zoo .ex{margin-top:auto;font-size:.8rem;color:var(--muted)}
+.callflow{font:.8rem/1.6 var(--mono);background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.9rem 1.1rem;color:var(--k-cls);white-space:pre;overflow-x:auto;margin:1rem 0}
+
+@media (max-width:1100px){.lab-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.zoo,.machines{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){
+  .hops{flex-direction:column}
+  .hop-arrow{flex:0 0 22px;transform:rotate(90deg)}
+  .hop .msg{min-height:0}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="space"></div>
+<button id="menu" aria-controls="sidebar" aria-expanded="false">☰ Sections</button>
+
+<aside id="sidebar">
+  <div class="sb-head">
+    <a href="index.html" style="display:inline-block;font-size:.8rem;font-weight:600;color:var(--muted);text-decoration:none;margin-bottom:.7rem">← All lessons</a>
+    <div class="sb-kicker">Head First Design Patterns</div>
+    <div class="sb-title">Chapter 11 · Proxy</div>
+    <div class="sb-sub">Controlling Object Access · one lesson, one page</div>
+    <div class="sb-tools">
+      <button class="theme-btn" data-t="dark" aria-pressed="false">Dark</button>
+      <button class="theme-btn" data-t="light" aria-pressed="false">Light</button>
+    </div>
+  </div>
+  <div class="progress">
+    <div class="progress-label"><span>Progress</span><span id="prog-txt">0%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+  </div>
+  <nav id="nav"></nav>
+</aside>
+
+<main id="main">
+  <header class="hero" id="top">
+    <div class="hero-kicker">Head First Design Patterns · Chapter 11</div>
+    <div class="hero-chip">Subject · RealSubject · Proxy · InvocationHandler</div>
+    <h1 class="hero-brand">Controlling <span>Object Access</span></h1>
+    <p class="hero-lead">A proxy is a stand-in. It looks exactly like the object you wanted, so your code talks to it without a second thought, but it gets to decide what happens to each call first: send it across a network, wait until an expensive object is ready, or refuse it because you are not allowed.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#s1">Start learning</a>
+      <a class="btn btn-ghost" href="#s5">Try the remote proxy lab</a>
+    </div>
+    <div class="hero-stats">
+      <div><b>1</b><span>interface shared by the proxy and the real object</span></div>
+      <div><b>3</b><span>proxies built in the chapter: remote, virtual, protection</span></div>
+      <div><b>6</b><span>more species in the proxy zoo</span></div>
+      <div><b>3</b><span>working labs on this page</span></div>
+    </div>
+  </header>
+
+  <div class="wrap">
+
+  <!-- S1 STORY -->
+  <section class="guide-section" id="s1">
+    <div class="section-eyebrow">Section 1 · The story</div>
+    <h2 class="section-title">The CEO wants a report</h2>
+    <div class="section-rule"></div>
+    <p>The Mighty Gumball machines from Chapter 10 are in the field, and the CEO wants to keep an eye on them: for each machine, where it is, how many gumballs are left, and what state it is in. That sounds like an afternoon's work. <code>GumballMachine</code> already has <code>getCount()</code> and <code>getState()</code>; add a <code>location</code> field with a getter and write a small class that prints a report.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="monitorLocal">Copy</button><div class="code-title">GumballMonitor.java · first version</div><div class="code-block" data-code="monitorLocal" data-lang="java"></div></div>
+    <p>It runs, it prints a tidy report, and the team is pleased with themselves. Then the CEO explains what he actually meant.</p>
+    <div class="callout warning"><b>The catch:</b> the monitor has to run on the CEO's desktop, while the machines are spread across different cities. Each machine runs its own Java program in its own JVM. The monitor holds a plain Java reference to a <code>GumballMachine</code>, and a plain reference can only point to an object on the same heap. There is no machine object on the CEO's computer to point at.</div>
+    <h3>What we would like to keep</h3>
+    <p>The monitor's code is fine. It asks a machine three questions and formats the answers. Ideally we would not change that logic at all; we would just give the monitor something it can call that <em>behaves like</em> a gumball machine, and let that something worry about the fact that the real machine is hundreds of miles away. That something is a <strong>proxy</strong>.</p>
+  </section>
+
+  <!-- S2 REMOTE PROXY IDEA -->
+  <section class="guide-section" id="s2">
+    <div class="section-eyebrow">Section 2 · The idea</div>
+    <h2 class="section-title">A local representative for a remote object</h2>
+    <div class="section-rule"></div>
+    <p>A <strong>remote proxy</strong> is an object that lives in your program, implements the same methods as the real object, and turns each call into a message sent over the network. The real object, in another JVM, receives the message, does the work and sends the answer back. The proxy hands that answer to the caller as if it had computed it itself.</p>
+    <div class="flow">
+      <div class="flow-step"><span class="n">1</span><b>Client calls the proxy</b><span>The monitor calls <code>getCount()</code> on an object it believes is a gumball machine.</span><div class="role">client heap</div></div>
+      <div class="flow-step"><span class="n">2</span><b>Proxy packs the call</b><span>It writes the method name and arguments into bytes and sends them over a socket.</span><div class="role">client helper (stub)</div></div>
+      <div class="flow-step"><span class="n">3</span><b>Server side unpacks it</b><span>A helper on the server reads the bytes and calls the real method on the real object.</span><div class="role">service helper (skeleton)</div></div>
+      <div class="flow-step"><span class="n">4</span><b>The answer comes back</b><span>The return value is packed, sent back, unpacked by the proxy and returned to the monitor.</span><div class="role">real object answered</div></div>
+    </div>
+    <div class="analogy"><strong>Like a phone call with an interpreter.</strong> You speak to the interpreter next to you as if they were the person you need. They pass your words along a phone line to a colleague on the other end, who says them to the real person and brings the reply back. You never deal with the phone line; you just talk to someone who is in the room.</div>
+    <p>Two things are different from a normal method call, and the rest of the chapter's remote-proxy material is about them. First, the network can fail, so a remote call can throw an exception a local call never would. Second, everything that goes across the wire (arguments and return values) has to be turned into bytes, so it must be something Java knows how to serialize.</p>
+    <div class="callout info"><b>Good news:</b> you do not have to write the networking code. Java ships with a toolkit for exactly this, called <strong>RMI</strong> (Remote Method Invocation). RMI creates the helper objects for you and gives you a lookup service so clients can find remote objects by name.</div>
+  </section>
+
+  <!-- S3 RMI -->
+  <section class="guide-section" id="s3">
+    <div class="section-eyebrow">Section 3 · Java RMI in a nutshell</div>
+    <h2 class="section-title">Stubs, skeletons and a registry</h2>
+    <div class="section-rule"></div>
+    <p>RMI gives names to the two helpers from Section 2. The client helper is the <strong>stub</strong>; it is the remote proxy. The service helper is the <strong>skeleton</strong>. Your client calls a method on the stub, the stub talks to the skeleton over the network, and the skeleton calls your real service object.</p>
+    <div class="callflow">  CLIENT JVM                                         SERVER JVM
++--------------+    +----------------+         +------------------+    +-----------------+
+|  client      |---&gt;|  stub          |~~~net~~&gt;|  skeleton        |---&gt;|  service object |
+|  object      |    |  (the proxy)   |         |  (helper)        |    |  (real work)    |
+|              |&lt;---|  unpacks reply |&lt;~~net~~~|  packs result    |&lt;---|                 |
++--------------+    +----------------+         +------------------+    +-----------------+
+   thinks it is talking            "pretends to be the service"</div>
+    <div class="callout info"><b>Modern Java note:</b> the book describes the classic setup. Since Java 5, stubs are generated at runtime, so you no longer run the <code>rmic</code> tool, and separate skeleton classes have not been needed since Java 1.2; the RMI runtime plays that role. The idea is unchanged: there is still a proxy on the client and a dispatcher on the server.</div>
+
+    <h3>Making a remote service in five steps</h3>
+    <p>Here is a tiny service that greets people, written as an RMI remote object. It is not part of the gumball story; it is the smallest example that shows every piece.</p>
+    <div class="flow">
+      <div class="flow-step"><span class="n">1</span><b>Remote interface</b><span>Extend <code>java.rmi.Remote</code>. Every method declares <code>throws RemoteException</code>.</span></div>
+      <div class="flow-step"><span class="n">2</span><b>Implementation</b><span>Extend <code>UnicastRemoteObject</code> so it can be exported, and implement the interface.</span></div>
+      <div class="flow-step"><span class="n">3</span><b>Start the registry</b><span>Run <code>rmiregistry</code> (or create one in code). It maps names to stubs.</span></div>
+      <div class="flow-step"><span class="n">4</span><b>Register the service</b><span><code>Naming.rebind("name", service)</code> puts the service's stub in the registry.</span></div>
+      <div class="flow-step"><span class="n">5</span><b>Client lookup</b><span><code>Naming.lookup(url)</code> returns the stub, cast to the remote interface.</span></div>
+    </div>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">GreetingService.java · step 1</div><div class="code-block" data-code="rmiIface" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">GreetingServiceImpl.java · steps 2 to 4</div><div class="code-block" data-code="rmiImpl" data-lang="java"></div></div>
+    </div>
+    <div class="code-wrap"><button class="copy-btn" data-copy="rmiClient">Copy</button><div class="code-title">GreetingClient.java · step 5</div><div class="code-block" data-code="rmiClient" data-lang="java"></div></div>
+
+    <h3>The rules that trip people up</h3>
+    <ul class="checklist">
+      <li><b>Every remote method throws <code>RemoteException</code>.</b> It is a checked exception, so clients are forced to handle the possibility of a network failure. That is deliberate: a remote call is never as safe as a local one.</li>
+      <li><b>Arguments and return values must travel as bytes.</b> They must be primitives, Strings, most standard API types, or your own classes that implement <code>Serializable</code>. Otherwise the call fails at runtime when RMI tries to pack them.</li>
+      <li><b>Mark fields you do not want sent as <code>transient</code>.</b> Serialization follows every field of an object. A <code>transient</code> field is skipped, which matters when a field points at something that cannot or should not leave its JVM.</li>
+      <li><b>Start <code>rmiregistry</code> before you register.</b> And start it where it can see your classes. Forgetting this is the most common first-run failure.</li>
+      <li><b>The client needs the stub's interface.</b> It only ever sees the remote interface type; the actual stub class is created by RMI.</li>
+    </ul>
+  </section>
+
+  <!-- S4 REMOTE GUMBALL -->
+  <section class="guide-section" id="s4">
+    <div class="section-eyebrow">Section 4 · Back to the gumball machines</div>
+    <h2 class="section-title">A remote GumballMachine and an unchanged monitor</h2>
+    <div class="section-rule"></div>
+    <p>Now apply the five steps to the real problem. The goal is that the monitor's report logic survives untouched, and the only thing that changes is the <em>type</em> it depends on.</p>
+    <h3>Step 1: a remote interface for what the monitor needs</h3>
+    <p>The monitor only reads three things, so that is all the remote interface exposes. Note the return type of <code>getState()</code>: it returns a <code>State</code> object, which will have to cross the network.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="gmIface">Copy</button><div class="code-block" data-code="gmIface" data-lang="java"></div></div>
+    <h3>Step 2: make State serializable, and the machine reference transient</h3>
+    <p>Return values must be serializable, so <code>State</code> extends <code>Serializable</code>. But every state object holds a reference back to its <code>GumballMachine</code>. Without care, serializing one state would drag the whole machine (and every other state) across the wire. Marking that field <code>transient</code> tells Java to leave it behind.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="stateSerial">Copy</button><div class="code-block" data-code="stateSerial" data-lang="java"></div></div>
+    <div class="callout warning"><b>What the client receives:</b> a copy of the state object with its machine field set to <code>null</code>. That is fine for the monitor, which only prints it. Calling a method on that copy that uses the machine would fail, which is a good reminder that a serialized value is a snapshot, not a live remote object.</div>
+    <h3>Step 3: the machine becomes a remote service</h3>
+    <div class="code-wrap"><button class="copy-btn" data-copy="gmImpl">Copy</button><div class="code-block" data-code="gmImpl" data-lang="java"></div></div>
+    <h3>Step 4: register each machine</h3>
+    <div class="code-wrap"><button class="copy-btn" data-copy="gmRegister">Copy</button><div class="code-block" data-code="gmRegister" data-lang="java"></div></div>
+    <h3>Step 5: the monitor, now holding a proxy</h3>
+    <p>The monitor's field type changes from <code>GumballMachine</code> to <code>GumballMachineRemote</code>, and the calls are wrapped in a <code>try</code> because they can now fail. The report itself is the same.</p>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">GumballMonitor.java · remote version</div><div class="code-block" data-code="monitorRemote" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">GumballMonitorTestDrive.java</div><div class="code-block" data-code="monitorDrive" data-lang="java"></div></div>
+    </div>
+    <div class="callout success"><b>What we gained:</b> the monitor never opens a socket, never parses bytes and does not know which city a machine is in until it asks. It calls methods on an interface. Whether the object behind that interface is local or remote is decided by what we hand it, and RMI hands it a proxy.</div>
+  </section>
+
+  <!-- S5 REMOTE LAB -->
+  <section class="guide-section" id="s5">
+    <div class="section-eyebrow">Section 5 · Follow a remote call</div>
+    <h2 class="section-title">Remote proxy lab</h2>
+    <div class="section-rule"></div>
+    <p>Pick a machine and a method, then call it. Watch the call leave the monitor, get packed by the stub, cross the network, get unpacked by the skeleton and reach the real <code>GumballMachine</code>, then travel back with the answer. Make the network slow or take it down, or remove <code>Serializable</code> from <code>State</code>, and see what the client gets instead.</p>
+    <div class="lab">
+      <div class="lab-row">
+        <label for="rpMachine">Machine</label>
+        <select class="lab-select" id="rpMachine"></select>
+        <label for="rpMethod">Method</label>
+        <select class="lab-select" id="rpMethod">
+          <option value="getCount">getCount()</option>
+          <option value="getLocation">getLocation()</option>
+          <option value="getState">getState()</option>
+        </select>
+        <label for="rpNet">Network</label>
+        <select class="lab-select" id="rpNet">
+          <option value="fast">Fast (40 ms each way)</option>
+          <option value="slow">Slow (900 ms each way)</option>
+          <option value="down">Down (connection refused)</option>
+        </select>
+        <label class="lab-check"><input type="checkbox" id="rpSer" checked> State implements Serializable</label>
+      </div>
+      <div class="btn-row">
+        <button class="mini-btn primary" id="rpCall">Call method</button>
+        <button class="mini-btn" id="rpReport">Run monitor report</button>
+        <button class="mini-btn" id="rpAll">Report on all machines</button>
+        <button class="mini-btn" id="rpSell">Sell a gumball at the machine</button>
+      </div>
+      <div class="hops" id="hops"></div>
+      <div class="jvm-legend"><span><i style="background:var(--info)"></i>client JVM (CEO's desktop)</span><span><i style="background:var(--accent-2)"></i>network</span><span><i style="background:var(--success)"></i>server JVM (in the gumball machine)</span></div>
+      <div class="machines" id="rpMachines"></div>
+      <div class="stats">
+        <div><b id="rpLast">none yet</b><span>last result seen by the monitor</span></div>
+        <div><b id="rpTime">0 ms</b><span>round trip</span></div>
+        <div><b id="rpCalls">0</b><span>remote calls</span></div>
+        <div><b id="rpErrs">0</b><span>RemoteExceptions</span></div>
+      </div>
+      <div class="report" id="rpOut" aria-live="polite">Monitor output appears here.</div>
+      <div class="console" id="rpConsole" aria-live="polite"></div>
+      <div class="lab-note">Everything is simulated in this page; no network requests are made. The delays are real timers so you can feel the difference between a fast and a slow link.</div>
+    </div>
+    <div class="callout info"><b>Things to try:</b> call <code>getState()</code> with Serializable unchecked and notice that the real machine did its work; the failure happens on the way back. Set the network to slow and run a report on all machines to see why remote calls are best kept few and coarse. Sell a gumball at a machine, then call <code>getCount()</code> again: the proxy always asks the real object, it does not keep a copy.</div>
+  </section>
+
+  <!-- PATTERN SECTION -->
+  <section class="pattern-section st" id="p-proxy">
+    <div class="pattern-header">
+      <div class="pattern-icon st-icon">Px</div>
+      <div>
+        <div class="pattern-number">Structural Pattern · Chapter 11</div>
+        <h2 class="pattern-name">Proxy Pattern</h2>
+        <div class="pattern-tagline">Put a stand-in with the same interface in front of an object, and let it decide what happens to each call.</div>
+        <div style="margin-top:.55rem">
+          <span class="chip badge-int">Intermediate</span><span class="chip badge-st">Structural</span><span class="chip badge-ch">Also known as Surrogate</span>
+        </div>
+      </div>
+    </div>
+    <div class="pattern-body">
+      <div class="pattern-step">
+        <div class="step-label">① What Is It?</div>
+        <div class="analogy"><strong>A celebrity's agent.</strong> You cannot call the star directly; you call the agent, who speaks for them. The agent answers simple questions on the spot, passes along the requests worth passing, turns down the ones the star would never accept, and makes you wait while the star is busy. From your side it feels like dealing with the star's office. The agent never does the performing.</div>
+        <div class="definition">The Proxy Pattern provides a surrogate or placeholder for another object to control access to it.</div>
+        <p>"Surrogate or placeholder" means the proxy stands where the real object would stand: same interface, so the client cannot tell the difference. "Control access" is the reason it is there. The kinds of proxy differ in what that control means: a <strong>remote proxy</strong> controls access to an object in another address space, a <strong>virtual proxy</strong> controls access to an object that is expensive to create, and a <strong>protection proxy</strong> controls access based on who is calling.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">② The Problem It Solves</div>
+        <p>Sometimes a client should not, or cannot, talk to an object directly. The object lives in another process. Or it is so costly to build that you want to delay building it until the last moment. Or some callers may only use some of its methods. Putting that extra logic into the client spreads networking, loading or security code everywhere; putting it into the real object mixes it with the object's actual job.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">③ The Solution</div>
+        <p>Define a <strong>Subject</strong> interface that both the real object and the proxy implement. The <strong>Proxy</strong> keeps a reference to the <strong>RealSubject</strong> (and often creates it). Clients are given the proxy, typed as the Subject. Each call arrives at the proxy first, which does its access-control work and then forwards to the real subject when appropriate.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">④ Structure</div>
+<div class="uml-diagram">                 +-----------------------+
+                 |    &lt;&lt;interface&gt;&gt;      |
+   Client ------&gt;|        Subject        |
+                 |-----------------------|
+                 | request()             |
+                 +-----------+-----------+
+                             ^ implements
+              +--------------+---------------+
+              |                              |
+   +----------+----------+        +----------+----------+
+   |     RealSubject     |&lt;-------|        Proxy        |
+   |---------------------| subject|---------------------|
+   | request() {         |        | request() {         |
+   |   // the real work  |        |   // control access |
+   | }                   |        |   subject.request() |
+   +---------------------+        | }                   |
+                                  +---------------------+</div>
+        <div class="scroll"><table class="stack" style="margin-top:1rem">
+          <thead><tr><th>Participant</th><th>Responsibility</th><th>In the chapter</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Subject</strong></td><td>The common interface. Because the proxy implements it too, the proxy can be used anywhere the real object can.</td><td><code>GumballMachineRemote</code>, <code>Icon</code>, <code>Person</code></td></tr>
+            <tr><td><strong>RealSubject</strong></td><td>The object that does the real work and that the proxy represents.</td><td><code>GumballMachine</code>, <code>ImageIcon</code>, <code>PersonImpl</code></td></tr>
+            <tr><td><strong>Proxy</strong></td><td>Holds a reference to the real subject, may create or destroy it, and controls every call that reaches it.</td><td>RMI stub, <code>ImageProxy</code>, the dynamic <code>Proxy</code> plus its <code>InvocationHandler</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">▶ See It In Action</div>
+        <div class="anim-widget" id="anim">
+          <div class="anim-mode-bar">
+            <label class="anim-mode-label" for="animMode">Animation</label>
+            <select class="anim-mode-select" id="animMode" aria-label="Choose animation type">
+              <option value="story">Remote proxy (the CEO's gumball monitor)</option>
+              <option value="virtual">Virtual proxy (loading an album cover)</option>
+              <option value="structure">Structure walkthrough (Subject, Proxy, RealSubject)</option>
+            </select>
+          </div>
+          <svg class="anim-svg" id="animSvg" viewBox="0 0 720 185" role="img" aria-label="Client, proxy, a helper and the real subject with calls moving between them"></svg>
+          <div class="anim-teach">
+            <div class="anim-teach-meta"><span class="anim-phase" id="animPhase">Ready</span><span class="anim-step-num" id="animNum"></span></div>
+            <div class="anim-teach-title" id="animTitle">See it in action</div>
+            <div class="anim-caption" id="animCap">Press Play. Watch the highlighted box, read the role labels, then the "In code" line.</div>
+            <div class="anim-code-hint" id="animCode"></div>
+          </div>
+          <div class="anim-controls">
+            <button id="animPlay">▶ Play animation</button>
+            <button class="secondary" id="animPause" style="display:none" aria-pressed="false">❚❚ Pause</button>
+            <button class="secondary" id="animReplay" style="display:none">↻ Replay</button>
+            <div class="anim-step-dots" id="animDots"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑤ Code</div>
+        <p>A hand-written virtual proxy, the simplest kind to show in every language: the expensive image is only created the first time someone actually needs it. The chapter's version (Section 6) also loads in a background thread and shows a placeholder meanwhile.</p>
+        <div class="code-lang-bar" id="langBar">
+          <span class="cl-label">Language:</span>
+        </div>
+        <div class="code-wrap"><button class="copy-btn" data-copy="core">Copy</button><div class="code-block" id="coreCode"></div></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑥ Real Industry Example</div>
+        <div class="industry-box"><div class="co">RPC client stubs (Java RMI, gRPC)</div>
+          <p>gRPC generates a client stub class from a service definition. Your code calls ordinary methods on the stub, and the stub serializes the request, sends it over HTTP/2 and turns the reply (or a network error) into a return value or exception. It is the RMI stub idea with a different wire format.</p></div>
+        <div class="industry-box"><div class="co">Lazy loading in ORMs (Hibernate, JPA)</div>
+          <p>When you load an <code>Order</code>, Hibernate can hand you a proxy for its <code>Customer</code> instead of querying for it immediately. The first time you call a getter on that proxy, it runs the query and fills itself in. That is a virtual proxy in daily use.</p></div>
+        <div class="industry-box"><div class="co">Framework-generated proxies (Spring AOP)</div>
+          <p>A Spring bean marked <code>@Transactional</code> or <code>@PreAuthorize</code> is usually wrapped in a JDK dynamic proxy or a generated subclass. The proxy opens a transaction or checks the caller's roles, then calls the real bean. Same mechanism as the chapter's protection proxy.</p></div>
+        <div class="industry-box"><div class="co">JavaScript <code>Proxy</code> and reverse proxies</div>
+          <p>JavaScript has a built-in <code>Proxy</code> object with a handler that intercepts property reads and writes; Vue uses it to track which data a component depends on. At the infrastructure level, caching reverse proxies such as Nginx or a CDN stand in front of a server and answer repeat requests without bothering it.</p></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑦ Trade-offs</div>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th class="col-benefit">✓ Benefit</th><th class="col-cost">⚠ Cost</th><th class="col-hurt">When it hurts</th></tr></thead>
+          <tbody>
+            <tr><td>Clients use the same interface whether the object is local, lazy or guarded</td><td>A layer of indirection on every call</td><td>When a remote call is so transparent that people call it in tight loops</td></tr>
+            <tr><td>Access logic (network, loading, security, caching) lives in one class</td><td>One more class per subject, unless you use dynamic proxies</td><td>When the Subject interface is huge and every method must be forwarded by hand</td></tr>
+            <tr><td>The real subject stays focused on its real job</td><td>Behavior may differ in subtle ways (latency, exceptions, stale cache)</td><td>When callers assume local-call speed or reliability</td></tr>
+            <tr><td>The real object can be created late, or never</td><td>Identity checks and <code>equals</code> can surprise you: the proxy is not the real object</td><td>Code that compares references or inspects concrete classes</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑧ When to Use It</div>
+        <ul class="checklist">
+          <li>The real object lives in another process or machine, and you want clients to call it like a local object</li>
+          <li>The real object is expensive to create, and you want to create it only when (and if) it is needed</li>
+          <li>Different callers should have different rights to the same object</li>
+          <li>You want to add caching, logging, reference counting or locking around an object without touching it or its clients</li>
+          <li>Clients already depend on an interface, so a stand-in can be swapped in without them noticing</li>
+        </ul>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑨ Quick Quiz</div>
+        <div id="quickQuiz"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S6 VIRTUAL PROXY -->
+  <section class="guide-section" id="s6" style="margin-top:3.5rem">
+    <div class="section-eyebrow">Section 6 · Virtual proxy</div>
+    <h2 class="section-title">Showing album covers without freezing the window</h2>
+    <div class="section-rule"></div>
+    <p>New scenario: a small desktop app lets you pick an album from a menu and displays its cover, downloaded from an online store. Swing's <code>ImageIcon</code> can load an image from a URL, but the download can take seconds, and if it happens on the user-interface thread the whole window stops responding until it is done.</p>
+    <p>A <strong>virtual proxy</strong> fixes this. It implements the same <code>Icon</code> interface as <code>ImageIcon</code>, so Swing can paint it like any icon. Until the real image exists, the proxy paints a "Loading album cover, please wait..." message itself. Behind the scenes it starts the download on another thread, and once the real <code>ImageIcon</code> is ready it asks the window to repaint and from then on simply forwards every call.</p>
+    <div class="flow">
+      <div class="flow-step"><span class="n">1</span><b>First paint</b><span>The image is not there yet. The proxy draws the loading message and starts a background thread.</span><div class="role">proxy answers itself</div></div>
+      <div class="flow-step"><span class="n">2</span><b>Meanwhile</b><span>The window stays responsive. <code>getIconWidth()</code> returns a default size so layout still works.</span><div class="role">proxy answers itself</div></div>
+      <div class="flow-step"><span class="n">3</span><b>Download done</b><span>The thread creates the <code>ImageIcon</code>, stores it and calls <code>repaint()</code>.</span><div class="role">proxy creates RealSubject</div></div>
+      <div class="flow-step"><span class="n">4</span><b>Every later call</b><span>Paint, width and height all go straight to the real icon.</span><div class="role">proxy delegates</div></div>
+    </div>
+    <div class="code-wrap"><button class="copy-btn" data-copy="imageProxy">Copy</button><div class="code-title">ImageProxy.java</div><div class="code-block" data-code="imageProxy" data-lang="java"></div></div>
+    <div class="callout info"><b>Why <code>volatile</code>?</b> The field is written by the download thread and read by the Swing thread. Marking it <code>volatile</code> makes sure the painting thread sees the new icon as soon as it is set. The book uses a <code>synchronized</code> setter for the same reason.</div>
+    <h3>The proxy has states, so use the State Pattern</h3>
+    <p>Look at <code>ImageProxy</code> again: every method starts with "is the icon loaded yet?". That is the same smell that Chapter 10 cured. The proxy really has two states, <em>not loaded</em> and <em>loaded</em>, and each method behaves differently in each. Give each state its own object and the conditionals disappear.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="imageProxyState">Copy</button><div class="code-title">ImageProxy with State objects</div><div class="code-block" data-code="imageProxyState" data-lang="java"></div></div>
+    <h3>Isn't this just a Decorator?</h3>
+    <p>Structurally, both wrap an object that has the same interface. The difference is purpose. A decorator <strong>adds behavior</strong> to an object you already have, and you often stack several. A proxy <strong>controls access</strong> to an object, and may even be the one that decides when, or whether, the object comes into existence. <code>ImageProxy</code> does not make an icon fancier; it manages the fact that the icon is not available yet. Section 11 compares the two in detail.</p>
+  </section>
+
+  <!-- S7 VIRTUAL LAB -->
+  <section class="guide-section" id="s7">
+    <div class="section-eyebrow">Section 7 · Try the virtual proxy</div>
+    <h2 class="section-title">Album cover viewer lab</h2>
+    <div class="section-rule"></div>
+    <p>Pick albums from the menu. With the proxy on, the window shows a placeholder at once and keeps responding (watch the heartbeat counter in the title bar) while the cover "downloads". Switch the proxy off to load the <code>ImageIcon</code> directly on the UI thread and see the window freeze. Turn on caching to add a second kind of proxy behavior: covers already downloaded come back instantly.</p>
+    <div class="lab">
+      <div class="lab-grid">
+        <div>
+          <div class="lab-row" style="margin-bottom:.5rem">
+            <div class="seg" role="group" aria-label="Icon type">
+              <button data-vp="proxy" aria-pressed="true">ImageProxy</button>
+              <button data-vp="direct" aria-pressed="false">ImageIcon directly</button>
+            </div>
+          </div>
+          <div class="lab-row" style="margin-bottom:.6rem">
+            <label for="vpDelay">Download time</label>
+            <select class="lab-select" id="vpDelay">
+              <option value="1200">1.2 s</option>
+              <option value="2500" selected>2.5 s</option>
+              <option value="4500">4.5 s</option>
+            </select>
+            <label class="lab-check"><input type="checkbox" id="vpCache"> Cache covers</label>
+          </div>
+          <div class="album-list" id="albumList"></div>
+        </div>
+        <div>
+          <div class="viewer">
+            <div class="win-bar"><i></i><i></i><i></i><span>Favorite Albums</span><em id="vpBeat">UI thread ok · 0</em></div>
+            <div class="viewer-body" id="vpBody">
+              <div class="icon-box" id="vpIcon" style="width:320px;height:240px"><div class="placeholder">Choose an album from the menu</div></div>
+              <div class="dim-tag" id="vpDims">getIconWidth() = 800 · getIconHeight() = 600 (scaled)</div>
+              <div class="frozen-veil" id="vpVeil">Window not responding<br><small style="font-weight:500">the event thread is busy downloading</small></div>
+            </div>
+          </div>
+          <div class="lab-row" style="margin-top:.7rem"><span style="font-size:.8rem;color:var(--muted)">ImageProxy state:</span> <span class="state-chip idle" id="vpState">no image requested</span></div>
+          <div class="console" id="vpConsole" aria-live="polite"></div>
+          <div class="lab-tools"><button id="vpClear">Clear cache and console</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="callout info"><b>Things to try:</b> with the proxy on, click several albums quickly; the window never stops responding. Switch to "ImageIcon directly" and click an album, then click another one while it is frozen: the click is not handled until the download ends. With caching on, revisit an album and notice that no thread is started at all.</div>
+  </section>
+
+  <!-- S8 PROTECTION PROXY -->
+  <section class="guide-section" id="s8">
+    <div class="section-eyebrow">Section 8 · Protection proxy</div>
+    <h2 class="section-title">Dynamic proxies guard a dating service</h2>
+    <div class="section-rule"></div>
+    <p>Objectville has a matchmaking service. Each member has a profile, a <code>Person</code>, with a name, gender, interests and a "geek rating" that other members can vote on; the rating shown is the average of the votes. Two rules are obvious once someone breaks them:</p>
+    <ul class="checklist">
+      <li><b>You may edit your own profile, but you may not rate yourself.</b> Otherwise everyone would be a 10.</li>
+      <li><b>You may rate other people, but you may not edit their profiles.</b> Otherwise someone will rewrite your interests as a joke.</li>
+    </ul>
+    <p>The <code>Person</code> interface allows all of these calls on any object. We could put checks inside <code>PersonImpl</code>, but then the profile object would need to know who is calling, which is not its job. Instead we hand out <strong>protection proxies</strong>: an "owner" proxy when you look at your own profile and a "non-owner" proxy when you look at someone else's. Each proxy implements <code>Person</code>, so the rest of the app does not change.</p>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">Person.java (the Subject)</div><div class="code-block" data-code="personIface" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">PersonImpl.java (the RealSubject)</div><div class="code-block" data-code="personImpl" data-lang="java"></div></div>
+    </div>
+    <h3>Java writes the proxy class for you</h3>
+    <p>Writing two proxy classes by hand, each forwarding eight methods, would be tedious. Java's <code>java.lang.reflect.Proxy</code> creates a proxy class <strong>at runtime</strong> that implements whatever interfaces you name. It is called a <strong>dynamic proxy</strong>. Because you never see its source, you cannot put your access rules inside it. Instead every call on the proxy is passed to an object you supply, an <code>InvocationHandler</code>, through a single method:</p>
+    <div class="callflow">proxy.setGeekRating(9)
+   |
+   v   the generated Proxy class turns the call into data
+handler.invoke(proxy, Method setGeekRating, new Object[]{ 9 })
+   |
+   v   your handler decides
+allowed?  method.invoke(realPerson, args)   -&gt; result goes back to the caller
+denied?   throw new IllegalAccessException  -&gt; caller sees an exception</div>
+    <p>So the dynamic version of the pattern has two parts on the proxy side: the <code>Proxy</code> class that Java generates and the <code>InvocationHandler</code> you write. The handler is where the "control access" lives.</p>
+    <h3>Step 1: two handlers, one per set of rules</h3>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">OwnerInvocationHandler.java</div><div class="code-block" data-code="ownerHandler" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">NonOwnerInvocationHandler.java</div><div class="code-block" data-code="nonOwnerHandler" data-lang="java"></div></div>
+    </div>
+    <h3>Step 2: create the proxies</h3>
+    <p><code>Proxy.newProxyInstance()</code> needs a class loader, the interfaces the proxy should implement, and the handler. The result can be cast to <code>Person</code>.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="proxyFactory">Copy</button><div class="code-block" data-code="proxyFactory" data-lang="java"></div></div>
+    <h3>Step 3: test drive</h3>
+    <div class="code-wrap"><button class="copy-btn" data-copy="matchDrive">Copy</button><div class="code-block" data-code="matchDrive" data-lang="java"></div></div>
+    <div class="callout warning"><b>About that exception:</b> <code>IllegalAccessException</code> is a checked exception, and <code>Person.setGeekRating()</code> does not declare it. When a handler throws a checked exception the interface method did not declare, the dynamic proxy wraps it in an unchecked <code>UndeclaredThrowableException</code>. That is why the test drive catches a general exception. In real code you would throw an unchecked exception such as <code>SecurityException</code>, or declare one on the interface.</div>
+  </section>
+
+  <!-- S9 PROTECTION LAB -->
+  <section class="guide-section" id="s9">
+    <div class="section-eyebrow">Section 9 · Try the protection proxy</div>
+    <h2 class="section-title">Owner vs non-owner lab</h2>
+    <div class="section-rule"></div>
+    <p>Choose who is logged in and whose profile is open. The app picks the right proxy, owner or non-owner, and every button below calls a method on that proxy. The handler code next to the buttons lights up the line that made the decision, green for forwarded and red for refused.</p>
+    <div class="lab">
+      <div class="lab-grid">
+        <div>
+          <div class="lab-row" style="margin-bottom:.4rem">
+            <label for="ppUser">Logged in as</label>
+            <select class="lab-select" id="ppUser"></select>
+          </div>
+          <div class="lab-row" style="margin-bottom:.4rem">
+            <label for="ppProfile">Viewing profile of</label>
+            <select class="lab-select" id="ppProfile"></select>
+          </div>
+          <div><span class="proxy-chip owner" id="ppChip">owner proxy</span></div>
+          <div class="profile" id="ppCard" style="margin-top:.5rem"></div>
+          <div style="margin-top:.8rem;font-size:.78rem;color:var(--muted)">Getters</div>
+          <div class="btn-row">
+            <button class="mini-btn" data-pp="getName">getName()</button>
+            <button class="mini-btn" data-pp="getInterests">getInterests()</button>
+            <button class="mini-btn" data-pp="getGeekRating">getGeekRating()</button>
+          </div>
+          <div style="margin-top:.6rem;font-size:.78rem;color:var(--muted)">Setters</div>
+          <div class="field-grid"><input class="lab-input" id="ppName" aria-label="New name"><button class="mini-btn" data-pp="setName">setName()</button></div>
+          <div class="field-grid"><input class="lab-input" id="ppInterests" aria-label="New interests"><button class="mini-btn" data-pp="setInterests">setInterests()</button></div>
+          <div class="field-grid"><select class="lab-select" id="ppRating" aria-label="Rating to give"></select><button class="mini-btn" data-pp="setGeekRating">setGeekRating()</button></div>
+        </div>
+        <div>
+          <div class="code-title" id="ppHandlerTitle">OwnerInvocationHandler.invoke()</div>
+          <div class="handler" id="ppHandler"></div>
+          <div class="stats">
+            <div><b id="ppLast">none yet</b><span>last result</span></div>
+            <div><b id="ppAllowed">0</b><span>forwarded</span></div>
+            <div><b id="ppDenied">0</b><span>refused</span></div>
+            <div><b id="ppRatings">0</b><span>votes cast</span></div>
+          </div>
+          <div class="console" id="ppConsole" aria-live="polite"></div>
+          <div class="lab-tools"><button id="ppReset">Reset profiles</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="callout info"><b>Things to try:</b> log in as Joe, open Joe's profile and try to rate yourself. Then open Kelly's profile and try to change her name, and rate her a few times instead; watch her average move. Finally, log in as Kelly and open her own profile: now setName() works and setGeekRating() is refused. Notice that the same <code>PersonImpl</code> object sits behind both proxies; only the handler differs.</div>
+  </section>
+
+  <!-- S10 ZOO -->
+  <section class="guide-section" id="s10">
+    <div class="section-eyebrow">Section 10 · The proxy zoo</div>
+    <h2 class="section-title">More species of proxy</h2>
+    <div class="section-rule"></div>
+    <p>Remote, virtual and protection proxies are the three the chapter builds, but the same shape turns up in many other places. Each of these is a stand-in with the subject's interface; what changes is the kind of control it adds.</p>
+    <div class="zoo" id="zoo"></div>
+    <h3>A caching proxy in a few lines</h3>
+    <p>The album viewer lab's "Cache covers" option is this idea. Here it is in its plainest form, in front of a slow lookup service:</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="cachingProxy">Copy</button><div class="code-block" data-code="cachingProxy" data-lang="java"></div></div>
+    <div class="callout warning"><b>The usual caveat with caches:</b> a caching proxy can return stale data. Decide how long an entry may live and how it is invalidated before you add one; the client cannot tell that it got an old answer.</div>
+  </section>
+
+  <!-- S11 COMPARE -->
+  <section class="guide-section" id="s11">
+    <div class="section-eyebrow">Section 11 · Look-alikes</div>
+    <h2 class="section-title">Proxy vs Decorator vs Adapter</h2>
+    <div class="section-rule"></div>
+    <p>Proxy, Decorator and Adapter all wrap one object in another. If you only look at the class diagram you will mix them up. Ask instead what the wrapper is <em>for</em>, and what interface it shows the client.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Question</th><th>Proxy</th><th>Decorator</th><th>Adapter</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Intent</strong></td><td>Control access to an object</td><td>Add responsibilities to an object</td><td>Convert one interface into another</td></tr>
+        <tr><td><strong>Interface to the client</strong></td><td>Same as the real subject</td><td>Same as the component</td><td>Different: the one the client expects</td></tr>
+        <tr><td><strong>Who creates the wrapped object?</strong></td><td>Often the proxy itself, or it arrives from elsewhere (registry, framework)</td><td>The client, who then wraps it</td><td>The client, who then adapts it</td></tr>
+        <tr><td><strong>Stacking</strong></td><td>Unusual (but possible: a caching proxy in front of a remote proxy)</td><td>Common: decorators wrap decorators</td><td>Rare</td></tr>
+        <tr><td><strong>Might the real object not exist yet?</strong></td><td>Yes, for virtual proxies</td><td>No, it wraps a live object</td><td>No</td></tr>
+        <tr><td><strong>Chapter example</strong></td><td><code>ImageProxy</code>, RMI stub</td><td>Starbuzz condiments (Ch. 3)</td><td><code>TurkeyAdapter</code> (Ch. 7)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="compare">
+      <div class="good"><h4>Decorator: adds something to every call</h4><div class="code-wrap"><div class="code-block" data-code="decoSide" data-lang="java"></div></div></div>
+      <div class="good"><h4>Proxy: decides whether and how the call happens</h4><div class="code-wrap"><div class="code-block" data-code="proxySide" data-lang="java"></div></div></div>
+    </div>
+    <div class="callout success"><b>A one-line test:</b> if removing the wrapper means the client loses a <em>feature</em>, it was a decorator. If removing it means the client loses <em>protection, laziness or reachability</em> but the feature set is the same, it was a proxy. If the client could not even call the object without it because the method names differ, it was an adapter.</div>
+    <h3>How does the client end up with a proxy?</h3>
+    <p>If clients can still say <code>new ImageIcon(url)</code>, they can skip the proxy. A common answer is a <strong>factory</strong> that returns the Subject interface and decides internally whether to hand out the real object or a proxy, which is exactly what <code>getOwnerProxy()</code> and <code>getNonOwnerProxy()</code> do in Section 8 and what <code>Naming.lookup()</code> does for RMI.</p>
+  </section>
+
+  <!-- S12 WRAP -->
+  <section class="guide-section" id="s12">
+    <div class="section-eyebrow">Section 12 · Tools for your design toolbox</div>
+    <h2 class="section-title">Bullet points</h2>
+    <div class="section-rule"></div>
+    <ul class="bullets" id="bullets"></ul>
+    <h3>Where Proxy sits in your toolbox</h3>
+    <div class="toolbox">
+      <div class="card"><h4>OO basics</h4><ul><li>Abstraction</li><li>Encapsulation</li><li>Polymorphism</li><li>Inheritance</li></ul></div>
+      <div class="card"><h4>OO principles used here</h4><ul><li>Program to interfaces, not implementations</li><li>Favor composition over inheritance</li><li>Encapsulate what varies (how access is controlled)</li><li>A class should have only one reason to change</li></ul></div>
+      <div class="card"><h4>Related patterns</h4><ul><li><b>Decorator</b>: same wrapping shape, adds behavior</li><li><b>Adapter</b>: wraps to change the interface</li><li><b>Factory</b>: a good way to hand out proxies</li><li><b>State</b>: tidies a proxy that has loading phases</li></ul></div>
+    </div>
+  </section>
+
+  <!-- S13 QUIZ -->
+  <section class="guide-section" id="s13">
+    <div class="section-eyebrow">Section 13 · Practice</div>
+    <h2 class="section-title">Chapter quiz</h2>
+    <div class="section-rule"></div>
+    <p>Ten questions covering the whole chapter. Your score updates as you answer.</p>
+    <div id="masterQuiz"></div>
+    <div class="quiz-score" id="score">Score: 0 / 10</div>
+    <footer>Study notes for Chapter 11 of <em>Head First Design Patterns</em>, 2nd edition, by Eric Freeman and Elisabeth Robson (O'Reilly, 2020). The explanations and code are original and follow the chapter's gumball monitor, album cover and matchmaking examples; the Python, C++ and JavaScript versions are translations of the Java. Album titles in the lab are invented.</footer>
+  </section>
+  </div>
+</main>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Theme ---------- */
+const root = document.documentElement;
+const setTheme = t => {
+  root.dataset.theme = t;
+  document.querySelectorAll('.theme-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+  try { localStorage.setItem('ch11-theme', t); } catch (e) {}
+};
+let saved = null; try { saved = localStorage.getItem('ch11-theme'); } catch (e) {}
+setTheme(saved || root.dataset.theme || 'dark');
+document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)));
+
+/* ---------- Nav ---------- */
+const NAV = [
+  ['Start', [['top','Overview','']]],
+  ['The story', [['s1','The CEO wants a report','st'],['s2','A local representative','st']]],
+  ['Remote proxy', [['s3','Java RMI in a nutshell','st'],['s4','A remote GumballMachine','sp'],['s5','Remote proxy lab','ex']]],
+  ['The pattern', [['p-proxy','Proxy Pattern','sp']]],
+  ['More proxies', [['s6','Virtual proxy: album covers','sp'],['s7','Album cover lab','ex'],['s8','Protection proxy','sp'],['s9','Owner vs non-owner lab','ex'],['s10','The proxy zoo','st']]],
+  ['Wrap-up', [['s11','Proxy vs Decorator vs Adapter','st'],['s12','Bullet points & toolbox','st'],['s13','Chapter quiz','qz']]]
+];
+const tag = {st:['b-st','HF'],sp:['b-st','ST'],ex:['b-ex','LAB'],qz:['b-qz','QZ']};
+$('#nav').innerHTML = NAV.map(([g, items]) => `<div class="nav-section">${g}</div>` + items.map(([id, t, k]) =>
+  `<a class="nav-link" href="#${id}" data-id="${id}"><span class="nav-dot"></span>${t}${k ? `<span class="nav-badge ${tag[k][0]}">${tag[k][1]}</span>` : ''}</a>`).join('')).join('');
+const ids = NAV.flatMap(g => g[1].map(i => i[0]));
+let visited = new Set();
+try { visited = new Set(JSON.parse(localStorage.getItem('ch11-visited') || '[]')); } catch (e) {}
+const paint = () => {
+  document.querySelectorAll('.nav-link').forEach(a => a.querySelector('.nav-dot').classList.toggle('visited', visited.has(a.dataset.id)));
+  const pct = Math.round(100 * ids.filter(i => visited.has(i)).length / ids.length);
+  $('#prog').style.width = pct + '%'; $('#prog-txt').textContent = pct + '%';
+};
+const navObs = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const id = e.target.id;
+    document.querySelectorAll('.nav-link').forEach(a => a.classList.toggle('active', a.dataset.id === id));
+    visited.add(id);
+    try { localStorage.setItem('ch11-visited', JSON.stringify([...visited])); } catch (err) {}
+    paint();
+  });
+}, {rootMargin: '-35% 0px -55% 0px'});
+ids.forEach(i => { const el = document.getElementById(i); if (el) navObs.observe(el); });
+paint();
+const menu = $('#menu');
+menu.addEventListener('click', () => { const o = document.body.classList.toggle('nav-open'); menu.setAttribute('aria-expanded', o); });
+$('#nav').addEventListener('click', e => { if (e.target.closest('a')) { document.body.classList.remove('nav-open'); menu.setAttribute('aria-expanded', false); } });
+
+
+/* ---------- Highlighter ---------- */
+const KW = {
+  java: 'public private protected class interface implements extends void new return if else for int static final null this import throws throw try catch while boolean abstract super transient volatile synchronized instanceof',
+  pseudo: 'interface class implements new return if else for each in null',
+  python: 'from import class def return if else elif for in None self pass and not or lambda True False super raise try except is',
+  cpp: 'include class public private protected virtual void override return if else for int new const auto std using struct nullptr default explicit static_cast mutable',
+  js: 'class constructor return if else for of new const let this extends null super throw get'
+};
+const kwSets = Object.fromEntries(Object.entries(KW).map(([k, v]) => [k, new Set(v.split(' '))]));
+const hl = (src, lang) => {
+  const kws = kwSets[lang] || kwSets.java;
+  const cm = lang === 'python' ? '#.*' : '\\/\\/.*';
+  const re = new RegExp(`(${cm})|("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')|(\\b\\d+\\b)|([A-Za-z_]\\w*)|([\\s\\S])`, 'g');
+  let out = '', m;
+  while ((m = re.exec(src))) {
+    if (m[1]) out += `<span class="cm">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="str">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="num">${m[3]}</span>`;
+    else if (m[4]) {
+      const w = m[4], next = src.slice(re.lastIndex).match(/^\s*\(/);
+      if (kws.has(w)) out += `<span class="kw">${w}</span>`;
+      else if (/^[A-Z]/.test(w)) out += `<span class="cls">${w}</span>`;
+      else if (next) out += `<span class="fn">${w}</span>`;
+      else out += w;
+    } else out += esc(m[5]);
+  }
+  return out;
+};
+
+/* ---------- Code samples ---------- */
+const CODE = {
+monitorLocal: `public class GumballMonitor {
+    private final GumballMachine machine;   // a plain, local reference
+
+    public GumballMonitor(GumballMachine machine) {
+        this.machine = machine;
+    }
+
+    public void report() {
+        System.out.println("Machine at:    " + machine.getLocation());
+        System.out.println("Gumballs left: " + machine.getCount());
+        System.out.println("Current state: " + machine.getState());
+    }
+}
+
+// Works only when monitor and machine share one JVM:
+GumballMachine m = new GumballMachine("Austin, TX", 40);
+new GumballMonitor(m).report();`,
+rmiIface: `import java.rmi.Remote;
+import java.rmi.RemoteException;
+
+// The contract the client and the service share.
+public interface GreetingService extends Remote {
+    String greet(String name) throws RemoteException;
+}`,
+rmiImpl: `import java.rmi.Naming;
+import java.rmi.RemoteException;
+import java.rmi.server.UnicastRemoteObject;
+
+public class GreetingServiceImpl extends UnicastRemoteObject
+        implements GreetingService {
+
+    // UnicastRemoteObject's constructor exports the object
+    // and can fail, so ours must declare RemoteException too.
+    public GreetingServiceImpl() throws RemoteException { }
+
+    public String greet(String name) {
+        return "Hello, " + name + ", from the server";
+    }
+
+    public static void main(String[] args) throws Exception {
+        // rmiregistry must already be running (step 3)
+        GreetingService service = new GreetingServiceImpl();
+        Naming.rebind("Greeter", service);           // step 4
+        System.out.println("Greeter is registered");
+    }
+}`,
+rmiClient: `import java.rmi.Naming;
+import java.rmi.RemoteException;
+
+public class GreetingClient {
+    public static void main(String[] args) {
+        try {
+            // The registry hands back a stub: our remote proxy
+            GreetingService greeter =
+                (GreetingService) Naming.lookup("rmi://127.0.0.1/Greeter");
+
+            // Looks like an ordinary call. It is a network round trip.
+            System.out.println(greeter.greet("Ada"));
+        } catch (RemoteException e) {
+            System.out.println("Could not reach the service: " + e.getMessage());
+        } catch (Exception e) {
+            e.printStackTrace();   // bad URL, name not bound, ...
+        }
+    }
+}`,
+gmIface: `import java.rmi.Remote;
+import java.rmi.RemoteException;
+
+public interface GumballMachineRemote extends Remote {
+    int getCount() throws RemoteException;           // primitive: fine
+    String getLocation() throws RemoteException;     // String: fine
+    State getState() throws RemoteException;         // our own type: must be Serializable
+}`,
+stateSerial: `import java.io.Serializable;
+
+public interface State extends Serializable {
+    void insertQuarter();
+    void ejectQuarter();
+    void turnCrank();
+    void dispense();
+    void refill();
+}
+
+public class NoQuarterState implements State {
+    private static final long serialVersionUID = 1L;
+
+    // transient: do NOT serialize the machine along with the state
+    private transient GumballMachine machine;
+
+    public NoQuarterState(GumballMachine machine) {
+        this.machine = machine;
+    }
+
+    @Override
+    public String toString() { return "waiting for a quarter"; }
+
+    // ...insertQuarter(), ejectQuarter() etc. exactly as in Chapter 10
+}
+// HasQuarterState, SoldState, SoldOutState and WinnerState get the same treatment.`,
+gmImpl: `import java.rmi.RemoteException;
+import java.rmi.server.UnicastRemoteObject;
+
+public class GumballMachine extends UnicastRemoteObject
+        implements GumballMachineRemote {
+
+    private static final long serialVersionUID = 2L;
+    private final String location;
+    private State state;
+    private int count;
+    // ...the five state fields from Chapter 10...
+
+    public GumballMachine(String location, int count) throws RemoteException {
+        this.location = location;
+        this.count = count;
+        // ...create the state objects, pick the starting state...
+    }
+
+    public int getCount()       { return count; }
+    public String getLocation() { return location; }
+    public State getState()     { return state; }
+
+    // insertQuarter(), turnCrank() and friends are unchanged. They are
+    // not in GumballMachineRemote, so remote clients cannot call them.
+}`,
+gmRegister: `import java.rmi.Naming;
+
+public class GumballMachineTestDrive {
+    public static void main(String[] args) throws Exception {
+        if (args.length < 2) {
+            System.out.println("usage: GumballMachineTestDrive <host> <count>");
+            return;
+        }
+        String host = args[0];
+        int count = Integer.parseInt(args[1]);
+
+        GumballMachine machine = new GumballMachine(host, count);
+        Naming.rebind("//" + host + "/gumballmachine", machine);
+        System.out.println("Machine at " + host + " is listening");
+    }
+}
+
+// On each machine:
+//   % rmiregistry &
+//   % java GumballMachineTestDrive austin.mightygumball.com 40`,
+monitorRemote: `import java.rmi.RemoteException;
+
+public class GumballMonitor {
+    // Was GumballMachine; now the remote interface.
+    private final GumballMachineRemote machine;
+
+    public GumballMonitor(GumballMachineRemote machine) {
+        this.machine = machine;
+    }
+
+    public void report() {
+        try {
+            System.out.println("Machine at:    " + machine.getLocation());
+            System.out.println("Gumballs left: " + machine.getCount());
+            System.out.println("Current state: " + machine.getState());
+        } catch (RemoteException e) {
+            System.out.println("Machine unreachable: " + e.getMessage());
+        }
+    }
+}`,
+monitorDrive: `import java.rmi.Naming;
+
+public class GumballMonitorTestDrive {
+    public static void main(String[] args) {
+        String[] urls = {
+            "rmi://austin.mightygumball.com/gumballmachine",
+            "rmi://denver.mightygumball.com/gumballmachine",
+            "rmi://portland.mightygumball.com/gumballmachine"
+        };
+
+        for (String url : urls) {
+            try {
+                // lookup() returns a stub that implements
+                // GumballMachineRemote: the remote proxy
+                GumballMachineRemote machine =
+                    (GumballMachineRemote) Naming.lookup(url);
+                new GumballMonitor(machine).report();
+            } catch (Exception e) {
+                System.out.println("Could not look up " + url);
+            }
+        }
+    }
+}`,
+imageProxy: `import java.awt.Component;
+import java.awt.Graphics;
+import java.net.URL;
+import javax.swing.Icon;
+import javax.swing.ImageIcon;
+
+public class ImageProxy implements Icon {
+    private static final int DEFAULT_W = 800, DEFAULT_H = 600;
+
+    private final URL imageUrl;
+    private volatile ImageIcon realIcon;     // null until downloaded
+    private boolean loadStarted = false;
+
+    public ImageProxy(URL imageUrl) { this.imageUrl = imageUrl; }
+
+    public int getIconWidth() {
+        return realIcon != null ? realIcon.getIconWidth() : DEFAULT_W;
+    }
+
+    public int getIconHeight() {
+        return realIcon != null ? realIcon.getIconHeight() : DEFAULT_H;
+    }
+
+    public void paintIcon(Component c, Graphics g, int x, int y) {
+        if (realIcon != null) {
+            realIcon.paintIcon(c, g, x, y);              // delegate
+            return;
+        }
+        g.drawString("Loading album cover, please wait...", x + 300, y + 190);
+        if (!loadStarted) {
+            loadStarted = true;
+            Thread loader = new Thread(() -> {
+                realIcon = new ImageIcon(imageUrl, "Album cover");  // slow
+                c.repaint();                             // paint again, for real
+            });
+            loader.start();
+        }
+    }
+}`,
+imageProxyState: `public class ImageProxy implements Icon {
+    interface IconState extends Icon { }               // same methods as Icon
+
+    private final URL imageUrl;
+    private volatile IconState state = new NotLoaded();
+
+    public ImageProxy(URL url) { this.imageUrl = url; }
+
+    // The proxy just delegates to its current state
+    public int getIconWidth()  { return state.getIconWidth(); }
+    public int getIconHeight() { return state.getIconHeight(); }
+    public void paintIcon(Component c, Graphics g, int x, int y) {
+        state.paintIcon(c, g, x, y);
+    }
+
+    private class NotLoaded implements IconState {
+        private boolean started = false;
+        public int getIconWidth()  { return 800; }
+        public int getIconHeight() { return 600; }
+        public void paintIcon(Component c, Graphics g, int x, int y) {
+            g.drawString("Loading album cover, please wait...", x + 300, y + 190);
+            if (started) return;
+            started = true;
+            new Thread(() -> {
+                state = new Loaded(new ImageIcon(imageUrl));  // transition
+                c.repaint();
+            }).start();
+        }
+    }
+
+    private static class Loaded implements IconState {
+        private final ImageIcon icon;
+        Loaded(ImageIcon icon) { this.icon = icon; }
+        public int getIconWidth()  { return icon.getIconWidth(); }
+        public int getIconHeight() { return icon.getIconHeight(); }
+        public void paintIcon(Component c, Graphics g, int x, int y) {
+            icon.paintIcon(c, g, x, y);
+        }
+    }
+}`,
+personIface: `public interface Person {
+    String getName();
+    String getGender();
+    String getInterests();
+    int getGeekRating();
+
+    void setName(String name);
+    void setGender(String gender);
+    void setInterests(String interests);
+    void setGeekRating(int rating);      // adds one vote
+}`,
+personImpl: `public class PersonImpl implements Person {
+    private String name, gender, interests;
+    private int ratingTotal = 0;
+    private int ratingCount = 0;
+
+    public String getName()      { return name; }
+    public String getGender()    { return gender; }
+    public String getInterests() { return interests; }
+
+    public int getGeekRating() {
+        return ratingCount == 0 ? 0 : ratingTotal / ratingCount;
+    }
+
+    public void setName(String name)           { this.name = name; }
+    public void setGender(String gender)       { this.gender = gender; }
+    public void setInterests(String interests) { this.interests = interests; }
+
+    public void setGeekRating(int rating) {
+        ratingTotal += rating;
+        ratingCount++;
+    }
+}
+// Note: nothing here knows who is calling.`,
+ownerHandler: `import java.lang.reflect.*;
+
+public class OwnerInvocationHandler implements InvocationHandler {
+    private final Person person;
+
+    public OwnerInvocationHandler(Person person) {
+        this.person = person;
+    }
+
+    @Override
+    public Object invoke(Object proxy, Method method, Object[] args)
+            throws Throwable {
+        String name = method.getName();
+        if (name.equals("setGeekRating")) {
+            // rule: you cannot vote for yourself
+            throw new IllegalAccessException("Can't rate your own profile");
+        }
+        if (name.startsWith("get") || name.startsWith("set")) {
+            return forward(person, method, args);
+        }
+        throw new UnsupportedOperationException(name);
+    }
+
+    static Object forward(Person target, Method method, Object[] args)
+            throws Throwable {
+        try {
+            return method.invoke(target, args);
+        } catch (InvocationTargetException e) {
+            throw e.getCause();       // surface the real object's own error
+        }
+    }
+}`,
+nonOwnerHandler: `import java.lang.reflect.*;
+
+public class NonOwnerInvocationHandler implements InvocationHandler {
+    private final Person person;
+
+    public NonOwnerInvocationHandler(Person person) {
+        this.person = person;
+    }
+
+    @Override
+    public Object invoke(Object proxy, Method method, Object[] args)
+            throws Throwable {
+        String name = method.getName();
+        if (name.startsWith("get") || name.equals("setGeekRating")) {
+            // reading and voting are allowed
+            return OwnerInvocationHandler.forward(person, method, args);
+        }
+        if (name.startsWith("set")) {
+            // rule: you cannot edit someone else's profile
+            throw new IllegalAccessException("Only the owner can edit this");
+        }
+        throw new UnsupportedOperationException(name);
+    }
+}`,
+proxyFactory: `import java.lang.reflect.Proxy;
+
+public class PersonProxies {
+
+    static Person ownerProxy(Person person) {
+        return (Person) Proxy.newProxyInstance(
+                person.getClass().getClassLoader(),   // where to define the class
+                new Class<?>[] { Person.class },      // interfaces it implements
+                new OwnerInvocationHandler(person));  // who handles every call
+    }
+
+    static Person nonOwnerProxy(Person person) {
+        return (Person) Proxy.newProxyInstance(
+                person.getClass().getClassLoader(),
+                new Class<?>[] { Person.class },
+                new NonOwnerInvocationHandler(person));
+    }
+}`,
+matchDrive: `public class MatchMakingTestDrive {
+    public static void main(String[] args) {
+        Person joe = new PersonImpl();
+        joe.setName("Joe Javabean");
+        joe.setInterests("cars, computers, music");
+
+        Person asOwner = PersonProxies.ownerProxy(joe);
+        asOwner.setInterests("bowling, Go");                 // allowed
+        try {
+            asOwner.setGeekRating(10);                       // refused
+        } catch (RuntimeException e) {                       // see note below
+            System.out.println("Owner proxy: can't rate yourself");
+        }
+
+        Person asVisitor = PersonProxies.nonOwnerProxy(joe);
+        System.out.println(asVisitor.getName());              // allowed
+        try {
+            asVisitor.setInterests("knitting");               // refused
+        } catch (RuntimeException e) {
+            System.out.println("Non-owner proxy: can't edit someone else");
+        }
+        asVisitor.setGeekRating(3);                           // allowed
+        System.out.println("Rating is " + asVisitor.getGeekRating());
+    }
+}`,
+cachingProxy: `public interface PriceService {
+    double priceOf(String sku);
+}
+
+public class CachingPriceProxy implements PriceService {
+    private final PriceService real;                 // slow, maybe remote
+    private final Map<String, Double> cache = new HashMap<>();
+
+    public CachingPriceProxy(PriceService real) { this.real = real; }
+
+    public double priceOf(String sku) {
+        Double hit = cache.get(sku);
+        if (hit != null) return hit;                 // answered by the proxy
+        double price = real.priceOf(sku);            // only on a miss
+        cache.put(sku, price);
+        return price;
+    }
+}`,
+decoSide: `// Decorator: the client builds the stack,
+// and every layer adds to the result.
+Beverage drink = new Whip(new Mocha(new DarkRoast()));
+drink.cost();   // 0.99 + 0.20 + 0.10
+// Each wrapper always calls the inner object
+// and then contributes something of its own.`,
+proxySide: `// Proxy: the client just receives a Person.
+Person p = PersonProxies.nonOwnerProxy(kelly);
+p.getName();          // forwarded unchanged
+p.setName("Bob");     // never reaches kelly
+// The proxy adds no feature. It decides
+// whether, when and where the call happens.`
+};
+
+const CORE = {
+pseudo: `interface Image {                          // Subject
+  width()
+  display()
+}
+
+class HighResImage implements Image {      // RealSubject
+  constructor(file) {
+    print "Loading " + file + " from disk"  // slow, uses memory
+    pixels = readAll(file)
+  }
+  width()   { return pixels.width }
+  display() { print "Showing " + file }
+}
+
+class ImageProxy implements Image {        // Proxy
+  file, real = null
+  constructor(file) { this.file = file }   // cheap: nothing loaded
+
+  realImage() {
+    if real == null then real = new HighResImage(file)   // create on first use
+    return real
+  }
+  width()   { return realImage().width() }
+  display() { realImage().display() }
+}
+
+// Client only knows Image
+gallery = [new ImageProxy("a.png"), new ImageProxy("b.png")]
+gallery[0].display()   // loads a.png now; b.png is never loaded`,
+java: `interface Image {                                   // Subject
+    int width();
+    void display();
+}
+
+class HighResImage implements Image {               // RealSubject
+    private final String file;
+    private final int width;
+
+    HighResImage(String file) {
+        this.file = file;
+        System.out.println("Loading " + file + " from disk...");  // expensive
+        this.width = 4000;
+    }
+    public int width()    { return width; }
+    public void display() { System.out.println("Showing " + file); }
+}
+
+class ImageProxy implements Image {                 // Proxy
+    private final String file;
+    private HighResImage real;                      // created lazily
+
+    ImageProxy(String file) { this.file = file; }
+
+    private HighResImage realImage() {
+        if (real == null) {
+            real = new HighResImage(file);
+        }
+        return real;
+    }
+    public int width()    { return realImage().width(); }
+    public void display() { realImage().display(); }
+}
+
+public class Gallery {
+    public static void main(String[] args) {
+        Image[] images = { new ImageProxy("beach.png"), new ImageProxy("city.png") };
+        System.out.println("Gallery ready");        // nothing loaded yet
+        images[0].display();   // Loading beach.png from disk... Showing beach.png
+        images[0].display();   // Showing beach.png  (already loaded)
+        // city.png is never loaded because nobody looked at it
+    }
+}`,
+python: `from abc import ABC, abstractmethod
+
+
+class Image(ABC):                          # Subject
+    @abstractmethod
+    def width(self): ...
+    @abstractmethod
+    def display(self): ...
+
+
+class HighResImage(Image):                 # RealSubject
+    def __init__(self, file):
+        self.file = file
+        print(f"Loading {file} from disk...")   # expensive
+        self._width = 4000
+
+    def width(self):
+        return self._width
+
+    def display(self):
+        print(f"Showing {self.file}")
+
+
+class ImageProxy(Image):                   # Proxy
+    def __init__(self, file):
+        self.file = file
+        self._real = None                  # nothing loaded yet
+
+    def _real_image(self):
+        if self._real is None:
+            self._real = HighResImage(self.file)
+        return self._real
+
+    def width(self):
+        return self._real_image().width()
+
+    def display(self):
+        self._real_image().display()
+
+
+images = [ImageProxy("beach.png"), ImageProxy("city.png")]
+print("Gallery ready")
+images[0].display()   # Loading beach.png from disk... Showing beach.png
+images[0].display()   # Showing beach.png
+# city.png is never loaded`,
+cpp: `#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+struct Image {                                    // Subject
+    virtual int width() = 0;
+    virtual void display() = 0;
+    virtual ~Image() = default;
+};
+
+class HighResImage : public Image {               // RealSubject
+public:
+    explicit HighResImage(std::string f) : file(std::move(f)) {
+        std::cout << "Loading " << file << " from disk...\\n";   // expensive
+    }
+    int width() override { return 4000; }
+    void display() override { std::cout << "Showing " << file << "\\n"; }
+private:
+    std::string file;
+};
+
+class ImageProxy : public Image {                 // Proxy
+public:
+    explicit ImageProxy(std::string f) : file(std::move(f)) {}
+    int width() override { return realImage().width(); }
+    void display() override { realImage().display(); }
+private:
+    HighResImage& realImage() {
+        if (!real) real = std::make_unique<HighResImage>(file);   // lazy
+        return *real;
+    }
+    std::string file;
+    std::unique_ptr<HighResImage> real;
+};
+
+int main() {
+    std::vector<std::unique_ptr<Image>> images;
+    images.push_back(std::make_unique<ImageProxy>("beach.png"));
+    images.push_back(std::make_unique<ImageProxy>("city.png"));
+    std::cout << "Gallery ready\\n";
+    images[0]->display();   // Loading beach.png from disk... Showing beach.png
+    images[0]->display();   // Showing beach.png
+}`,
+js: `// Subject: anything with width() and display()
+
+class HighResImage {                         // RealSubject
+  constructor(file) {
+    this.file = file;
+    console.log("Loading " + file + " from disk...");   // expensive
+  }
+  width()   { return 4000; }
+  display() { console.log("Showing " + this.file); }
+}
+
+class ImageProxy {                           // Proxy
+  constructor(file) {
+    this.file = file;
+    this.real = null;                        // nothing loaded yet
+  }
+  realImage() {
+    if (this.real === null) this.real = new HighResImage(this.file);
+    return this.real;
+  }
+  width()   { return this.realImage().width(); }
+  display() { this.realImage().display(); }
+}
+
+const images = [new ImageProxy("beach.png"), new ImageProxy("city.png")];
+console.log("Gallery ready");
+images[0].display();   // Loading beach.png from disk... Showing beach.png
+images[0].display();   // Showing beach.png
+// city.png is never loaded`
+};
+
+document.querySelectorAll('.code-block[data-code]').forEach(el => { el.innerHTML = hl(CODE[el.dataset.code], el.dataset.lang); });
+
+const LANGS = [['pseudo','Pseudocode'],['java','Java'],['python','Python'],['cpp','C++'],['js','JavaScript']];
+let curLang = 'java';
+try { curLang = localStorage.getItem('ch11-lang') || 'java'; } catch (e) {}
+const langBar = $('#langBar');
+langBar.insertAdjacentHTML('beforeend', LANGS.map(([k, n]) => `<button class="lang-tab" data-lang="${k}">${n}</button>`).join(''));
+const showLang = k => {
+  curLang = k;
+  $('#coreCode').innerHTML = hl(CORE[k], k);
+  langBar.querySelectorAll('.lang-tab').forEach(b => b.classList.toggle('active', b.dataset.lang === k));
+  try { localStorage.setItem('ch11-lang', k); } catch (e) {}
+};
+langBar.addEventListener('click', e => { const b = e.target.closest('.lang-tab'); if (b) showLang(b.dataset.lang); });
+showLang(CORE[curLang] ? curLang : 'java');
+
+document.querySelectorAll('.copy-btn').forEach(b => b.addEventListener('click', async () => {
+  const k = b.dataset.copy;
+  const txt = k === 'core' ? CORE[curLang] : CODE[k];
+  try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; }
+  catch (e) { b.textContent = 'Copy blocked'; }
+  setTimeout(() => b.textContent = 'Copy', 1400);
+}));
+
+/* ---------- Zoo, bullets ---------- */
+const ZOO = [
+  ['Firewall Proxy', 'Habitat: corporate networks', 'Controls access to a set of network resources, letting approved traffic through and protecting the subject from "bad" clients.', 'Example: an outbound proxy server that only allows certain sites.'],
+  ['Smart Reference Proxy', 'Habitat: resource managers', 'Does extra bookkeeping whenever the subject is referenced, such as counting how many references exist or loading it from storage on first touch.', 'Example: a reference-counted handle that frees the object when the count hits zero.'],
+  ['Caching Proxy', 'Habitat: web servers and slow services', 'Keeps the results of expensive operations and returns a stored copy when the same request comes again, so multiple clients share the work.', 'Example: a CDN edge node or a memoizing service wrapper.'],
+  ['Synchronization Proxy', 'Habitat: multithreaded code', 'Guards the subject so that several threads can use it safely, typically by taking a lock around every call.', 'Example: Collections.synchronizedList() returns such a wrapper.'],
+  ['Complexity Hiding Proxy', 'Habitat: large legacy systems', 'Stands in front of a complicated set of classes and both hides that complexity and controls access to it. Sometimes called a Facade Proxy; unlike a Facade, it is about control, not just simplification.', 'Example: a single service object fronting several legacy subsystems with access checks.'],
+  ['Copy-On-Write Proxy', 'Habitat: memory-conscious code', 'Shares one copy of an object between clients and delays copying it until a client actually tries to modify it. A variant of the virtual proxy.', 'Example: Java\'s CopyOnWriteArrayList, or how operating systems share memory pages after fork().']
+];
+$('#zoo').innerHTML = ZOO.map(([n, h, p, x]) => `<div class="card"><h4>${n}</h4><div class="habitat">${h}</div><p>${esc(p)}</p><div class="ex">${esc(x)}</div></div>`).join('');
+
+const BULLETS = [
+  'The Proxy Pattern provides a representative for another object in order to control the client\'s access to it.',
+  'There are many ways to manage that access; the kinds of proxy are named after the kind of control.',
+  'A Remote Proxy manages the interaction between a client and a remote object, handling the network so the client does not have to.',
+  'A Virtual Proxy controls access to an object that is expensive to create, often creating it only when it is first needed.',
+  'A Protection Proxy controls access to the methods of an object based on who the caller is.',
+  'Many other variants exist: caching, synchronization, firewall, copy-on-write, smart reference and complexity hiding proxies.',
+  'Proxy is structurally similar to Decorator, but the two have different purposes: Decorator adds behavior, Proxy controls access.',
+  'Java\'s dynamic proxy support creates a proxy class at runtime and sends every call to an InvocationHandler you write.',
+  'Like any wrapper, a proxy adds classes and objects to your design, and a layer of indirection to every call.',
+  'In Java RMI the client gets a stub (the remote proxy); arguments and return values must be serializable, and remote methods throw RemoteException.'
+];
+$('#bullets').innerHTML = BULLETS.map(b => `<li>${esc(b)}</li>`).join('');
+
+/* ---------- Quizzes ---------- */
+const mkQuiz = (q, i, prefix) => `<div class="quiz-card" data-q="${prefix}${i}"><div class="quiz-q">${i + 1}. ${q.q}</div><div class="quiz-options">${
+  q.o.map((o, j) => `<button class="quiz-option" data-j="${j}">${'ABCD'[j]}) ${o}</button>`).join('')}</div><div class="quiz-explanation"></div></div>`;
+const QUICK = [{q:'What makes it possible to hand a client a proxy instead of the real object without the client noticing?', o:['The proxy extends the real object\'s class','The proxy and the real object implement the same Subject interface','The client uses reflection to find the real object','The proxy copies all of the real object\'s data'], a:1, e:['Inheritance is not required; the chapter\'s proxies implement an interface.','Correct! The client depends on the Subject, so either object fits.','Clients just call interface methods.','A proxy usually forwards calls; it does not need a copy of the data.']}];
+const MASTER = [
+  {q:'Why couldn\'t the first GumballMonitor watch machines in other cities?', o:['getCount() was private','A plain Java reference can only point to an object on the same heap, and each machine runs in its own JVM','The monitor had no try/catch','The machines were not singletons'], a:1, e:['The getters were public.','Correct! That is what the remote proxy solves.','Adding a try/catch does not make a remote object reachable.','Singletons are unrelated here.']},
+  {q:'In Java RMI, which helper is the remote proxy?', o:['The skeleton on the server','The rmiregistry','The stub on the client','UnicastRemoteObject'], a:2, e:['The skeleton is the server-side helper that calls the real object.','The registry is a lookup service that hands out stubs.','Correct! The client calls methods on the stub as if it were the service.','That is the base class that lets a service be exported.']},
+  {q:'Why does every method in a Remote interface declare RemoteException?', o:['To satisfy the compiler only','Because a remote call can fail in ways a local call cannot, and clients should be made to handle it','Because RMI cannot return values otherwise','It is optional and only for documentation'], a:1, e:['It does more than satisfy the compiler: it forces handling.','Correct! Network failures are real and the checked exception makes that explicit.','Return values work fine; the exception is about failures.','RMI requires it for remote methods.']},
+  {q:'The remote GumballMachine returns a State from getState(). What has to be true?', o:['State must extend Remote','State must be Serializable, and the reference back to the machine should be transient','State must be a String','Nothing; RMI can send any object'], a:1, e:['That would make every state a remote object, which is not what we want.','Correct! The state travels by value, without dragging the machine along.','A toString() would work, but the chapter sends the State object itself.','RMI can only send serializable values.']},
+  {q:'What does ImageProxy do before the real ImageIcon exists?', o:['Blocks until the download finishes','Throws an exception','Paints a "loading" message, reports a default size, and starts the download in another thread','Returns null from paintIcon()'], a:2, e:['Blocking is exactly what it was written to avoid.','The window must keep working, so it does not throw.','Correct! Then it delegates once the icon is ready.','paintIcon() returns void; the proxy draws a placeholder.']},
+  {q:'Why is the State Pattern a good fit for ImageProxy?', o:['It needs to be remote','Every method checks "is the image loaded?", so it has two states with different behavior','It needs to hide many classes','The proxy must be serializable'], a:1, e:['ImageProxy is a virtual proxy, not a remote one.','Correct! NotLoaded and Loaded objects remove the conditionals.','That would be a complexity hiding proxy.','Serialization is not involved.']},
+  {q:'With a Java dynamic proxy, where do you write the access-control logic?', o:['In the generated Proxy class','In an InvocationHandler\'s invoke() method','In PersonImpl','In the class loader'], a:1, e:['You never see or write the generated class.','Correct! Every call on the proxy is routed to invoke().','The point is to keep PersonImpl unaware of callers.','The class loader only defines the proxy class.']},
+  {q:'Joe views his own profile through the owner proxy and calls setGeekRating(10). What happens?', o:['The rating is added','The handler refuses with IllegalAccessException, which reaches the client wrapped in UndeclaredThrowableException','The call is forwarded to Kelly\'s profile','Nothing; the call is silently ignored'], a:1, e:['Owners may not rate themselves.','Correct! The checked exception is not declared by Person, so the proxy wraps it.','The proxy is bound to Joe\'s PersonImpl only.','The handler throws, so the client sees an exception.']},
+  {q:'Which is a key difference between Proxy and Decorator?', o:['Decorator implements a different interface','Proxy controls access to the subject; Decorator adds behavior to it','Proxy can only be remote','Decorators cannot be stacked'], a:1, e:['Both keep the same interface as the object they wrap; Adapter is the one that changes it.','Correct! Same shape, different intent.','Remote is only one kind of proxy.','Stacking decorators is very common.']},
+  {q:'Which proxy shares one copy of an object and only makes a copy when someone tries to change it?', o:['Caching proxy','Firewall proxy','Copy-on-write proxy','Smart reference proxy'], a:2, e:['A caching proxy stores results of expensive operations.','A firewall proxy filters network access.','Correct! It is a variant of the virtual proxy.','A smart reference proxy does bookkeeping, like reference counts.']}
+];
+$('#quickQuiz').innerHTML = QUICK.map((q, i) => mkQuiz(q, i, 'k')).join('').replace('1. ', '');
+$('#masterQuiz').innerHTML = MASTER.map((q, i) => mkQuiz(q, i, 'm')).join('');
+let score = 0, answered = 0;
+document.addEventListener('click', e => {
+  const b = e.target.closest('.quiz-option'); if (!b || b.disabled) return;
+  const card = b.closest('.quiz-card'), id = card.dataset.q, isM = id[0] === 'm';
+  const q = (isM ? MASTER : QUICK)[+id.slice(1)], j = +b.dataset.j;
+  card.querySelectorAll('.quiz-option').forEach(o => { o.disabled = true; if (+o.dataset.j === q.a) o.classList.add('correct'); });
+  if (j !== q.a) b.classList.add('wrong');
+  const ex = card.querySelector('.quiz-explanation'); ex.textContent = q.e[j]; ex.style.display = 'block';
+  if (isM) { answered++; if (j === q.a) score++; $('#score').textContent = `Score: ${score} / ${MASTER.length}` + (answered === MASTER.length ? (score === MASTER.length ? ' · perfect!' : ' · review the sections you missed') : ''); }
+});
+
+/* ---------- Animation ---------- */
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg = $('#animSvg');
+const BOX = {a:[20,55], b:[195,55], c:[370,55], d:[545,55]};
+const W = 155, H = 70;
+const LABELS = {
+  story: {a:['GumballMonitor','the client'], b:['Stub','looks like a machine'], c:['Skeleton','server-side helper'], d:['GumballMachine','the real object']},
+  virtual: {a:['Swing window','wants to paint'], b:['ImageProxy','realIcon = null'], c:['Loader thread','background'], d:['ImageIcon','the real image']},
+  structure: {a:['Client','uses Subject'], b:['Proxy','implements Subject'], c:['Proxy logic','check · load · send'], d:['RealSubject','implements Subject']}
+};
+const ROLES = {
+  story: {a:'Client', b:'Proxy (client JVM)', c:'Helper (server JVM)', d:'RealSubject'},
+  virtual: {a:'Client', b:'Proxy', c:'Helper', d:'RealSubject'},
+  structure: {a:'Client', b:'Proxy', c:'Access control', d:'RealSubject'}
+};
+const cx = k => BOX[k][0] + W / 2, topY = BOX.a[1], mid = BOX.a[1] + H / 2, bot = BOX.a[1] + H;
+const EDGES = {
+  ab: `M${BOX.a[0] + W} ${mid} L${BOX.b[0]} ${mid}`,
+  bc: `M${BOX.b[0] + W} ${mid} L${BOX.c[0]} ${mid}`,
+  cd: `M${BOX.c[0] + W} ${mid} L${BOX.d[0]} ${mid}`,
+  ret: `M${cx('d')} ${bot} C ${cx('d')} ${bot + 55}, ${cx('a')} ${bot + 55}, ${cx('a')} ${bot}`,
+  ba: `M${BOX.b[0] + 35} ${topY} C ${BOX.b[0] + 35} ${topY - 42}, ${BOX.a[0] + W - 35} ${topY - 42}, ${BOX.a[0] + W - 35} ${topY}`,
+  bd: `M${BOX.b[0] + W - 35} ${topY} C ${BOX.b[0] + W - 35} ${topY - 52}, ${BOX.d[0] + 35} ${topY - 52}, ${BOX.d[0] + 35} ${topY}`
+};
+svg.innerHTML = `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>` +
+  Object.entries(EDGES).map(([k, d]) => `<path class="anim-edge" id="e-${k}" d="${d}" marker-end="url(#ah)"/>`).join('') +
+  Object.entries(BOX).map(([k, [x, y]]) => `<g><rect class="anim-box" id="b-${k}" x="${x}" y="${y}" width="${W}" height="${H}" rx="12"/>
+    <text class="anim-role" id="r-${k}" x="${x + 12}" y="${y + 19}"></text>
+    <text class="anim-label" id="l-${k}" x="${x + 12}" y="${y + 41}"></text>
+    <text class="anim-sub" id="s-${k}" x="${x + 12}" y="${y + 58}"></text></g>`).join('') +
+  `<g class="anim-packet" id="pkt"><circle r="7"/><text id="pktTxt" y="-12" text-anchor="middle"></text></g>`;
+const setLabels = m => Object.keys(BOX).forEach(k => { $('#l-' + k).textContent = LABELS[m][k][0]; $('#s-' + k).textContent = LABELS[m][k][1]; $('#r-' + k).textContent = ROLES[m][k]; });
+
+const STEPS = {
+  story: [
+    {box:['a','b'], edge:'ab', pkt:'getCount()', phase:'Call', title:'The monitor calls what it thinks is a machine', cap:'GumballMonitor holds a GumballMachineRemote. It has no idea the object is a stub created by RMI.', code:'int n = machine.getCount();   // machine is a stub'},
+    {box:['b','c'], edge:'bc', pkt:'bytes', phase:'Marshal', title:'The stub packs the call and sends it', cap:'The stub writes the method name and arguments to bytes and ships them across the network to the machine\'s JVM.', code:'// stub: serialize "getCount", [] → socket'},
+    {box:['c','d'], edge:'cd', pkt:'getCount()', phase:'Dispatch', title:'The skeleton calls the real machine', cap:'On the server, the helper unpacks the request and makes an ordinary local call on the real GumballMachine.', code:'return realMachine.getCount();   // 40'},
+    {box:['d','a'], edge:'ret', pkt:'40', made:['a'], phase:'Return', title:'The answer travels all the way back', cap:'The result is serialized, sent back, unpacked by the stub and returned. To the monitor it looks like any method that returned 40.', code:'System.out.println("Gumballs left: " + n);'},
+    {box:['b','a'], edge:'ba', pkt:'RemoteException', phase:'Failure', title:'If the network fails, the proxy says so', cap:'A remote call can fail in ways a local one cannot. The stub reports it by throwing RemoteException, which the monitor must catch.', code:'catch (RemoteException e) { ... machine unreachable ... }'}
+  ],
+  virtual: [
+    {box:['a','b'], edge:'ab', pkt:'paintIcon()', phase:'Call', title:'Swing asks the icon to paint', cap:'The window treats ImageProxy as an ordinary Icon. It calls paintIcon() like it would on any icon.', code:'icon.paintIcon(c, g, x, y);'},
+    {box:['b','a'], edge:'ba', pkt:'"Loading..."', phase:'Placeholder', title:'No image yet, so the proxy answers itself', cap:'The real ImageIcon does not exist. The proxy draws "Loading album cover, please wait..." and reports a default 800×600 size.', code:'g.drawString("Loading album cover, please wait...", ...);'},
+    {box:['b','c'], edge:'bc', pkt:'start()', phase:'Defer', title:'The slow work goes to another thread', cap:'The proxy starts a loader thread so the window stays responsive during the download.', code:'new Thread(() -> { ... }).start();'},
+    {box:['c','d'], edge:'cd', pkt:'new ImageIcon(url)', made:['d'], phase:'Create', title:'The real subject is created, then repaint()', cap:'When the download completes the thread stores the real ImageIcon and asks the window to repaint.', code:'realIcon = new ImageIcon(url); c.repaint();'},
+    {box:['a','b','d'], edge:'bd', pkt:'paintIcon()', phase:'Delegate', title:'From now on, the proxy just forwards', cap:'The next paintIcon(), getIconWidth() and getIconHeight() calls go straight to the real ImageIcon.', code:'realIcon.paintIcon(c, g, x, y);'}
+  ],
+  structure: [
+    {box:['a','b'], edge:'ab', pkt:'request()', phase:'Call', title:'The client calls the Subject interface', cap:'The client only knows Subject. It was handed a Proxy, and it cannot tell.', code:'subject.request();'},
+    {box:['b','c'], edge:'bc', pkt:'check', phase:'Control', title:'The proxy does its access control', cap:'This is what kind of proxy it is: send it over the network, make sure the real object exists, or check the caller\'s rights.', code:'if (!allowed()) throw ...;  if (real == null) real = new RealSubject();'},
+    {box:['c','d'], edge:'cd', pkt:'request()', made:['d'], phase:'Forward', title:'The proxy forwards to the RealSubject', cap:'The real object does the actual work. It has no idea a proxy is in front of it.', code:'return real.request();'},
+    {box:['d','a'], edge:'ret', pkt:'result', phase:'Return', title:'The result reaches the client', cap:'The client gets the result as if it had called the real object directly.', code:'// same return type as RealSubject.request()'},
+    {box:['b','a'], edge:'ba', pkt:'refused', phase:'Or: no forward', title:'Sometimes the proxy answers alone', cap:'A protection proxy may refuse; a virtual proxy may return a placeholder; a caching proxy may return a stored result. The real subject is never bothered.', code:'throw new IllegalAccessException();   // or return cached'}
+  ]
+};
+let mode = 'story', step = -1, timer = null, playing = false;
+const pkt = $('#pkt');
+const dots = () => { $('#animDots').innerHTML = STEPS[mode].map((_, i) => `<span class="${i <= step ? 'on' : ''}"></span>`).join(''); };
+const movePacket = (edge, label) => {
+  const p = $('#e-' + edge), len = p.getTotalLength();
+  $('#pktTxt').textContent = label; pkt.style.opacity = 1;
+  const t0 = performance.now(), dur = reduce ? 1 : 900;
+  const tick = now => {
+    const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    const pt = p.getPointAtLength(len * e);
+    pkt.setAttribute('transform', `translate(${pt.x},${pt.y})`);
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+};
+const render = () => {
+  const s = STEPS[mode][step];
+  document.querySelectorAll('.anim-box').forEach(b => b.classList.remove('active', 'made'));
+  document.querySelectorAll('.anim-edge').forEach(e => e.classList.remove('flash'));
+  STEPS[mode].slice(0, step + 1).forEach(x => (x.made || []).forEach(m => $('#b-' + m).classList.add('made')));
+  s.box.forEach(b => $('#b-' + b).classList.add('active'));
+  $('#e-' + s.edge).classList.add('flash');
+  movePacket(s.edge, s.pkt);
+  $('#animPhase').textContent = s.phase;
+  $('#animNum').textContent = `Step ${step + 1} of ${STEPS[mode].length}`;
+  $('#animTitle').textContent = s.title;
+  $('#animCap').textContent = s.cap;
+  $('#animCode').textContent = 'In code: ' + s.code;
+  if (mode === 'virtual') $('#s-b').textContent = step >= 3 ? 'realIcon = ImageIcon' : 'realIcon = null';
+  dots();
+};
+const reset = () => {
+  clearInterval(timer); playing = false; step = -1; pkt.style.opacity = 0;
+  document.querySelectorAll('.anim-box').forEach(b => b.classList.remove('active', 'made'));
+  document.querySelectorAll('.anim-edge').forEach(e => e.classList.remove('flash'));
+  $('#animPhase').textContent = 'Ready'; $('#animNum').textContent = '';
+  $('#animTitle').textContent = 'See it in action';
+  $('#animCap').textContent = 'Press Play. Watch the highlighted box, read the role labels, then the "In code" line.';
+  $('#animCode').textContent = '';
+  $('#animPlay').style.display = ''; $('#animPause').style.display = 'none'; $('#animReplay').style.display = 'none';
+  setLabels(mode); dots();
+};
+const advance = () => {
+  if (step >= STEPS[mode].length - 1) { clearInterval(timer); playing = false; $('#animPause').style.display = 'none'; $('#animReplay').style.display = ''; $('#animPlay').style.display = 'none'; return; }
+  step++; render();
+  if (step === STEPS[mode].length - 1) advance();
+};
+const play = () => {
+  playing = true; $('#animPlay').style.display = 'none'; $('#animPause').style.display = ''; $('#animPause').textContent = '❚❚ Pause'; $('#animPause').setAttribute('aria-pressed', 'false');
+  if (step < 0) advance();
+  clearInterval(timer); timer = setInterval(advance, 2800);
+};
+$('#animPlay').addEventListener('click', play);
+$('#animPause').addEventListener('click', () => {
+  if (playing) { clearInterval(timer); playing = false; $('#animPause').textContent = '▶ Resume'; $('#animPause').setAttribute('aria-pressed', 'true'); }
+  else play();
+});
+$('#animReplay').addEventListener('click', () => { reset(); play(); });
+$('#animMode').addEventListener('change', e => { mode = e.target.value; reset(); });
+reset();
+
+/* ---------- Shared console helper ---------- */
+const makeLog = el => {
+  const out = [];
+  const fn = (t, cls = 'o') => {
+    out.push(`<div class="${cls}">${esc(t)}</div>`); if (out.length > 200) out.shift();
+    el.innerHTML = out.join(''); el.scrollTop = el.scrollHeight;
+  };
+  fn.clear = () => { out.length = 0; el.innerHTML = ''; };
+  return fn;
+};
+const sleep = ms => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 40) : ms));
+
+/* ---------- Remote proxy lab ---------- */
+const RP_INIT = [
+  {url:'austin.mightygumball.com', count:40, state:'NoQuarterState', text:'waiting for a quarter'},
+  {url:'denver.mightygumball.com', count:3, state:'HasQuarterState', text:'waiting for the crank to turn'},
+  {url:'portland.mightygumball.com', count:0, state:'SoldOutState', text:'sold out'}
+];
+let RPM = RP_INIT.map(m => ({...m}));
+const rp = {busy:false, calls:0, errs:0};
+const rpLog = makeLog($('#rpConsole'));
+const HOPS = [
+  ['client','client JVM','GumballMonitor','monitor.report()'],
+  ['client','client JVM','Stub','GumballMachineRemote'],
+  ['net','network','Wire','TCP socket'],
+  ['server','server JVM','Skeleton','RMI runtime'],
+  ['server','server JVM','GumballMachine','the real object']
+];
+$('#hops').innerHTML = HOPS.map(([k, j, b, c], i) => (i ? `<div class="hop-arrow" id="arr${i - 1}" aria-hidden="true">→</div>` : '') +
+  `<div class="hop ${k}" id="hop${i}"><span class="jvm">${j}</span><b>${b}</b><span class="cls">${c}</span><span class="msg" id="msg${i}"></span></div>`).join('');
+$('#rpMachine').innerHTML = RPM.map((m, i) => `<option value="${i}">${m.url}</option>`).join('');
+const drawMachines = () => {
+  const sel = +$('#rpMachine').value;
+  $('#rpMachines').innerHTML = RPM.map((m, i) => `<div class="mcard${i === sel ? ' sel' : ''}"><b>${m.url}</b>count = ${m.count} · ${m.state}</div>`).join('');
+};
+const hopClear = () => {
+  for (let i = 0; i < 5; i++) { $('#hop' + i).classList.remove('on', 'err'); $('#msg' + i).textContent = ''; }
+  for (let i = 0; i < 4; i++) { const a = $('#arr' + i); a.classList.remove('go', 'err'); a.textContent = '→'; }
+};
+const hopOn = (i, msg, err) => {
+  for (let k = 0; k < 5; k++) $('#hop' + k).classList.remove('on');
+  $('#hop' + i).classList.toggle('err', !!err);
+  if (!err) $('#hop' + i).classList.add('on');
+  $('#msg' + i).textContent = msg;
+};
+const arrow = (i, back, err) => { const a = $('#arr' + i); a.textContent = back ? '←' : '→'; a.classList.toggle('err', !!err); a.classList.toggle('go', !err); };
+let STEP_MS = 320;
+const fmt = (method, m) => method === 'getCount' ? String(m.count) : method === 'getLocation' ? `"${m.url}"` : `${m.state} (${m.text})`;
+class RemoteEx extends Error { constructor(type, msg) { super(msg); this.type = type; } }
+
+const remoteCall = async (idx, method) => {
+  const m = RPM[idx], net = $('#rpNet').value, lat = net === 'slow' ? 900 : 40, ser = $('#rpSer').checked;
+  const t0 = performance.now();
+  rp.calls++; $('#rpCalls').textContent = rp.calls;
+  hopClear();
+  rpLog(`> machine.${method}()   // machine is a stub for ${m.url}`, 'u');
+  hopOn(0, `calls ${method}()`); await sleep(STEP_MS);
+  arrow(0); hopOn(1, `marshal {method: "${method}", args: []}`);
+  rpLog('  stub: serializes method name and arguments', 't'); await sleep(STEP_MS);
+  arrow(1);
+  if (net === 'down') {
+    hopOn(2, 'connecting...'); rpLog(`  stub: opening a connection to ${m.url}...`, 'm');
+    await sleep(STEP_MS * 2);
+    hopOn(2, 'connection refused', true); arrow(1, true, true);
+    hopOn(1, 'throws java.rmi.ConnectException', true); arrow(0, true, true);
+    hopOn(0, 'catch (RemoteException e)', true);
+    throw new RemoteEx('java.rmi.ConnectException', `Connection refused to host: ${m.url}`);
+  }
+  hopOn(2, `request → (${lat} ms)`); rpLog(`  network: request in flight (${lat} ms)`, 'm'); await sleep(lat + STEP_MS / 2);
+  arrow(2); hopOn(3, `unmarshal, call ${method}()`); rpLog('  skeleton: deserializes request, finds the method', 't'); await sleep(STEP_MS);
+  arrow(3); const val = fmt(method, m);
+  hopOn(4, `${method}() returns ${val}`); rpLog(`  GumballMachine.${method}() → ${val}   (an ordinary local call)`, 'o'); await sleep(STEP_MS);
+  arrow(3, true);
+  if (method === 'getState' && !ser) {
+    hopOn(3, `can't serialize ${m.state}`, true); rpLog(`  skeleton: java.io.NotSerializableException: ${m.state}`, 'r');
+    await sleep(STEP_MS);
+    arrow(2, true, true); hopOn(2, '← error reply', true); await sleep(lat);
+    arrow(1, true, true); hopOn(1, 'throws java.rmi.UnmarshalException', true);
+    arrow(0, true, true); hopOn(0, 'catch (RemoteException e)', true);
+    throw new RemoteEx('java.rmi.UnmarshalException', `error unmarshalling return; nested exception is java.io.NotSerializableException: ${m.state}`);
+  }
+  hopOn(3, `marshal return value`); rpLog('  skeleton: serializes the return value', 't'); await sleep(STEP_MS);
+  arrow(2, true); hopOn(2, `← reply (${lat} ms)`); await sleep(lat + STEP_MS / 2);
+  arrow(1, true); hopOn(1, `unmarshal → ${val}`); rpLog('  stub: deserializes the reply', 't'); await sleep(STEP_MS);
+  arrow(0, true); hopOn(0, `got ${val}`);
+  const ms = Math.round(performance.now() - t0);
+  $('#rpTime').textContent = ms + ' ms'; $('#rpLast').textContent = val;
+  rpLog(`  monitor receives ${val}   (round trip ${ms} ms)`, 'u');
+  return val;
+};
+const rpFail = e => {
+  rp.errs++; $('#rpErrs').textContent = rp.errs; $('#rpLast').textContent = e.type.split('.').pop();
+  rpLog(`  ${e.type}: ${e.message}`, 'r');
+};
+const rpLock = on => { rp.busy = on; ['#rpCall', '#rpReport', '#rpAll', '#rpSell', '#rpMachine'].forEach(s => $(s).disabled = on); };
+const report = async idx => {
+  const m = RPM[idx];
+  try {
+    const loc = await remoteCall(idx, 'getLocation');
+    const cnt = await remoteCall(idx, 'getCount');
+    const st = await remoteCall(idx, 'getState');
+    return `Gumball Machine: ${loc.replace(/"/g, '')}\nCurrent inventory: ${cnt} gumballs\nCurrent state: ${st.replace(/^\w+ \((.*)\)$/, '$1')}`;
+  } catch (e) {
+    if (!(e instanceof RemoteEx)) throw e;
+    rpFail(e);
+    return `Gumball Machine: ${m.url}\n  unreachable: ${e.type}`;
+  }
+};
+$('#rpCall').addEventListener('click', async () => {
+  if (rp.busy) return; rpLock(true);
+  try { const v = await remoteCall(+$('#rpMachine').value, $('#rpMethod').value); $('#rpOut').textContent = `${$('#rpMethod').value}() returned ${v}`; }
+  catch (e) { if (!(e instanceof RemoteEx)) throw e; rpFail(e); $('#rpOut').textContent = `RemoteException caught by the monitor:\n${e.type}: ${e.message}`; }
+  finally { rpLock(false); }
+});
+$('#rpReport').addEventListener('click', async () => {
+  if (rp.busy) return; rpLock(true);
+  try { $('#rpOut').textContent = 'Running report...'; $('#rpOut').textContent = await report(+$('#rpMachine').value); }
+  finally { rpLock(false); }
+});
+$('#rpAll').addEventListener('click', async () => {
+  if (rp.busy) return; rpLock(true);
+  const t0 = performance.now(), parts = [];
+  STEP_MS = 130;
+  try {
+    for (let i = 0; i < RPM.length; i++) {
+      $('#rpMachine').value = i; drawMachines();
+      $('#rpOut').textContent = (parts.length ? parts.join('\n\n') + '\n\n' : '') + `Asking ${RPM[i].url}...`;
+      parts.push(await report(i));
+    }
+    $('#rpOut').textContent = parts.join('\n\n') + `\n\n(9 remote calls, ${Math.round((performance.now() - t0) / 100) / 10} s in total; animation sped up for the batch)`;
+  } finally { STEP_MS = 320; rpLock(false); }
+});
+$('#rpSell').addEventListener('click', () => {
+  if (rp.busy) return;
+  const m = RPM[+$('#rpMachine').value];
+  if (m.count === 0) { rpLog(`(at ${m.url}) a customer tries to buy, but the machine is sold out`, 'r'); return; }
+  m.count--;
+  if (m.count === 0) { m.state = 'SoldOutState'; m.text = 'sold out'; }
+  else { m.state = 'NoQuarterState'; m.text = 'waiting for a quarter'; }
+  rpLog(`(at ${m.url}) a customer buys a gumball: count is now ${m.count}. This happened on the server; no proxy was involved.`, 'm');
+  drawMachines();
+});
+$('#rpMachine').addEventListener('change', drawMachines);
+drawMachines();
+rpLog('Three machines registered in their rmiregistry. The monitor has looked up a stub for each.');
+
+/* ---------- Virtual proxy lab ---------- */
+const ALBUMS = [
+  {id:'mc', title:'Midnight Compiler', artist:'The Null Pointers', c:['#ff6a3d','#6d28d9'], w:600, h:600, motif:'rings'},
+  {id:'gc', title:'Garbage Collection Blues', artist:'Heap Street', c:['#0ea5e9','#0f172a'], w:640, h:640, motif:'bars'},
+  {id:'as', title:'Async Sunrise', artist:'The Callback Kids', c:['#f5c15a','#be123c'], w:700, h:520, motif:'sun'},
+  {id:'rr', title:'Refactor Rhapsody', artist:'Clean Code Quartet', c:['#3dd68c','#134e4a'], w:560, h:560, motif:'grid'},
+  {id:'sv', title:'Static Void', artist:'The Mains', c:['#c4b5fd','#1e1b4b'], w:620, h:620, motif:'dots'}
+];
+const SCALE = 0.4;
+const coverSVG = a => {
+  const {w, h} = a, g = 'g' + a.id, fs = Math.min(44, Math.floor((w - 60) / (a.title.length * .9)));
+  let art = '';
+  if (a.motif === 'rings') art = [0, 1, 2, 3, 4].map(i => `<circle cx="${w / 2}" cy="${h * .42}" r="${60 + i * 42}" fill="none" stroke="#fff" stroke-opacity="${.5 - i * .08}" stroke-width="10"/>`).join('');
+  if (a.motif === 'bars') art = Array.from({length: 12}, (_, i) => `<rect x="${40 + i * 48}" y="${h * .62 - (i * 37 % 200) - 40}" width="30" height="${(i * 37 % 200) + 40}" fill="#fff" fill-opacity=".55" rx="6"/>`).join('');
+  if (a.motif === 'sun') art = `<circle cx="${w / 2}" cy="${h * .55}" r="150" fill="#fff" fill-opacity=".8"/>` + Array.from({length: 6}, (_, i) => `<rect x="0" y="${h * .55 + i * 26}" width="${w}" height="12" fill="${a.c[1]}"/>`).join('');
+  if (a.motif === 'grid') art = Array.from({length: 25}, (_, i) => `<rect x="${70 + (i % 5) * 86}" y="${40 + Math.floor(i / 5) * 72}" width="60" height="50" rx="8" fill="#fff" fill-opacity="${(i * 7 % 10) / 14 + .1}"/>`).join('');
+  if (a.motif === 'dots') art = Array.from({length: 40}, (_, i) => `<circle cx="${(i * 97 % 560) + 30}" cy="${(i * 61 % 360) + 40}" r="${(i % 4) * 7 + 6}" fill="#fff" fill-opacity=".6"/>`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Cover of ${a.title}"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a.c[0]}"/><stop offset="1" stop-color="${a.c[1]}"/></linearGradient></defs>
+    <rect width="${w}" height="${h}" fill="url(#${g})"/>${art}
+    <rect x="0" y="${h - 120}" width="${w}" height="120" fill="#000" fill-opacity=".35"/>
+    <text x="30" y="${h - 66}" font-family="Syne, sans-serif" font-weight="800" font-size="${fs}" fill="#fff">${a.title}</text>
+    <text x="30" y="${h - 28}" font-family="DM Sans, sans-serif" font-size="28" fill="#fff" fill-opacity=".85">${a.artist}</text></svg>`;
+};
+const vp = {mode:'proxy', cached:new Set(), token:null, frozen:false, pending:null, beat:0};
+const vpLog = makeLog($('#vpConsole'));
+$('#albumList').innerHTML = ALBUMS.map(a => `<button class="album-btn" data-album="${a.id}"><span class="sw" style="background:linear-gradient(135deg,${a.c[0]},${a.c[1]})"></span><span>${a.title}<small>${a.artist}</small></span><span class="cached" id="cached-${a.id}">cached</span></button>`).join('');
+const setChip = (txt, cls) => { const c = $('#vpState'); c.textContent = txt; c.className = 'state-chip ' + (cls || ''); };
+const iconBox = $('#vpIcon');
+const showPlaceholder = (ms, label) => {
+  iconBox.style.width = 800 * SCALE + 'px'; iconBox.style.height = 600 * SCALE + 'px';
+  iconBox.innerHTML = `<div class="placeholder">${label}<div class="bar"><span></span></div></div>`;
+  $('#vpDims').textContent = 'getIconWidth() = 800 · getIconHeight() = 600 (proxy default)';
+  const bar = iconBox.querySelector('.bar span');
+  requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = `width ${ms}ms linear`; bar.style.width = '100%'; }));
+};
+const showReal = (a, who) => {
+  iconBox.style.width = a.w * SCALE + 'px'; iconBox.style.height = a.h * SCALE + 'px';
+  iconBox.innerHTML = coverSVG(a);
+  $('#vpDims').textContent = `getIconWidth() = ${a.w} · getIconHeight() = ${a.h} (${who})`;
+};
+const markCached = () => ALBUMS.forEach(a => $('#cached-' + a.id).classList.toggle('on', vp.cached.has(a.id)));
+const pick = id => {
+  const a = ALBUMS.find(x => x.id === id), delay = +$('#vpDelay').value;
+  if (vp.frozen) {
+    vp.pending = id;
+    vpLog(`click on "${a.title}" queued: the event thread is still busy, the window cannot react`, 'r');
+    return;
+  }
+  document.querySelectorAll('.album-btn').forEach(b => b.classList.toggle('sel', b.dataset.album === id));
+  vpLog(`> menu selected "${a.title}"`, 'u');
+  if (vp.mode === 'proxy') {
+    vpLog(`  icon = new ImageProxy(url)   // cheap: nothing downloaded yet`, 'm');
+    if ($('#vpCache').checked && vp.cached.has(id)) {
+      vp.token = null;
+      vpLog('  cache hit: a loaded ImageIcon already exists, no thread started', 't');
+      vpLog('  paintIcon() → delegated to ImageIcon.paintIcon()', 't');
+      showReal(a, 'delegated, from cache'); setChip('loaded · delegates (cached)', 'ok');
+      return;
+    }
+    const my = vp.token = {};
+    vpLog('  paintIcon() → realIcon == null → proxy paints "Loading album cover, please wait..."', 'o');
+    vpLog('  getIconWidth() → 800 (proxy default)  ·  loader thread started', 'm');
+    showPlaceholder(delay, 'Loading album cover, please wait...');
+    setChip('not loaded · loading in background thread');
+    setTimeout(() => {
+      if ($('#vpCache').checked) { vp.cached.add(id); markCached(); }
+      if (vp.token !== my) { vpLog(`  (background) "${a.title}" finished, but that proxy is no longer on screen`, 'm'); return; }
+      vpLog(`  loader thread: realIcon = new ImageIcon(url) done → repaint()`, 't');
+      vpLog(`  paintIcon() → delegated to ImageIcon.paintIcon()  ·  getIconWidth() → ${a.w}`, 't');
+      showReal(a, 'delegated to ImageIcon'); setChip('loaded · delegates every call', 'ok');
+    }, reduce ? 200 : delay);
+  } else {
+    vp.token = null;
+    vpLog('  icon = new ImageIcon(url)   // downloads right here, on the event thread', 'r');
+    vp.frozen = true; $('#vpVeil').classList.add('show');
+    setChip('no proxy · event thread blocked', 'idle');
+    showPlaceholder(delay, '(window not repainting)');
+    setTimeout(() => {
+      vp.frozen = false; $('#vpVeil').classList.remove('show');
+      if ($('#vpCache').checked) { vp.cached.add(id); markCached(); }
+      vpLog(`  ImageIcon ready after ${delay / 1000} s. The window could not repaint or react until now.`, 'o');
+      showReal(a, 'ImageIcon itself'); setChip('no proxy · ImageIcon shown', 'idle');
+      if (vp.pending) { const p = vp.pending; vp.pending = null; vpLog('  handling the queued click now', 'm'); pick(p); }
+    }, reduce ? 200 : delay);
+  }
+};
+$('#albumList').addEventListener('click', e => { const b = e.target.closest('.album-btn'); if (b) pick(b.dataset.album); });
+document.querySelectorAll('[data-vp]').forEach(b => b.addEventListener('click', () => {
+  if (vp.frozen) { vpLog('click queued: the window is frozen', 'r'); return; }
+  vp.mode = b.dataset.vp;
+  document.querySelectorAll('[data-vp]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  vpLog(vp.mode === 'proxy' ? '— the menu now creates ImageProxy objects —' : '— the menu now creates ImageIcon objects directly —', 'u');
+}));
+$('#vpClear').addEventListener('click', () => { if (vp.frozen) return; vp.cached.clear(); markCached(); vpLog.clear(); vpLog('Cache cleared.'); });
+setInterval(() => {
+  const el = $('#vpBeat');
+  if (vp.frozen) { el.textContent = 'not responding'; el.classList.add('frozen'); }
+  else { vp.beat++; el.textContent = 'UI thread ok · ' + vp.beat; el.classList.remove('frozen'); }
+}, 250);
+vpLog('Pick an album. The heartbeat in the title bar keeps counting as long as the event thread is free.');
+
+/* ---------- Protection proxy lab ---------- */
+const PEOPLE_INIT = {
+  joe: {name:'Joe Javabean', gender:'male', interests:'cars, computers, music', total:7, count:1},
+  kelly: {name:'Kelly Klosure', gender:'female', interests:'ebay, movies, music', total:24, count:3}
+};
+let PEOPLE = JSON.parse(JSON.stringify(PEOPLE_INIT));
+const pp = {allowed:0, denied:0, votes:0};
+const ppLog = makeLog($('#ppConsole'));
+const HANDLERS = {
+  owner: [
+    ['', 'public Object invoke(Object proxy, Method method, Object[] args) {'],
+    ['', '    String name = method.getName();'],
+    ['rateTest', '    if (name.equals("setGeekRating")) {'],
+    ['deny', '        throw new IllegalAccessException("Can\'t rate your own profile");'],
+    ['', '    }'],
+    ['allowTest', '    if (name.startsWith("get") || name.startsWith("set")) {'],
+    ['fwd', '        return forward(person, method, args);   // to PersonImpl'],
+    ['', '    }'],
+    ['', '    throw new UnsupportedOperationException(name);'],
+    ['', '}']
+  ],
+  non: [
+    ['', 'public Object invoke(Object proxy, Method method, Object[] args) {'],
+    ['', '    String name = method.getName();'],
+    ['allowTest', '    if (name.startsWith("get") || name.equals("setGeekRating")) {'],
+    ['fwd', '        return forward(person, method, args);   // to PersonImpl'],
+    ['', '    }'],
+    ['setTest', '    if (name.startsWith("set")) {'],
+    ['deny', '        throw new IllegalAccessException("Only the owner can edit this");'],
+    ['', '    }'],
+    ['', '    throw new UnsupportedOperationException(name);'],
+    ['', '}']
+  ]
+};
+const opts = Object.entries(PEOPLE_INIT).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join('');
+$('#ppUser').innerHTML = opts; $('#ppProfile').innerHTML = opts;
+$('#ppRating').innerHTML = Array.from({length: 10}, (_, i) => `<option value="${i + 1}"${i === 7 ? ' selected' : ''}>rating ${i + 1}</option>`).join('');
+$('#ppName').value = 'Joseph Javabean'; $('#ppInterests').value = 'chess, robotics';
+const kind = () => $('#ppUser').value === $('#ppProfile').value ? 'owner' : 'non';
+const rating = p => p.count === 0 ? 0 : Math.floor(p.total / p.count);
+const drawHandler = (hits = {}) => {
+  const k = kind();
+  $('#ppHandler').innerHTML = HANDLERS[k].map(([key, t]) => `<div class="${hits[key] ? 'hit ' + hits[key] : ''}">${hl(t, 'java')}</div>`).join('');
+  $('#ppHandlerTitle').textContent = (k === 'owner' ? 'OwnerInvocationHandler' : 'NonOwnerInvocationHandler') + '.invoke()';
+};
+const drawProfile = () => {
+  const id = $('#ppProfile').value, p = PEOPLE[id], k = kind(), r = rating(p);
+  $('#ppChip').className = 'proxy-chip ' + k;
+  $('#ppChip').textContent = k === 'owner' ? 'owner proxy · your own profile' : 'non-owner proxy · someone else\'s profile';
+  $('#ppCard').innerHTML = `<h4>${esc(p.name)}</h4><div style="font:.72rem var(--mono);color:var(--muted)">PersonImpl · the same object behind both proxies</div>
+    <dl><dt>gender</dt><dd>${esc(p.gender)}</dd><dt>interests</dt><dd>${esc(p.interests)}</dd>
+    <dt>geek rating</dt><dd><span class="stars">${'★'.repeat(r)}${'☆'.repeat(10 - r)}</span> ${r} <span style="color:var(--muted)">(${p.count} vote${p.count === 1 ? '' : 's'}, integer average)</span></dd></dl>`;
+};
+const ppRefresh = () => { drawProfile(); drawHandler(); };
+const ppCall = method => {
+  const id = $('#ppProfile').value, p = PEOPLE[id], k = kind();
+  const hname = k === 'owner' ? 'OwnerInvocationHandler' : 'NonOwnerInvocationHandler';
+  let arg = '';
+  if (method === 'setName') arg = $('#ppName').value.trim() || 'Nameless Geek';
+  if (method === 'setInterests') arg = $('#ppInterests').value.trim() || 'nothing much';
+  if (method === 'setGeekRating') arg = +$('#ppRating').value;
+  const argTxt = arg === '' ? '' : (typeof arg === 'number' ? arg : `"${arg}"`);
+  ppLog(`> proxy.${method}(${argTxt})   // ${k === 'owner' ? 'owner' : 'non-owner'} proxy for ${p.name}`, 'u');
+  ppLog(`  $Proxy0.${method} → ${hname}.invoke(proxy, Method ${method}, [${argTxt}])`, 'm');
+  let allow, hits;
+  if (k === 'owner') {
+    allow = method !== 'setGeekRating';
+    hits = allow ? {allowTest:'allow', fwd:'allow'} : {rateTest:'deny', deny:'deny'};
+  } else {
+    allow = method.startsWith('get') || method === 'setGeekRating';
+    hits = allow ? {allowTest:'allow', fwd:'allow'} : {setTest:'deny', deny:'deny'};
+  }
+  drawHandler(hits);
+  if (allow) {
+    let result = 'void';
+    if (method === 'getName') result = `"${p.name}"`;
+    if (method === 'getInterests') result = `"${p.interests}"`;
+    if (method === 'getGeekRating') result = String(rating(p));
+    if (method === 'setName') p.name = arg;
+    if (method === 'setInterests') p.interests = arg;
+    if (method === 'setGeekRating') { p.total += arg; p.count++; pp.votes++; }
+    pp.allowed++;
+    ppLog(`  allowed: method.invoke(PersonImpl, args) → ${result}`, 't');
+    $('#ppLast').textContent = result;
+  } else {
+    pp.denied++;
+    const why = k === 'owner' ? 'Can\'t rate your own profile' : 'Only the owner can edit this';
+    ppLog(`  refused: throw new IllegalAccessException("${why}")`, 'r');
+    ppLog('  checked exception not declared by Person → proxy wraps it in UndeclaredThrowableException', 'r');
+    ppLog(`  client catch: ${k === 'owner' ? 'you can\'t rate yourself' : 'you can\'t edit someone else\'s profile'}. PersonImpl was never called.`, 'o');
+    $('#ppLast').textContent = 'refused';
+  }
+  $('#ppAllowed').textContent = pp.allowed; $('#ppDenied').textContent = pp.denied; $('#ppRatings').textContent = pp.votes;
+  drawProfile();
+};
+document.querySelectorAll('[data-pp]').forEach(b => b.addEventListener('click', () => ppCall(b.dataset.pp)));
+['#ppUser', '#ppProfile'].forEach(s => $(s).addEventListener('change', () => {
+  ppRefresh();
+  ppLog(`— ${PEOPLE_INIT[$('#ppUser').value].name.split(' ')[0]} opens ${PEOPLE[$('#ppProfile').value].name}'s profile: the app hands out ${kind() === 'owner' ? 'getOwnerProxy()' : 'getNonOwnerProxy()'} —`, 'u');
+}));
+$('#ppReset').addEventListener('click', () => {
+  PEOPLE = JSON.parse(JSON.stringify(PEOPLE_INIT)); pp.allowed = pp.denied = pp.votes = 0;
+  ['#ppAllowed', '#ppDenied', '#ppRatings'].forEach(s => $(s).textContent = '0'); $('#ppLast').textContent = 'none yet';
+  ppLog.clear(); ppLog('Profiles reset.'); ppRefresh();
+});
+ppRefresh();
+ppLog('Joe is logged in and looking at his own profile, so he holds an owner proxy.');
+
+/* claude:export rows for the quiz */
+addEventListener('claude:export', e => e.detail?.setRows?.('#masterQuiz', MASTER.map((q, i) => ({Question: `${i + 1}. ${q.q}`, Answer: q.o[q.a], Why: q.e[q.a]}))));
+}
+</script>
+</body>
+</html>
