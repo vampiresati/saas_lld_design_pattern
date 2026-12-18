@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 3 · The Decorator Pattern</title>
+<meta name="claude:search" content="A study guide for Chapter 3 of Head First Design Patterns, Decorating Objects, which teaches the Decorator Pattern and the Open-Closed Principle through the Starbuzz Coffee ordering system. It is a dark lesson page with a sidebar of sections, an animated cost() walkthrough, code in five languages, Java I/O examples and quizzes. It includes a coffee order builder where you wrap a beverage in condiment decorators and watch the cost add up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sidebar-w:280px;
+  --void:#05060a;--bg:#0a0c12;--panel:#11141c;--panel-solid:#141822;
+  --ink:#f5f6f8;--body:#b4bac8;--muted:#7a8294;
+  --accent:#ff6a3d;--accent-2:#f5c15a;--accent-soft:rgba(255,106,61,.12);
+  --line:rgba(255,255,255,.075);--line-strong:rgba(255,255,255,.12);
+  --sidebar-bg:#080a10;--sidebar-text:#9aa3b5;
+  --code-bg:#0a0d14;--success:#3dd68c;--danger:#ff5d6a;--warning:#f5c15a;--info:#6cb6ff;
+  --behavioral:#3dd68c;
+  --display:'Syne',sans-serif;--main:'DM Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+  --radius:14px;--radius-sm:10px;
+  --shadow:0 0 0 1px rgba(255,255,255,.04),0 12px 40px rgba(0,0,0,.45);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --strong:#fff;--analogy-strong:#ffe7b0;
+  --k-kw:#ff8f6b;--k-cls:#7dd3fc;--k-fn:#86efac;--k-str:#fde68a;--k-cm:#6b7280;--k-num:#c4b5fd;--k-var:#e8e4dc;
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --void:#f4f2ee;--bg:#f4f2ee;--panel:#ffffff;--panel-solid:#ffffff;
+  --ink:#14161c;--body:#3b4150;--muted:#6a7180;
+  --accent:#d9481c;--accent-2:#b7791f;--accent-soft:rgba(217,72,28,.09);
+  --line:rgba(15,23,42,.09);--line-strong:rgba(15,23,42,.16);
+  --sidebar-bg:#ffffff;--sidebar-text:#4b5262;
+  --code-bg:#f7f6f3;--success:#15803d;--danger:#c81e2c;--warning:#b45309;--info:#0369a1;
+  --behavioral:#15803d;
+  --shadow:0 0 0 1px rgba(15,23,42,.06),0 10px 30px rgba(15,23,42,.07);
+  --strong:#14161c;--analogy-strong:#9a3412;
+  --k-kw:#c2410c;--k-cls:#0369a1;--k-fn:#15803d;--k-str:#a16207;--k-cm:#8a909c;--k-num:#7c3aed;--k-var:#1f2430;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:var(--main);background:var(--void);color:var(--ink);line-height:1.7;overflow-x:clip;font-size:16px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.86em;background:var(--accent-soft);color:var(--k-kw);padding:.08em .38em;border-radius:5px;overflow-wrap:anywhere}
+#space{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 55% at 15% -10%,rgba(255,106,61,.10),transparent 50%),
+  radial-gradient(ellipse 60% 45% at 90% 10%,rgba(108,182,255,.07),transparent 45%),
+  radial-gradient(ellipse 70% 50% at 50% 100%,rgba(61,214,140,.05),transparent 50%)}
+:root[data-theme=light] #space{opacity:.5}
+
+/* Sidebar */
+#sidebar{width:var(--sidebar-w);background:var(--sidebar-bg);color:var(--sidebar-text);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;display:flex;flex-direction:column;border-right:1px solid var(--line);transition:transform .35s var(--ease)}
+#sidebar::-webkit-scrollbar{width:3px}#sidebar::-webkit-scrollbar-thumb{background:rgba(128,128,128,.35)}
+.sb-head{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid var(--line)}
+.sb-kicker{font-size:.7rem;font-weight:700;color:var(--accent);margin-bottom:.35rem}
+.sb-title{font-family:var(--display);font-size:1.35rem;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
+.sb-sub{font-size:.8rem;color:var(--muted);margin-top:.25rem}
+.sb-tools{display:flex;gap:.4rem;margin-top:.9rem}
+.theme-btn{flex:1;font:600 .78rem var(--main);padding:.45rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--sidebar-text);cursor:pointer;min-height:36px}
+.theme-btn[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.progress{padding:.85rem 1.25rem;border-bottom:1px solid var(--line)}
+.progress-label{font-size:.72rem;color:var(--muted);margin-bottom:.4rem;display:flex;justify-content:space-between}
+.progress-track{background:var(--line-strong);border-radius:4px;height:3px;overflow:hidden}
+.progress-fill{background:linear-gradient(90deg,var(--accent),var(--accent-2));height:100%;width:0;transition:width .5s var(--ease)}
+#sidebar nav{padding:.4rem 0 2rem;flex:1}
+.nav-section{padding:.7rem 1.25rem .25rem;font-size:.72rem;font-weight:700;color:var(--muted);opacity:.75;margin-top:.55rem}
+.nav-link{display:flex;align-items:center;gap:.55rem;margin:1px .65rem;padding:.48rem .7rem;font-size:.84rem;color:var(--sidebar-text);text-decoration:none;border-radius:8px;line-height:1.35;transition:background .15s,color .15s}
+.nav-link:hover{background:var(--accent-soft);color:var(--ink)}
+.nav-link.active{color:var(--ink);background:linear-gradient(90deg,rgba(255,106,61,.16),rgba(255,106,61,.05));box-shadow:inset 2px 0 0 var(--accent)}
+.nav-dot{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;flex-shrink:0;opacity:.55}
+.nav-dot.visited{background:var(--accent);border-color:var(--accent);opacity:1}
+.nav-badge{margin-left:auto;font-size:.62rem;padding:1px 6px;border-radius:4px;font-weight:700}
+.b-bh{background:rgba(61,214,140,.16);color:var(--behavioral)}
+.b-st{background:rgba(108,182,255,.16);color:var(--info)}
+.b-ex{background:rgba(245,193,90,.16);color:var(--accent-2)}
+.b-qz{background:rgba(255,106,61,.16);color:var(--accent)}
+#menu{display:none;position:fixed;top:12px;left:12px;z-index:120;font:700 .9rem var(--main);padding:.6rem 1rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:44px;cursor:pointer;box-shadow:var(--shadow)}
+
+/* Main */
+#main{margin-left:var(--sidebar-w);position:relative;z-index:1;padding-bottom:5rem}
+.wrap{max-width:980px;padding:0 3rem}
+.hero{min-height:min(92vh,860px);display:flex;flex-direction:column;justify-content:center;padding:3rem 3rem 3.5rem;max-width:980px}
+.hero-kicker{font-size:.85rem;font-weight:700;color:var(--accent);margin-bottom:.85rem}
+.hero-chip{display:inline-flex;align-self:flex-start;margin-bottom:1rem;font:.74rem var(--mono);color:var(--body);padding:.42rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--accent-soft)}
+.hero-brand{font-family:var(--display);font-size:clamp(2.4rem,6.4vw,5.2rem);font-weight:800;letter-spacing:-.045em;line-height:.92;color:var(--strong);margin-bottom:1.2rem}
+.hero-brand span{background:linear-gradient(105deg,var(--strong) 15%,#ffb195 55%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-lead{font-size:clamp(1.02rem,1.5vw,1.18rem);color:var(--body);max-width:34rem;margin-bottom:1.9rem;line-height:1.6}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.85rem}
+.btn{font:700 .92rem var(--main);padding:.82rem 1.35rem;border-radius:999px;border:1px solid transparent;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;transition:transform .25s var(--ease),background .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--accent);color:#1a0b06}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+.btn-ghost:hover{border-color:var(--accent);background:var(--accent-soft)}
+.hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-top:3rem;max-width:720px}
+.hero-stats div{border-top:1px solid var(--line-strong);padding-top:.7rem}
+.hero-stats b{display:block;font-family:var(--display);font-size:1.6rem;color:var(--strong);line-height:1.1}
+.hero-stats span{font-size:.82rem;color:var(--muted)}
+@keyframes heroIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero>*{animation:heroIn .7s var(--ease) both}.hero>*:nth-child(2){animation-delay:.06s}.hero>*:nth-child(3){animation-delay:.12s}.hero>*:nth-child(4){animation-delay:.22s}.hero>*:nth-child(5){animation-delay:.32s}
+
+.guide-section,.pattern-section{margin-bottom:3.5rem;scroll-margin-top:24px}
+.section-eyebrow{font-size:.8rem;font-weight:700;color:var(--accent);margin-bottom:.4rem}
+.section-title{font-family:var(--display);font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:700;letter-spacing:-.03em;line-height:1.08;color:var(--strong);margin-bottom:.35rem}
+.section-rule{height:2px;width:64px;background:linear-gradient(90deg,var(--accent),transparent);margin:.8rem 0 1.4rem;border-radius:2px}
+.guide-section p,.pattern-body p{color:var(--body);margin-bottom:.9rem;max-width:70ch}
+.guide-section h3{font-family:var(--display);font-size:1.25rem;color:var(--strong);margin:1.8rem 0 .6rem;letter-spacing:-.01em}
+.guide-section ul{margin:0 0 1rem 1.2rem;color:var(--body)}
+.guide-section li{margin-bottom:.35rem}
+strong{color:var(--strong)}
+
+.card,.pattern-section,.anim-widget,.quiz-card,.remote-lab{background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card{padding:1.3rem 1.4rem;margin:1rem 0}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+
+/* Pattern section */
+.pattern-section{padding:0;overflow:hidden}
+.pattern-header{display:flex;gap:1.2rem;align-items:flex-start;padding:1.8rem 1.8rem 1.4rem;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(61,214,140,.06),transparent)}
+.pattern-icon{width:58px;height:58px;flex-shrink:0;border-radius:14px;display:grid;place-items:center;font:800 1.3rem var(--display);background:rgba(61,214,140,.14);color:var(--behavioral);border:1px solid rgba(61,214,140,.35)}
+.pattern-number{font-size:.8rem;font-weight:600;color:var(--muted)}
+.pattern-name{font-family:var(--display);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;letter-spacing:-.03em;color:var(--strong);line-height:1.1}
+.pattern-tagline{color:var(--body);margin-top:.3rem}
+.chip{display:inline-block;font-size:.74rem;font-weight:700;padding:.18rem .6rem;border-radius:999px;margin-right:.35rem}
+.badge-int{background:rgba(245,193,90,.14);color:var(--accent-2)}
+.badge-bh{background:rgba(61,214,140,.14);color:var(--behavioral)}
+.badge-ch{background:var(--accent-soft);color:var(--accent)}
+.pattern-body{padding:1.6rem 1.8rem .6rem}
+.pattern-step{margin-bottom:2rem}
+.step-label{display:flex;align-items:center;gap:.75rem;font-family:var(--display);font-size:1.12rem;font-weight:700;color:var(--strong);margin-bottom:.8rem}
+.step-label::after{content:'';flex:1;height:1px;background:var(--line)}
+
+.analogy{background:linear-gradient(135deg,rgba(245,193,90,.09),rgba(255,106,61,.05));border:1px solid rgba(245,193,90,.22);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:1rem;color:var(--body);font-style:italic}
+.analogy strong{font-style:normal;color:var(--analogy-strong)}
+.definition{font-family:var(--display);font-size:clamp(1.15rem,2vw,1.4rem);line-height:1.4;color:var(--strong);border-left:3px solid var(--accent);padding:.4rem 0 .4rem 1.1rem;margin:1rem 0 1.2rem;max-width:44rem}
+.callout{padding:1rem 1.2rem;border-radius:var(--radius-sm);margin:1rem 0;font-size:.93rem;max-width:72ch}
+.callout.info{background:rgba(108,182,255,.1);border-left:3px solid var(--info);color:var(--body)}
+.callout.warning{background:rgba(245,193,90,.1);border-left:3px solid var(--warning);color:var(--body)}
+.callout.danger{background:rgba(255,93,106,.09);border-left:3px solid var(--danger);color:var(--body)}
+.callout.success{background:rgba(61,214,140,.09);border-left:3px solid var(--success);color:var(--body)}
+.callout b{color:var(--strong)}
+
+.uml-diagram{font-family:var(--mono);font-size:.8rem;line-height:1.45;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-cls)}
+
+/* Code */
+.code-wrap{position:relative;margin:.6rem 0 1rem}
+.code-lang-bar{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.55rem}
+.cl-label{font-size:.78rem;color:var(--muted);margin-right:.3rem}
+.lang-tab{font:600 .8rem var(--main);padding:.4rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:36px}
+.lang-tab:hover{border-color:var(--accent)}
+.lang-tab.active{background:var(--accent);border-color:var(--accent);color:#1a0b06}
+.code-block{font-family:var(--mono);font-size:.82rem;line-height:1.6;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-var);tab-size:4}
+.code-block .kw{color:var(--k-kw)}.code-block .cls{color:var(--k-cls)}.code-block .fn{color:var(--k-fn)}
+.code-block .str{color:var(--k-str)}.code-block .cm{color:var(--k-cm);font-style:italic}.code-block .num{color:var(--k-num)}
+.code-title{font:600 .78rem var(--mono);color:var(--muted);margin-bottom:.35rem}
+.copy-btn{position:absolute;top:.5rem;right:.5rem;font:600 .74rem var(--main);padding:.3rem .7rem;border-radius:7px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--body);cursor:pointer;opacity:.85}
+.copy-btn:hover{color:var(--accent);border-color:var(--accent)}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.compare h4{font-size:.88rem;margin-bottom:.4rem}
+.bad h4{color:var(--danger)}.good h4{color:var(--success)}
+
+/* Tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:.75rem 0}
+th{padding:.6rem 1rem;text-align:left;font-weight:700;font-size:.8rem;border-bottom:2px solid var(--line-strong);color:var(--muted)}
+td{padding:.7rem 1rem;border-bottom:1px solid var(--line);vertical-align:top;color:var(--body)}
+tr:last-child td{border-bottom:none}
+.col-benefit{color:var(--success)!important}.col-cost{color:var(--warning)!important}.col-hurt{color:var(--danger)!important}
+td code{white-space:nowrap}
+.checklist{list-style:none;margin:0!important}
+.checklist li{position:relative;padding-left:1.7rem;margin-bottom:.55rem;color:var(--body)}
+.checklist li::before{content:'✓';position:absolute;left:0;top:0;color:var(--success);font-weight:700}
+
+/* Industry */
+.industry-box{border:1px solid rgba(108,182,255,.25);background:rgba(108,182,255,.06);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:.8rem}
+.industry-box .co{font-weight:700;color:var(--info);margin-bottom:.35rem}
+.industry-box p{margin:0}
+
+/* Flow rows */
+.flow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:stretch;margin:1rem 0}
+.flow-step{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem .95rem;position:relative}
+.flow-step .n{font:700 .8rem var(--mono);color:var(--accent)}
+.flow-step b{display:block;color:var(--strong);font-size:.95rem;line-height:1.3;margin:.15rem 0 .3rem}
+.flow-step span{font-size:.84rem;color:var(--body);line-height:1.45;display:block}
+.flow-step .role{margin-top:.5rem;font:600 .74rem var(--mono);color:var(--behavioral)}
+
+/* Vendor classes */
+.vendors{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;margin:1rem 0}
+.vendor{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:.65rem .75rem;font:.76rem/1.5 var(--mono);color:var(--body)}
+.vendor b{display:block;color:var(--k-cls);font-size:.84rem;border-bottom:1px solid var(--line);padding-bottom:.3rem;margin-bottom:.3rem}
+
+/* Animation */
+.anim-widget{padding:1.2rem 1.2rem .4rem;margin:.75rem 0;background:var(--panel)}
+.anim-mode-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem}
+.anim-mode-label{font-size:.8rem;color:var(--muted)}
+.anim-mode-select{font:600 1rem var(--main);padding:.45rem .7rem;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:40px}
+.anim-svg{width:100%;height:auto;display:block;user-select:none}
+.anim-box{fill:var(--panel-solid);stroke:var(--line-strong);stroke-width:1.5;transition:stroke .25s,fill .25s,opacity .25s}
+.anim-box.active{stroke:var(--accent);stroke-width:2.5;filter:drop-shadow(0 0 8px rgba(255,106,61,.45))}
+.anim-box.made{fill:rgba(61,214,140,.12);stroke:var(--success)}
+.anim-label{font:700 13px var(--main);fill:var(--ink)}
+.anim-sub{font:11px var(--main);fill:var(--muted)}
+.anim-role{font:600 10.5px var(--mono);fill:var(--behavioral)}
+.anim-edge{stroke:var(--line-strong);stroke-width:2;fill:none;stroke-linecap:round;transition:stroke .25s}
+.anim-edge.flash{stroke:var(--accent);stroke-width:2.8}
+.anim-packet{opacity:0;transition:opacity .2s}
+.anim-packet circle{fill:var(--accent)}
+.anim-packet text{font:700 11px var(--mono);fill:var(--accent-2)}
+.anim-teach{border-top:1px solid var(--line);padding:.85rem 0 .4rem;margin-top:.4rem;min-height:120px}
+.anim-teach-meta{display:flex;gap:.6rem;align-items:center;font-size:.76rem}
+.anim-phase{font-weight:700;padding:.12rem .55rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.anim-step-num{color:var(--muted)}
+.anim-teach-title{font-family:var(--display);font-weight:700;color:var(--strong);font-size:1.05rem;margin:.35rem 0 .15rem}
+.anim-caption{color:var(--body);font-size:.93rem}
+.anim-code-hint{font:.8rem var(--mono);color:var(--k-fn);margin-top:.35rem;min-height:1.2em}
+.anim-controls{display:flex;align-items:center;gap:.6rem;padding:.4rem 0 .9rem;flex-wrap:wrap}
+.anim-controls button{font:700 .85rem var(--main);padding:.55rem 1rem;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#1a0b06;cursor:pointer;min-height:40px}
+.anim-controls button.secondary{background:transparent;color:var(--accent)}
+.anim-step-dots{display:flex;gap:5px;margin-left:.25rem}
+.anim-step-dots span{width:7px;height:7px;border-radius:50%;background:var(--line-strong)}
+.anim-step-dots span.on{background:var(--accent)}
+
+/* Remote lab */
+.remote-lab{display:grid;grid-template-columns:280px minmax(0,1fr);gap:1.4rem;padding:1.3rem;margin:1rem 0}
+.remote{background:linear-gradient(180deg,#1c212d,#10131a);border:1px solid rgba(255,255,255,.1);border-radius:28px;padding:1.1rem .9rem 1.2rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 40px rgba(0,0,0,.4);color:#e8ebf2}
+.remote-top{display:flex;justify-content:space-between;align-items:center;font:600 .7rem var(--mono);color:#8b93a5;margin:0 .3rem .8rem}
+.remote-led{width:9px;height:9px;border-radius:50%;background:#2a2f3a;transition:background .1s,box-shadow .1s}
+.remote-led.on{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.slot{display:grid;grid-template-columns:22px minmax(0,1fr) 48px 48px;gap:.4rem;align-items:center;padding:.28rem .25rem;border-bottom:1px dashed rgba(255,255,255,.07)}
+.slot .num{font:700 .72rem var(--mono);color:#6b7385}
+.slot .lbl{font-size:.74rem;line-height:1.2;color:#c9cfdb;overflow:hidden;text-overflow:ellipsis}
+.slot .lbl.empty{color:#5d6475;font-style:italic}
+.rbtn{height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.12);font:700 .72rem var(--main);cursor:pointer;color:#fff;transition:transform .08s}
+.rbtn:active{transform:scale(.94)}
+.rbtn.on{background:#1f6b48}.rbtn.off{background:#7a2a30}
+.rbtn.undo{width:100%;margin-top:.9rem;background:#3a2a10;color:var(--accent-2);border-color:rgba(245,193,90,.35);font-size:.85rem}
+.undo-readout{font:.7rem var(--mono);color:#8b93a5;text-align:center;margin-top:.45rem}
+.house{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;align-content:start}
+.device{border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem;background:var(--panel);transition:border-color .3s,background .3s,box-shadow .3s}
+.device.live{border-color:rgba(61,214,140,.45);background:rgba(61,214,140,.07)}
+.device.flash{box-shadow:0 0 0 2px var(--accent)}
+.device .dn{font-weight:700;color:var(--strong);font-size:.9rem;line-height:1.25}
+.device .dc{font:.72rem var(--mono);color:var(--muted)}
+.device .ds{font-size:.85rem;color:var(--body);margin-top:.3rem;display:flex;align-items:center;gap:.4rem}
+.device .ds i{width:9px;height:9px;border-radius:50%;background:var(--line-strong);flex-shrink:0}
+.device.live .ds i{background:var(--success);box-shadow:0 0 8px var(--success)}
+.console{margin-top:.9rem;background:#07090e;color:#b9f5d0;font:.78rem/1.55 var(--mono);border-radius:10px;border:1px solid rgba(255,255,255,.08);padding:.7rem .9rem;height:170px;overflow-y:auto}
+.console .u{color:#f5c15a}.console .m{color:#7dd3fc}
+.lab-tools{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.lab-tools button{font:600 .8rem var(--main);padding:.45rem .85rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:40px}
+.lab-tools button:hover{border-color:var(--accent);color:var(--accent)}
+.lab-note{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+
+/* Queue */
+.queue{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1rem}
+.job{font:600 .76rem var(--mono);padding:.4rem .65rem;border-radius:8px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(255,106,61,.3)}
+.arrow{color:var(--muted);font-weight:700}
+.thread{font:600 .76rem var(--mono);padding:.4rem .65rem;border-radius:8px;background:rgba(61,214,140,.1);color:var(--behavioral);border:1px solid rgba(61,214,140,.3)}
+
+/* Quiz */
+.quiz-card{padding:1.35rem;margin-top:1rem;background:var(--panel)}
+.quiz-q{font-weight:600;font-size:1rem;color:var(--strong);margin-bottom:1rem}
+.quiz-options{display:flex;flex-direction:column;gap:.5rem}
+.quiz-option{text-align:left;font:500 .92rem var(--main);padding:.7rem 1rem;border-radius:var(--radius-sm);border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:44px;transition:border-color .15s,background .15s}
+.quiz-option:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft);color:var(--strong)}
+.quiz-option.correct{background:rgba(61,214,140,.12);border-color:var(--success);color:var(--success)}
+.quiz-option.wrong{background:rgba(255,93,106,.1);border-color:var(--danger);color:var(--danger)}
+.quiz-option:disabled{cursor:default}
+.quiz-explanation{margin-top:.75rem;padding:.75rem 1rem;background:var(--accent-soft);border-radius:var(--radius-sm);font-size:.88rem;color:var(--body);display:none}
+.quiz-score{font-family:var(--display);font-size:1.3rem;color:var(--strong);margin-top:1rem}
+
+.bullets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;list-style:none;margin:1rem 0!important}
+.bullets li{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem 1rem;font-size:.92rem;color:var(--body);margin:0}
+.toolbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.toolbox .card{margin:0}
+.toolbox h4{font-family:var(--display);color:var(--strong);margin-bottom:.4rem}
+.toolbox ul{margin:0 0 0 1.1rem;font-size:.9rem}
+footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padding-top:1.2rem;margin-top:3rem}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:1100px){.remote-lab{grid-template-columns:minmax(0,1fr)}.remote{max-width:360px;width:100%;margin:0 auto}}
+@media (max-width:900px){
+  #sidebar{transform:translateX(-100%);box-shadow:var(--shadow)}
+  body.nav-open #sidebar{transform:none}
+  #menu{display:block}
+  #main{margin-left:0}
+  .wrap{padding:0 1.1rem}
+  .hero{padding:5rem 1.1rem 2.5rem;min-height:auto}
+  .pattern-header,.pattern-body{padding-left:1.1rem;padding-right:1.1rem}
+  .grid-2,.grid-3,.compare,.bullets,.toolbox{grid-template-columns:minmax(0,1fr)}
+  .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--muted)}.stack td:empty{display:none}.pattern-header{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+.principle{display:grid;grid-template-columns:56px minmax(0,1fr);gap:1rem;align-items:start;background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem 1.3rem;margin:1rem 0;box-shadow:var(--shadow)}
+.principle .pn{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font:800 .95rem var(--display);background:var(--accent-soft);color:var(--accent);border:1px solid rgba(255,106,61,.3)}
+.principle h4{font-family:var(--display);font-size:1.25rem;color:var(--strong);line-height:1.25;margin-bottom:.3rem}
+.principle p{margin:0!important}
+.explosion{display:flex;flex-wrap:wrap;gap:.35rem;margin:1rem 0;max-height:220px;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000 70%,transparent)}
+.explosion span{font:.72rem var(--mono);padding:.25rem .5rem;border-radius:6px;background:var(--code-bg);border:1px solid var(--line);color:var(--k-cls)}
+.ex-btn{font:700 .88rem var(--main);padding:.6rem 1.1rem;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#1a0b06;cursor:pointer;min-height:44px}
+.ex-btn.secondary{background:transparent;color:var(--accent)}
+.reveal{display:none}.reveal.show{display:block}
+.menu-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}
+.menu-board .card{margin:0}
+.menu-board h4{font-family:var(--display);color:var(--strong);margin-bottom:.4rem}
+.menu-board div.row{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:.3rem 0;font-size:.92rem;color:var(--body)}
+.menu-board div.row b{font-family:var(--mono);color:var(--accent-2);font-weight:500}
+/* Order lab */
+.order-lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.3rem;padding:1.3rem;margin:1rem 0;background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.field{display:grid;gap:.25rem;margin-bottom:.7rem}
+.field label,.lab-h{font-size:.8rem;font-weight:600;color:var(--muted)}
+.field select{font:500 1rem var(--main);padding:.55rem .7rem;border-radius:9px;border:1px solid var(--line-strong);background:var(--panel);color:var(--ink);min-height:44px}
+.ctrl-row{display:flex;flex-wrap:wrap;gap:.5rem;margin:.45rem 0 .8rem}
+.ctrl-row button{font:700 .84rem var(--main);padding:.55rem .9rem;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#1a0b06;cursor:pointer;min-height:44px}
+.ctrl-row button.secondary{background:transparent;color:var(--accent)}
+.ctrl-row button:disabled{opacity:.4;cursor:default}
+.layers{display:flex;justify-content:center;align-items:center;min-height:260px;padding:.5rem 0}
+.layer{max-width:100%;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:.45rem .6rem .6rem;border:2px solid;transition:all .3s var(--ease);text-align:center}
+.layer>.lt{font:700 .74rem var(--mono);line-height:1.2;margin-bottom:.3rem;white-space:nowrap}
+.layer.core{border-radius:50%;width:110px;height:110px;justify-content:center;padding:.4rem}
+.layer.core .lt{font-size:.78rem;white-space:normal}
+.lc-milk{border-color:#e8e4dc;background:rgba(232,228,220,.07);color:#e8e4dc}
+.lc-mocha{border-color:#b07a4f;background:rgba(176,122,79,.1);color:#d9a57a}
+.lc-soy{border-color:#c6b56a;background:rgba(198,181,106,.1);color:#d8c77a}
+.lc-whip{border-color:#9fd0ff;background:rgba(159,208,255,.08);color:#9fd0ff}
+.lc-core{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+:root[data-theme=light] .lc-milk{border-color:#8a8378;color:#6b655c}
+:root[data-theme=light] .lc-mocha{color:#7a4a25}
+:root[data-theme=light] .lc-soy{border-color:#9c8a32;color:#6f611d}
+:root[data-theme=light] .lc-whip{border-color:#3b82c4;color:#1d5f99}
+.receipt{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:.8rem .95rem;font:.8rem/1.6 var(--mono);color:var(--body);margin-top:.6rem}
+.receipt .tot{font:700 1.5rem var(--display);color:var(--strong)}
+.receipt .desc{color:var(--k-str)}
+.expr{font:.8rem/1.6 var(--mono);color:var(--k-cls);background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;overflow-x:auto;white-space:pre}
+.trace{margin-top:.6rem;background:#07090e;color:#b9f5d0;font:.78rem/1.6 var(--mono);border-radius:10px;border:1px solid rgba(255,255,255,.08);padding:.7rem .9rem;max-height:230px;overflow-y:auto;white-space:pre}
+.trace .in{color:#7dd3fc}.trace .out{color:#f5c15a}
+.lab-note{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+.stream{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:1rem 0}
+.stream span{font:600 .76rem var(--mono);padding:.45rem .7rem;border-radius:8px}
+.stream .d{background:rgba(61,214,140,.1);color:var(--behavioral);border:1px solid rgba(61,214,140,.3)}
+.stream .c{background:var(--accent-soft);color:var(--accent);border:1px solid rgba(255,106,61,.3)}
+.stream .a{color:var(--muted)}
+.interview .card p{margin:0 0 .5rem!important;font-size:.93rem}
+.interview .who{font-weight:700;color:var(--strong)}
+@media (max-width:1000px){.order-lab{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.menu-board{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div id="space"></div>
+<button id="menu" aria-controls="sidebar" aria-expanded="false">☰ Sections</button>
+
+<aside id="sidebar">
+  <div class="sb-head">
+    <div class="sb-kicker">Head First Design Patterns</div>
+    <div class="sb-title">Chapter 3 · Decorator</div>
+    <div class="sb-sub">Decorating Objects · one lesson, one page</div>
+    <div class="sb-tools">
+      <button class="theme-btn" data-t="dark" aria-pressed="false">Dark</button>
+      <button class="theme-btn" data-t="light" aria-pressed="false">Light</button>
+    </div>
+  </div>
+  <div class="progress">
+    <div class="progress-label"><span>Progress</span><span id="prog-txt">0%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+  </div>
+  <nav id="nav"></nav>
+</aside>
+
+<main id="main">
+  <header class="hero" id="top">
+    <div class="hero-kicker">Head First Design Patterns · Chapter 3</div>
+    <div class="hero-chip">new Whip(new Mocha(new DarkRoast()))</div>
+    <h1 class="hero-brand">Decorating <span>Objects</span></h1>
+    <p class="hero-lead">Design Eye for the Inheritance Guy. Instead of subclassing for every combination, wrap objects at runtime to give them new responsibilities, without changing the classes underneath.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#s1">Start learning</a>
+      <a class="btn btn-ghost" href="#s6">Build a coffee order</a>
+    </div>
+    <div class="hero-stats">
+      <div><b>$1.29</b><span>Dark Roast + Mocha + Whip, by delegation</span></div>
+      <div><b>4</b><span>condiment decorators: Milk, Mocha, Soy, Whip</span></div>
+      <div><b>1</b><span>new principle: Open-Closed</span></div>
+      <div><b>0</b><span>existing classes changed to add a condiment</span></div>
+    </div>
+  </header>
+
+  <div class="wrap">
+
+  <!-- S1 -->
+  <section class="guide-section" id="s1">
+    <div class="section-eyebrow">Section 1 · Welcome to Starbuzz Coffee</div>
+    <h2 class="section-title">The class explosion</h2>
+    <div class="section-rule"></div>
+    <p><strong>Starbuzz Coffee</strong> is the fastest-growing coffee shop around, and its ordering system can't keep up. The original design has an abstract <code>Beverage</code> class with a <code>description</code> and an abstract <code>cost()</code>. Each coffee (<code>HouseBlend</code>, <code>DarkRoast</code>, <code>Decaf</code>, <code>Espresso</code>) subclasses it.</p>
+<div class="uml-diagram">                 +-------------------------------+
+                 |        Beverage (abstract)    |
+                 |-------------------------------|
+                 | description                   |
+                 | getDescription()              |
+                 | cost()          {abstract}    |
+                 +---------------+---------------+
+                                 ^
+      +---------------+----------+----------+---------------+
+      |               |                     |               |
+ HouseBlend       DarkRoast               Decaf         Espresso
+   cost()           cost()                cost()         cost()</div>
+    <p style="margin-top:1rem">Then customers ask for condiments: steamed milk, soy, mocha, and whipped milk on top. Each costs extra. Starbuzz's first attempt made a subclass for every combination:</p>
+    <div class="explosion" id="explosion" aria-label="A long list of beverage subclasses"></div>
+    <div class="callout danger"><b>Can you say "class explosion"?</b> What happens when the price of milk goes up, or a new caramel topping arrives? Every affected class has to change. The design breaks two principles from Chapter 1: <em>encapsulate what varies</em> and <em>favor composition over inheritance</em>.</div>
+  </section>
+
+  <!-- S2 -->
+  <section class="guide-section" id="s2">
+    <div class="section-eyebrow">Section 2 · Second attempt</div>
+    <h2 class="section-title">Booleans in the superclass?</h2>
+    <div class="section-rule"></div>
+    <p>Why not track condiments with instance variables in <code>Beverage</code>? The superclass <code>cost()</code> adds up the condiments, and each subclass adds its own coffee price on top by calling <code>super.cost()</code>. Only five classes instead of dozens.</p>
+    <div class="compare">
+      <div class="bad"><h4>✗ Condiment flags in Beverage</h4>
+        <div class="code-wrap"><div class="code-block" data-code="flags" data-lang="java"></div></div>
+      </div>
+      <div><h4 style="color:var(--strong)">What will change and break it</h4>
+        <ul class="checklist" style="margin-top:.4rem">
+          <li>Price changes for condiments force us to alter existing code</li>
+          <li>New condiments mean new methods and a changed <code>cost()</code> in the superclass</li>
+          <li>New beverages like iced tea still inherit <code>hasWhip()</code>, even where it makes no sense</li>
+          <li>What if a customer wants a <strong>double mocha</strong>?</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout info"><b>The Guru and the student, again:</b> the student has learned that behavior inherited by subclassing is set statically at compile time, and every subclass gets the same behavior. Extending an object through <strong>composition</strong> instead happens dynamically at runtime, and it lets you add new functionality by writing new code rather than altering existing code. Fewer changes to existing code means fewer new bugs.</div>
+  </section>
+
+  <!-- S3 -->
+  <section class="guide-section" id="s3">
+    <div class="section-eyebrow">Section 3 · Design principle</div>
+    <h2 class="section-title">The Open-Closed Principle</h2>
+    <div class="section-rule"></div>
+    <div class="principle"><div class="pn">OCP</div><div><h4>Classes should be open for extension, but closed for modification.</h4>
+      <p>Come on in, extend our classes with any new behavior you like. But we spent a lot of time getting this code correct and bug-free, so you can't alter it. The goal is to let classes take on new behavior <strong>without modifying existing code</strong>, giving designs that are resilient to change.</p></div></div>
+    <div class="grid-2">
+      <div class="card"><strong>Isn't that a contradiction?</strong><p style="margin:.4rem 0 0">It sounds like one, but clever OO techniques allow extension without changing code. Observer (Chapter 2) already did it: add new observers at any time without touching the subject. Decorator is another way.</p></div>
+      <div class="card"><strong>Should every part of my design follow it?</strong><p style="margin:.4rem 0 0">Usually you can't, and trying is wasteful. OCP adds levels of abstraction and complexity. Apply it to the areas most likely to change, which you learn to spot through experience and knowing the domain.</p></div>
+    </div>
+    <div class="callout warning"><b>Be careful where you apply it.</b> Applying the Open-Closed Principle everywhere is wasteful and unnecessary, and leads to complex, hard-to-understand code.</div>
+  </section>
+
+  <!-- S4 -->
+  <section class="guide-section" id="s4">
+    <div class="section-eyebrow">Section 4 · Meet the Decorator Pattern</div>
+    <h2 class="section-title">Constructing a drink order with decorators</h2>
+    <div class="section-rule"></div>
+    <p>Start with a beverage and <strong>decorate</strong> it with condiments at runtime. Think of decorator objects as wrappers. For a Dark Roast with Mocha and Whip:</p>
+    <div class="flow">
+      <div class="flow-step"><span class="n">1</span><b>Start with a DarkRoast</b><span>It inherits from <code>Beverage</code> and has a <code>cost()</code> that returns .99.</span><div class="role">ConcreteComponent</div></div>
+      <div class="flow-step"><span class="n">2</span><b>Wrap it in a Mocha</b><span>Mocha is a decorator. Its type mirrors the object it wraps, so it is a <code>Beverage</code> too.</span><div class="role">Decorator</div></div>
+      <div class="flow-step"><span class="n">3</span><b>Wrap that in a Whip</b><span>Still a <code>Beverage</code>, so anything you can do with a DarkRoast you can do with it.</span><div class="role">Decorator</div></div>
+      <div class="flow-step"><span class="n">4</span><b>Call cost() on the outside</b><span>Whip delegates to Mocha, Mocha to DarkRoast. Totals come back: .99 → 1.19 → <strong>$1.29</strong>.</span><div class="role">delegation</div></div>
+    </div>
+    <h3>What we know about decorators so far</h3>
+    <ul class="checklist">
+      <li>Decorators have the same supertype as the objects they decorate</li>
+      <li>You can use one or more decorators to wrap an object</li>
+      <li>Because of the shared supertype, you can pass a decorated object anywhere the original is expected</li>
+      <li>The decorator adds its own behavior before and/or after delegating to the object it decorates</li>
+      <li>Objects can be decorated at any time, so you can decorate them dynamically at runtime with as many decorators as you like</li>
+    </ul>
+  </section>
+
+  <!-- PATTERN -->
+  <section class="pattern-section" id="p-decorator">
+    <div class="pattern-header">
+      <div class="pattern-icon" style="background:rgba(108,182,255,.14);color:var(--info);border-color:rgba(108,182,255,.35)">De</div>
+      <div>
+        <div class="pattern-number">Structural Pattern · Chapter 3</div>
+        <h2 class="pattern-name">Decorator Pattern</h2>
+        <div class="pattern-tagline">Wrap an object in another object of the same type that adds behavior, and stack as many wrappers as you need.</div>
+        <div style="margin-top:.55rem">
+          <span class="chip badge-int">Intermediate</span><span class="chip" style="background:rgba(108,182,255,.14);color:var(--info)">Structural</span><span class="chip badge-ch">Also known as Wrapper</span>
+        </div>
+      </div>
+    </div>
+    <div class="pattern-body">
+      <div class="pattern-step">
+        <div class="step-label">① What Is It?</div>
+        <div class="analogy"><strong>Layers on a cold day.</strong> You put on a shirt, then a sweater, then a raincoat. Each layer adds something (warmth, waterproofing) but you're still you, and you can add or remove layers whenever the weather changes. Nobody had to sew a "shirt-with-sweater-and-raincoat" outfit in advance.</div>
+        <div class="definition">The Decorator Pattern attaches additional responsibilities to an object dynamically. Decorators provide a flexible alternative to subclassing for extending functionality.</div>
+        <p>A decorator <strong>IS-A</strong> component (it has the same supertype) and <strong>HAS-A</strong> component (the object it wraps). Inheritance is used only to match types; the new behavior comes from composition.</p>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">② The Problem It Solves</div>
+        <p>When features combine freely (any coffee with any number of condiments), subclassing produces one class per combination. Putting every option in the base class instead bloats it with flags that don't apply everywhere and forces edits to existing code for every new option or price.</p>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">③ The Solution</div>
+        <p>Give decorators the same type as the component, and a field holding the component they wrap. Each decorator forwards calls to the wrapped object and adds its own part before or after. Clients build the combination they need by nesting wrappers at runtime.</p>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">④ Structure</div>
+<div class="uml-diagram">                        +----------------------------+
+                        |     Component (abstract)   |&lt;---------------------+
+                        |----------------------------|                      |
+                        | methodA()                  |                      | component
+                        | methodB()                  |                      | (HAS-A: wraps)
+                        +-------------+--------------+                      |
+                                      ^  IS-A                               |
+                   +------------------+------------------+                  |
+                   |                                     |                  |
+      +------------+------------+          +-------------+-------------+    |
+      |   ConcreteComponent     |          |    Decorator (abstract)   |----+
+      |-------------------------|          |---------------------------|
+      | methodA()  methodB()    |          | Component wrappedObj      |
+      +-------------------------+          | methodA()  methodB()      |
+        the object we add                  +-------------+-------------+
+        behavior to dynamically                          ^
+                                          +--------------+--------------+
+                                          |                             |
+                                 ConcreteDecoratorA            ConcreteDecoratorB
+                                 methodA() methodB()           Object newState
+                                 newBehavior()                 methodA() methodB()</div>
+        <div class="scroll"><table class="stack" style="margin-top:1rem">
+          <thead><tr><th>Participant</th><th>Responsibility</th><th>In the book</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Component</strong></td><td>The shared supertype; can be used on its own or wrapped</td><td><code>Beverage</code></td></tr>
+            <tr><td><strong>ConcreteComponent</strong></td><td>The object we add new behavior to</td><td><code>DarkRoast</code>, <code>Espresso</code></td></tr>
+            <tr><td><strong>Decorator</strong></td><td>Same type as the component; holds a reference to the wrapped component</td><td><code>CondimentDecorator</code></td></tr>
+            <tr><td><strong>ConcreteDecorator</strong></td><td>Adds behavior before or after delegating, and may add state or methods</td><td><code>Mocha</code>, <code>Whip</code>, <code>Soy</code>, <code>Milk</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">▶ See It In Action</div>
+        <div class="anim-widget" id="anim">
+          <div class="anim-mode-bar">
+            <label class="anim-mode-label" for="animMode">Animation</label>
+            <select class="anim-mode-select" id="animMode" aria-label="Choose animation type">
+              <option value="story">Real-life problem &amp; solution (the burger)</option>
+              <option value="structure">Structure walkthrough (Dark Roast, Mocha, Whip)</option>
+            </select>
+          </div>
+          <svg class="anim-svg" id="animSvg" viewBox="0 0 720 140" role="img" aria-label="A client and three nested objects with cost calls going in and totals coming back"></svg>
+          <div class="anim-teach">
+            <div class="anim-teach-meta"><span class="anim-phase" id="animPhase">Ready</span><span class="anim-step-num" id="animNum"></span></div>
+            <div class="anim-teach-title" id="animTitle">See it in action</div>
+            <div class="anim-caption" id="animCap">Press Play. Watch the call travel inward through the wrappers, then the total grow on the way back out.</div>
+            <div class="anim-code-hint" id="animCode"></div>
+          </div>
+          <div class="anim-controls">
+            <button id="animPlay">▶ Play animation</button>
+            <button class="secondary" id="animPause" style="display:none" aria-pressed="false">❚❚ Pause</button>
+            <button class="secondary" id="animReplay" style="display:none">↻ Replay</button>
+            <div class="anim-step-dots" id="animDots"></div>
+          </div>
+        </div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑤ Code</div>
+        <div class="code-lang-bar" id="langBar"><span class="cl-label">Language:</span></div>
+        <div class="code-wrap"><button class="copy-btn" data-copy="core">Copy</button><div class="code-block" id="coreCode"></div></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑥ Real Industry Example</div>
+        <div class="industry-box"><div class="co">java.io streams (from the book)</div>
+          <p><code>FileInputStream</code> is a component. <code>BufferedInputStream</code>, <code>ZipInputStream</code> and <code>DataInputStream</code> are decorators that extend <code>FilterInputStream</code> and wrap any other <code>InputStream</code> to add buffering, unzipping or typed reads.</p></div>
+        <div class="industry-box"><div class="co">Python decorators and web middleware</div>
+          <p><code>@functools.lru_cache</code> or a <code>@login_required</code> decorator wraps a function with the same signature and adds caching or an auth check before calling it. HTTP middleware wraps a handler the same way to add logging, compression or CORS headers.</p></div>
+        <div class="industry-box"><div class="co">Collections and UI</div>
+          <p><code>Collections.unmodifiableList(list)</code> and <code>synchronizedList(list)</code> wrap a <code>List</code> and change how it behaves. UI toolkits wrap a view in scroll, border or shadow decorators.</p></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑦ Trade-offs</div>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th class="col-benefit">✓ Benefit</th><th class="col-cost">⚠ Cost</th><th class="col-hurt">When it hurts</th></tr></thead>
+          <tbody>
+            <tr><td>Add responsibilities at runtime, in any combination and any number (double mocha)</td><td>Lots of small, similar classes that can overwhelm a newcomer (java.io)</td><td>Only a couple of fixed combinations; a subclass or flag is simpler</td></tr>
+            <tr><td>Follows the Open-Closed Principle: new condiments need no changes to existing classes</td><td>Building a decorated object takes many nested constructor calls</td><td>Creation code spread everywhere; use a Factory or Builder to hide it</td></tr>
+            <tr><td>Decorators are transparent to clients that use the component type</td><td>Order of wrapping can matter and isn't checked by the compiler</td><td>Client code checks for a concrete type, like <code>instanceof HouseBlend</code></td></tr>
+            <tr><td>Each decorator is small and testable alone</td><td>Debugging means stepping through many wrapper layers</td><td>You need to remove or inspect a decorator deep in the middle of a chain</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑧ When to Use It</div>
+        <ul class="checklist">
+          <li>You need to add responsibilities to individual objects dynamically and transparently</li>
+          <li>Extensions combine freely, so subclassing would cause a class explosion</li>
+          <li>Responsibilities should be addable and removable at runtime</li>
+          <li>You can't or don't want to change the original class, as with library or legacy code</li>
+        </ul>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑨ Quick Quiz</div>
+        <div id="quickQuiz"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S5 -->
+  <section class="guide-section" id="s5" style="margin-top:3.5rem">
+    <div class="section-eyebrow">Section 5 · Writing the Starbuzz code</div>
+    <h2 class="section-title">Beverages, condiments and the menu</h2>
+    <div class="section-rule"></div>
+    <div class="menu-board">
+      <div class="card"><h4>Coffees</h4><div id="menuCoffee"></div></div>
+      <div class="card"><h4>Condiments</h4><div id="menuCond"></div></div>
+    </div>
+    <h3>Step 1: The component and the abstract decorator</h3>
+    <p><code>CondimentDecorator</code> extends <code>Beverage</code> so it can be used anywhere a Beverage is. It holds the Beverage it wraps, and it requires every condiment to reimplement <code>getDescription()</code>.</p>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">Beverage.java</div><div class="code-block" data-code="beverage" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">CondimentDecorator.java</div><div class="code-block" data-code="condDec" data-lang="java"></div></div>
+    </div>
+    <h3>Step 2: The beverages</h3>
+    <div class="code-wrap"><div class="code-block" data-code="beverages" data-lang="java"></div></div>
+    <h3>Step 3: A condiment</h3>
+    <p>Mocha wraps a beverage, appends ", Mocha" to its description, and adds 20 cents to whatever the wrapped beverage costs. Whip, Soy and Milk follow the same shape.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="mocha">Copy</button><div class="code-block" data-code="mocha" data-lang="java"></div></div>
+    <h3>Step 4: Serve some coffees</h3>
+    <div class="code-wrap"><button class="copy-btn" data-copy="starbuzz">Copy</button><div class="code-block" data-code="starbuzz" data-lang="java"></div></div>
+    <div class="callout info"><b>Inheritance or composition?</b> <code>CondimentDecorator</code> extends <code>Beverage</code>, but only for <strong>type matching</strong>, so a decorator can stand in for what it wraps. The behavior is not inherited; it comes from composing decorators with components. The book also notes that the Factory and Builder patterns give a much better way of creating decorated objects.</div>
+  </section>
+
+  <!-- S6 LAB -->
+  <section class="guide-section" id="s6">
+    <div class="section-eyebrow">Section 6 · Starbuzz order lab</div>
+    <h2 class="section-title">Wrap your own coffee</h2>
+    <div class="section-rule"></div>
+    <p>Pick a coffee, then add condiments. Each one wraps everything added before it. The rings show the wrapping, the code shows the Java you'd write, and the trace shows <code>cost()</code> travelling in to the coffee and the total coming back out.</p>
+    <div class="order-lab">
+      <div>
+        <div class="grid-2" style="gap:.7rem">
+          <div class="field"><label for="baseSel">Beverage</label><select id="baseSel"></select></div>
+          <div class="field"><label for="sizeSel">Size (sizes exercise)</label><select id="sizeSel"><option value="TALL">TALL</option><option value="GRANDE" selected>GRANDE</option><option value="VENTI">VENTI</option></select></div>
+        </div>
+        <div class="lab-h">Wrap with a condiment</div>
+        <div class="ctrl-row" id="condBtns"></div>
+        <div class="ctrl-row">
+          <button class="secondary" id="unwrap">Remove outer layer</button>
+          <button class="secondary" id="clearOrder">Clear condiments</button>
+        </div>
+        <div class="lab-h">The book's orders</div>
+        <div class="ctrl-row" id="presets"></div>
+        <div class="layers" id="layers" aria-label="Nested decorator layers"></div>
+      </div>
+      <div>
+        <div class="lab-h" style="margin-bottom:.3rem">Java</div>
+        <div class="expr" id="expr"></div>
+        <div class="receipt" id="receipt" aria-live="polite"></div>
+        <div class="trace" id="trace"></div>
+        <div class="lab-note">Prices are the Starbuzz menu from the book. Size only changes Soy (.10 / .15 / .20 for tall, grande, venti), as in the book's sizes exercise.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S7 -->
+  <section class="guide-section" id="s7">
+    <div class="section-eyebrow">Section 7 · New requirement</div>
+    <h2 class="section-title">Starbuzz adds sizes</h2>
+    <div class="section-rule"></div>
+    <p>Coffees now come in tall, grande and venti. Starbuzz added <code>setSize()</code> and <code>getSize()</code> to <code>Beverage</code>, and condiments should be charged by size: Soy costs 10¢, 15¢ and 20¢. How would you change the decorators?</p>
+    <div class="code-wrap"><div class="code-title">The updated Beverage</div><div class="code-block" data-code="sizeBev" data-lang="java"></div></div>
+    <button class="ex-btn" id="revealBtn" aria-expanded="false">Reveal solution</button>
+    <div class="reveal" id="reveal">
+      <div class="code-wrap" style="margin-top:1rem"><div class="code-block" data-code="sizeSol" data-lang="java"></div></div>
+      <div class="callout success"><b>The key move:</b> the decorator must pass <code>getSize()</code> through to the beverage it wraps. Otherwise the outer wrapper would report its own default size, not the coffee's.</div>
+    </div>
+  </section>
+
+  <!-- S8 -->
+  <section class="guide-section" id="s8">
+    <div class="section-eyebrow">Section 8 · Real-world decorators</div>
+    <h2 class="section-title">Java I/O</h2>
+    <div class="section-rule"></div>
+    <p>The <code>java.io</code> package is largely based on Decorator. A typical chain reads text from a file:</p>
+    <div class="stream" aria-label="Stream chain"><span class="d">LineNumberInputStream</span><span class="a">wraps →</span><span class="d">BufferedInputStream</span><span class="a">wraps →</span><span class="c">FileInputStream</span></div>
+<div class="uml-diagram">                          InputStream                      &lt;- abstract component
+                               ^
+     +-------------------+-----+-------------+-------------------+
+     |                   |                   |                   |
+FileInputStream  StringBufferInputStream  ByteArrayInputStream  FilterInputStream   &lt;- abstract decorator
+   (concrete components)                                          ^
+                                  +-------------------+-----------+-------+------------------+
+                                  |                   |                   |                  |
+                        PushbackInputStream  BufferedInputStream  DataInputStream  InflaterInputStream
+                                                                                          ^
+                                                                                    ZipInputStream</div>
+    <h3>Write your own I/O decorator</h3>
+    <p>A decorator that converts every uppercase character in the input stream to lowercase. Extend <code>FilterInputStream</code> and override both <code>read()</code> methods.</p>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">LowerCaseInputStream.java</div><div class="code-block" data-code="lower" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">InputTest.java · output</div><div class="code-block" data-code="lowerTest" data-lang="java"></div></div>
+    </div>
+  </section>
+
+  <!-- S9 -->
+  <section class="guide-section" id="s9">
+    <div class="section-eyebrow">Section 9 · Patterns Exposed</div>
+    <h2 class="section-title">Confessions of a Decorator</h2>
+    <div class="section-rule"></div>
+    <p>In the book's interview, Decorator admits to a dark side. Three problems to watch for:</p>
+    <div class="grid-3">
+      <div class="card"><strong>Many small classes</strong><p style="margin:.4rem 0 0">Java I/O is notoriously hard to learn at first. It gets easier once you see the classes as wrappers around an <code>InputStream</code>.</p></div>
+      <div class="card"><strong>Typing problems</strong><p style="margin:.4rem 0 0">Decorators are transparent unless client code depends on concrete types. Insert one there and "bad things happen".</p></div>
+      <div class="card"><strong>Harder instantiation</strong><p style="margin:.4rem 0 0">You must create the component and wrap it with who knows how many decorators. Factory and Builder help here.</p></div>
+    </div>
+  </section>
+
+  <!-- S10 -->
+  <section class="guide-section" id="s10">
+    <div class="section-eyebrow">Section 10 · Tools for your design toolbox</div>
+    <h2 class="section-title">Bullet points</h2>
+    <div class="section-rule"></div>
+    <ul class="bullets" id="bullets"></ul>
+    <h3>Your toolbox after Chapter 3</h3>
+    <div class="toolbox">
+      <div class="card"><h4>OO basics</h4><ul><li>Abstraction</li><li>Encapsulation</li><li>Polymorphism</li><li>Inheritance</li></ul></div>
+      <div class="card"><h4>OO principles</h4><ul><li>Encapsulate what varies</li><li>Favor composition over inheritance</li><li>Program to interfaces, not implementations</li><li>Strive for loosely coupled designs between objects that interact</li><li><b>Classes should be open for extension but closed for modification</b> (new)</li></ul></div>
+      <div class="card"><h4>OO patterns</h4><ul><li><b>Strategy</b>: interchangeable algorithms</li><li><b>Observer</b>: one-to-many dependency with automatic updates</li><li><b>Decorator</b>: attaches additional responsibilities to an object dynamically; a flexible alternative to subclassing (new)</li></ul></div>
+    </div>
+  </section>
+
+  <!-- S11 -->
+  <section class="guide-section" id="s11">
+    <div class="section-eyebrow">Section 11 · Practice</div>
+    <h2 class="section-title">Chapter quiz</h2>
+    <div class="section-rule"></div>
+    <p>Eight questions covering the whole chapter. Your score updates as you answer.</p>
+    <div id="masterQuiz"></div>
+    <div class="quiz-score" id="score">Score: 0 / 8</div>
+    <footer>Study notes for Chapter 3 of <em>Head First Design Patterns</em>, 2nd edition, by Eric Freeman and Elisabeth Robson (O'Reilly, 2020). Java examples follow the book; the Python, C++ and JavaScript versions are translations.</footer>
+  </section>
+  </div>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'ch3';
+
+/* ---------- Theme ---------- */
+const root = document.documentElement;
+const setTheme = t => {
+  root.dataset.theme = t;
+  document.querySelectorAll('.theme-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+  try { localStorage.setItem(KEY + '-theme', t); } catch (e) {}
+};
+let saved = null; try { saved = localStorage.getItem(KEY + '-theme'); } catch (e) {}
+setTheme(saved || root.dataset.theme || 'dark');
+document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)));
+
+/* ---------- Nav ---------- */
+const NAV = [
+  ['Start', [['top','Overview','']]],
+  ['The story', [['s1','The class explosion','st'],['s2','Booleans in the superclass','st'],['s3','Open-Closed Principle','st'],['s4','Meet the Decorator','st']]],
+  ['The pattern', [['p-decorator','Decorator Pattern','sp']]],
+  ['Building it', [['s5','Writing the Starbuzz code','st'],['s6','Starbuzz order lab','ex'],['s7','Sizes exercise','ex']]],
+  ['Real world', [['s8','Java I/O','sp'],['s9','Confessions of a Decorator','st']]],
+  ['Wrap-up', [['s10','Bullet points & toolbox','st'],['s11','Chapter quiz','qz']]]
+];
+const tag = {st:['b-st','HF'],sp:['b-st','ST'],ex:['b-ex','LAB'],qz:['b-qz','QZ']};
+$('#nav').innerHTML = NAV.map(([g, items]) => `<div class="nav-section">${g}</div>` + items.map(([id, t, k]) =>
+  `<a class="nav-link" href="#${id}" data-id="${id}"><span class="nav-dot"></span>${t}${k ? `<span class="nav-badge ${tag[k][0]}">${tag[k][1]}</span>` : ''}</a>`).join('')).join('');
+const ids = NAV.flatMap(g => g[1].map(i => i[0]));
+let visited = new Set();
+try { visited = new Set(JSON.parse(localStorage.getItem(KEY + '-visited') || '[]')); } catch (e) {}
+const paint = () => {
+  document.querySelectorAll('.nav-link').forEach(a => a.querySelector('.nav-dot').classList.toggle('visited', visited.has(a.dataset.id)));
+  const pct = Math.round(100 * ids.filter(i => visited.has(i)).length / ids.length);
+  $('#prog').style.width = pct + '%'; $('#prog-txt').textContent = pct + '%';
+};
+const navObs = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const id = e.target.id;
+    document.querySelectorAll('.nav-link').forEach(a => a.classList.toggle('active', a.dataset.id === id));
+    visited.add(id);
+    try { localStorage.setItem(KEY + '-visited', JSON.stringify([...visited])); } catch (err) {}
+    paint();
+  });
+}, {rootMargin: '-35% 0px -55% 0px'});
+ids.forEach(i => { const el = document.getElementById(i); if (el) navObs.observe(el); });
+paint();
+const menu = $('#menu');
+menu.addEventListener('click', () => { const o = document.body.classList.toggle('nav-open'); menu.setAttribute('aria-expanded', o); });
+$('#nav').addEventListener('click', e => { if (e.target.closest('a')) { document.body.classList.remove('nav-open'); menu.setAttribute('aria-expanded', false); } });
+
+/* ---------- Highlighter ---------- */
+const KW = {
+  java: 'public private protected abstract class interface implements extends void new return if else for int static final null this import throws try catch while super double enum char byte',
+  pseudo: 'interface class implements extends abstract new return if else for each in',
+  python: 'from import class def return if else elif for in None self pass and not or lambda True False super',
+  cpp: 'include class public private protected virtual void override return if else for int new const auto std using struct nullptr default explicit double',
+  js: 'class constructor return if else for of new const let this extends null super'
+};
+const kwSets = Object.fromEntries(Object.entries(KW).map(([k, v]) => [k, new Set(v.split(' '))]));
+const hl = (src, lang) => {
+  const kws = kwSets[lang] || kwSets.java;
+  const cm = lang === 'python' ? '#.*' : '\\/\\/.*';
+  const re = new RegExp(`(${cm})|("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')|(\\b\\d+\\b)|([A-Za-z_]\\w*)|([\\s\\S])`, 'g');
+  let out = '', m;
+  while ((m = re.exec(src))) {
+    if (m[1]) out += `<span class="cm">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="str">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="num">${m[3]}</span>`;
+    else if (m[4]) {
+      const w = m[4], next = src.slice(re.lastIndex).match(/^\s*\(/);
+      if (kws.has(w)) out += `<span class="kw">${w}</span>`;
+      else if (/^[A-Z]/.test(w)) out += `<span class="cls">${w}</span>`;
+      else if (next) out += `<span class="fn">${w}</span>`;
+      else out += w;
+    } else out += esc(m[5]);
+  }
+  return out;
+};
+
+/* ---------- Code samples ---------- */
+const CODE = {
+flags: `public class Beverage {
+    String description;
+    boolean milk, soy, mocha, whip;
+    double milkCost, soyCost, mochaCost, whipCost;
+
+    public double cost() {
+        double condimentCost = 0.0;
+        if (hasMilk())  condimentCost += milkCost;
+        if (hasSoy())   condimentCost += soyCost;
+        if (hasMocha()) condimentCost += mochaCost;
+        if (hasWhip())  condimentCost += whipCost;
+        return condimentCost;
+    }
+    // hasMilk(), setMilk(), hasSoy(), setSoy() ...
+}
+
+public class DarkRoast extends Beverage {
+    public DarkRoast() {
+        description = "Most Excellent Dark Roast";
+    }
+    public double cost() {
+        return 1.99 + super.cost();
+    }
+}`,
+beverage: `public abstract class Beverage {
+    String description = "Unknown Beverage";
+
+    public String getDescription() {
+        return description;
+    }
+
+    public abstract double cost();
+}`,
+condDec: `public abstract class CondimentDecorator extends Beverage {
+    Beverage beverage;   // the Beverage each decorator wraps
+
+    // every condiment must reimplement this
+    public abstract String getDescription();
+}`,
+beverages: `public class Espresso extends Beverage {
+    public Espresso() {
+        description = "Espresso";
+    }
+    public double cost() {
+        return 1.99;
+    }
+}
+
+public class HouseBlend extends Beverage {
+    public HouseBlend() {
+        description = "House Blend Coffee";
+    }
+    public double cost() {
+        return .89;
+    }
+}`,
+mocha: `public class Mocha extends CondimentDecorator {
+    public Mocha(Beverage beverage) {
+        this.beverage = beverage;      // remember what we wrap
+    }
+
+    public String getDescription() {
+        return beverage.getDescription() + ", Mocha";
+    }
+
+    public double cost() {
+        return beverage.cost() + .20;  // delegate, then add
+    }
+}`,
+starbuzz: `public class StarbuzzCoffee {
+    public static void main(String args[]) {
+        Beverage beverage = new Espresso();
+        System.out.println(beverage.getDescription()
+            + " $" + beverage.cost());
+
+        Beverage beverage2 = new DarkRoast();
+        beverage2 = new Mocha(beverage2);    // wrap in a Mocha
+        beverage2 = new Mocha(beverage2);    // wrap in a second Mocha
+        beverage2 = new Whip(beverage2);     // wrap in a Whip
+        System.out.println(beverage2.getDescription()
+            + " $" + beverage2.cost());
+
+        Beverage beverage3 = new HouseBlend();
+        beverage3 = new Soy(beverage3);
+        beverage3 = new Mocha(beverage3);
+        beverage3 = new Whip(beverage3);
+        System.out.println(beverage3.getDescription()
+            + " $" + beverage3.cost());
+    }
+}
+
+// % java StarbuzzCoffee
+// Espresso $1.99
+// Dark Roast Coffee, Mocha, Mocha, Whip $1.49
+// House Blend Coffee, Soy, Mocha, Whip $1.34`,
+sizeBev: `public abstract class Beverage {
+    public enum Size { TALL, GRANDE, VENTI };
+    Size size = Size.TALL;
+    String description = "Unknown Beverage";
+
+    public String getDescription() { return description; }
+    public void setSize(Size size) { this.size = size; }
+    public Size getSize() { return this.size; }
+
+    public abstract double cost();
+}`,
+sizeSol: `public abstract class CondimentDecorator extends Beverage {
+    public Beverage beverage;
+    public abstract String getDescription();
+
+    public Size getSize() {
+        return beverage.getSize();   // pass the size through
+    }
+}
+
+public class Soy extends CondimentDecorator {
+    public Soy(Beverage beverage) {
+        this.beverage = beverage;
+    }
+
+    public String getDescription() {
+        return beverage.getDescription() + ", Soy";
+    }
+
+    public double cost() {
+        double cost = beverage.cost();
+        if (beverage.getSize() == Size.TALL) {
+            cost += .10;
+        } else if (beverage.getSize() == Size.GRANDE) {
+            cost += .15;
+        } else if (beverage.getSize() == Size.VENTI) {
+            cost += .20;
+        }
+        return cost;
+    }
+}`,
+lower: `public class LowerCaseInputStream extends FilterInputStream {
+
+    public LowerCaseInputStream(InputStream in) {
+        super(in);
+    }
+
+    public int read() throws IOException {
+        int c = in.read();
+        return (c == -1 ? c : Character.toLowerCase((char)c));
+    }
+
+    public int read(byte[] b, int offset, int len) throws IOException {
+        int result = in.read(b, offset, len);
+        for (int i = offset; i < offset + result; i++) {
+            b[i] = (byte)Character.toLowerCase((char)b[i]);
+        }
+        return result;
+    }
+}`,
+lowerTest: `public class InputTest {
+    public static void main(String[] args) throws IOException {
+        int c;
+        try {
+            InputStream in =
+                new LowerCaseInputStream(
+                    new BufferedInputStream(
+                        new FileInputStream("test.txt")));
+
+            while ((c = in.read()) >= 0) {
+                System.out.print((char)c);
+            }
+            in.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+// test.txt contains:
+//   I know the Decorator Pattern therefore I RULE!
+// % java InputTest
+//   i know the decorator pattern therefore i rule!`
+};
+
+const CORE = {
+pseudo: `abstract class Beverage {               // Component
+  description = "Unknown Beverage"
+  getDescription() { return description }
+  abstract cost()
+}
+
+class DarkRoast extends Beverage {      // ConcreteComponent
+  description = "Dark Roast Coffee"
+  cost() { return .99 }
+}
+
+abstract class CondimentDecorator extends Beverage {   // Decorator
+  beverage: Beverage                    // the wrapped object
+}
+
+class Mocha extends CondimentDecorator {
+  constructor(b) { beverage = b }
+  getDescription() { return beverage.getDescription() + ", Mocha" }
+  cost() { return beverage.cost() + .20 }
+}
+
+class Whip extends CondimentDecorator {
+  constructor(b) { beverage = b }
+  getDescription() { return beverage.getDescription() + ", Whip" }
+  cost() { return beverage.cost() + .10 }
+}
+
+// Client
+drink = new Whip(new Mocha(new DarkRoast()))
+print drink.getDescription(), drink.cost()   // Dark Roast Coffee, Mocha, Whip  1.29`,
+java: `public abstract class Beverage {                         // Component
+    String description = "Unknown Beverage";
+    public String getDescription() { return description; }
+    public abstract double cost();
+}
+
+public class DarkRoast extends Beverage {                // ConcreteComponent
+    public DarkRoast() { description = "Dark Roast Coffee"; }
+    public double cost() { return .99; }
+}
+
+public abstract class CondimentDecorator extends Beverage {   // Decorator
+    Beverage beverage;
+    public abstract String getDescription();
+}
+
+public class Mocha extends CondimentDecorator {          // ConcreteDecorator
+    public Mocha(Beverage beverage) { this.beverage = beverage; }
+    public String getDescription() { return beverage.getDescription() + ", Mocha"; }
+    public double cost() { return beverage.cost() + .20; }
+}
+
+public class Whip extends CondimentDecorator {
+    public Whip(Beverage beverage) { this.beverage = beverage; }
+    public String getDescription() { return beverage.getDescription() + ", Whip"; }
+    public double cost() { return beverage.cost() + .10; }
+}
+
+public class StarbuzzCoffee {                            // Client
+    public static void main(String[] args) {
+        Beverage drink = new DarkRoast();
+        drink = new Mocha(drink);
+        drink = new Whip(drink);
+        System.out.println(drink.getDescription() + " $" + drink.cost());
+        // Dark Roast Coffee, Mocha, Whip $1.29
+    }
+}`,
+python: `from abc import ABC, abstractmethod
+
+class Beverage(ABC):                            # Component
+    description = "Unknown Beverage"
+    def get_description(self): return self.description
+    @abstractmethod
+    def cost(self): ...
+
+class DarkRoast(Beverage):                      # ConcreteComponent
+    description = "Dark Roast Coffee"
+    def cost(self): return 0.99
+
+class CondimentDecorator(Beverage):             # Decorator
+    def __init__(self, beverage: Beverage):
+        self.beverage = beverage                # the wrapped object
+
+class Mocha(CondimentDecorator):
+    def get_description(self):
+        return self.beverage.get_description() + ", Mocha"
+    def cost(self):
+        return self.beverage.cost() + 0.20
+
+class Whip(CondimentDecorator):
+    def get_description(self):
+        return self.beverage.get_description() + ", Whip"
+    def cost(self):
+        return self.beverage.cost() + 0.10
+
+# Client
+drink = Whip(Mocha(DarkRoast()))
+print(drink.get_description(), f"\${drink.cost():.2f}")
+# Dark Roast Coffee, Mocha, Whip $1.29`,
+cpp: `#include <iostream>
+#include <memory>
+#include <string>
+
+class Beverage {                                         // Component
+public:
+    virtual std::string getDescription() const { return "Unknown Beverage"; }
+    virtual double cost() const = 0;
+    virtual ~Beverage() = default;
+};
+
+class DarkRoast : public Beverage {                      // ConcreteComponent
+public:
+    std::string getDescription() const override { return "Dark Roast Coffee"; }
+    double cost() const override { return 0.99; }
+};
+
+class CondimentDecorator : public Beverage {             // Decorator
+protected:
+    std::unique_ptr<Beverage> beverage;
+public:
+    explicit CondimentDecorator(std::unique_ptr<Beverage> b) : beverage(std::move(b)) {}
+};
+
+class Mocha : public CondimentDecorator {
+public:
+    using CondimentDecorator::CondimentDecorator;
+    std::string getDescription() const override { return beverage->getDescription() + ", Mocha"; }
+    double cost() const override { return beverage->cost() + 0.20; }
+};
+
+class Whip : public CondimentDecorator {
+public:
+    using CondimentDecorator::CondimentDecorator;
+    std::string getDescription() const override { return beverage->getDescription() + ", Whip"; }
+    double cost() const override { return beverage->cost() + 0.10; }
+};
+
+int main() {                                             // Client
+    std::unique_ptr<Beverage> drink = std::make_unique<DarkRoast>();
+    drink = std::make_unique<Mocha>(std::move(drink));
+    drink = std::make_unique<Whip>(std::move(drink));
+    std::cout << drink->getDescription() << " $" << drink->cost() << "\\n";
+    // Dark Roast Coffee, Mocha, Whip $1.29
+}`,
+js: `// Component
+class Beverage {
+  getDescription() { return "Unknown Beverage"; }
+  cost() { throw new Error("abstract"); }
+}
+
+// ConcreteComponent
+class DarkRoast extends Beverage {
+  getDescription() { return "Dark Roast Coffee"; }
+  cost() { return 0.99; }
+}
+
+// Decorator
+class CondimentDecorator extends Beverage {
+  constructor(beverage) { super(); this.beverage = beverage; }
+}
+
+class Mocha extends CondimentDecorator {
+  getDescription() { return this.beverage.getDescription() + ", Mocha"; }
+  cost() { return this.beverage.cost() + 0.20; }
+}
+
+class Whip extends CondimentDecorator {
+  getDescription() { return this.beverage.getDescription() + ", Whip"; }
+  cost() { return this.beverage.cost() + 0.10; }
+}
+
+// Client
+const drink = new Whip(new Mocha(new DarkRoast()));
+console.log(drink.getDescription(), "$" + drink.cost().toFixed(2));
+// Dark Roast Coffee, Mocha, Whip $1.29`
+};
+
+document.querySelectorAll('.code-block[data-code]').forEach(el => { el.innerHTML = hl(CODE[el.dataset.code], el.dataset.lang); });
+
+const LANGS = [['pseudo','Pseudocode'],['java','Java'],['python','Python'],['cpp','C++'],['js','JavaScript']];
+let curLang = 'java';
+try { curLang = localStorage.getItem('ch6-lang') || 'java'; } catch (e) {}
+const langBar = $('#langBar');
+langBar.insertAdjacentHTML('beforeend', LANGS.map(([k, n]) => `<button class="lang-tab" data-lang="${k}">${n}</button>`).join(''));
+const showLang = k => {
+  curLang = k;
+  $('#coreCode').innerHTML = hl(CORE[k], k);
+  langBar.querySelectorAll('.lang-tab').forEach(b => b.classList.toggle('active', b.dataset.lang === k));
+  try { localStorage.setItem('ch6-lang', k); } catch (e) {}
+};
+langBar.addEventListener('click', e => { const b = e.target.closest('.lang-tab'); if (b) showLang(b.dataset.lang); });
+showLang(CORE[curLang] ? curLang : 'java');
+
+document.querySelectorAll('.copy-btn').forEach(b => b.addEventListener('click', async () => {
+  const k = b.dataset.copy;
+  const txt = k === 'core' ? CORE[curLang] : CODE[k];
+  try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; }
+  catch (e) { b.textContent = 'Copy blocked'; }
+  setTimeout(() => b.textContent = 'Copy', 1400);
+}));
+
+/* ---------- Static content ---------- */
+const EXPLODE = ['HouseBlendWithSteamedMilk','HouseBlendWithMocha','HouseBlendWithWhip','HouseBlendWithSoyandMocha','HouseBlendWithSteamedMilkandMocha','HouseBlendWithWhipandMocha','HouseBlendWithWhipandSoy','HouseBlendWithSteamedMilkandSoy','DarkRoastWithSteamedMilk','DarkRoastWithMocha','DarkRoastWithSoy','DarkRoastWithWhip','DarkRoastWithSoyandMocha','DarkRoastWithWhipandMocha','DarkRoastWithSteamedMilkandMocha','DarkRoastWithSteamedMilkandWhip','DecafWithSteamedMilk','DecafWithSoyandMocha','DecafWithWhipandMocha','DecafWithSteamedMilkandCaramel','EspressoWithSteamedMilk','EspressoWithWhipandMocha','EspressoWithWhipandSoy','EspressoWithSteamedMilkandCaramel','EspressoWithSteamedMilkandWhip','HouseBlendWithCaramel','DarkRoastWithCaramelandWhip','DecafWithMochaandMocha','EspressoWithSoyandWhipandMocha'];
+$('#explosion').innerHTML = EXPLODE.map(n => `<span>${n}</span>`).join('');
+
+const BASES = {HouseBlend:['House Blend Coffee',.89], DarkRoast:['Dark Roast Coffee',.99], Decaf:['Decaf Coffee',1.05], Espresso:['Espresso',1.99]};
+const CONDS = {Milk:['Steamed Milk',.10,'milk'], Mocha:['Mocha',.20,'mocha'], Soy:['Soy',.15,'soy'], Whip:['Whip',.10,'whip']};
+$('#menuCoffee').innerHTML = Object.values(BASES).map(([n, p]) => `<div class="row">${n}<b>${p.toFixed(2)}</b></div>`).join('');
+$('#menuCond').innerHTML = Object.values(CONDS).map(([n, p]) => `<div class="row">${n}<b>${p.toFixed(2)}</b></div>`).join('');
+
+const BULLETS = [
+  'Inheritance is one form of extension, but not necessarily the best way to achieve flexibility in our designs.',
+  'In our designs we should allow behavior to be extended without the need to modify existing code.',
+  'Composition and delegation can often be used to add new behaviors at runtime.',
+  'The Decorator Pattern provides an alternative to subclassing for extending behavior.',
+  'The Decorator Pattern involves a set of decorator classes that are used to wrap concrete components.',
+  'Decorator classes mirror the type of the components they decorate. In fact, they are the same type, through inheritance or interface implementation.',
+  'Decorators change the behavior of their components by adding new functionality before and/or after (or even in place of) method calls to the component.',
+  'You can wrap a component with any number of decorators.',
+  'Decorators are typically transparent to the client of the component, unless the client relies on the component\'s concrete type.',
+  'Decorators can result in many small objects in our design, and overuse can be complex.'
+];
+$('#bullets').innerHTML = BULLETS.map(b => `<li>${esc(b)}</li>`).join('');
+
+$('#revealBtn').addEventListener('click', e => {
+  const open = $('#reveal').classList.toggle('show');
+  e.currentTarget.textContent = open ? 'Hide solution' : 'Reveal solution';
+  e.currentTarget.setAttribute('aria-expanded', open);
+});
+
+/* ---------- Quizzes ---------- */
+const mkQuiz = (q, i, prefix, num) => `<div class="quiz-card" data-q="${prefix}${i}"><div class="quiz-q">${num ? (i + 1) + '. ' : ''}${q.q}</div><div class="quiz-options">${
+  q.o.map((o, j) => `<button class="quiz-option" data-j="${j}">${'ABCD'[j]}) ${o}</button>`).join('')}</div><div class="quiz-explanation"></div></div>`;
+const QUICK = [{q:'Why does CondimentDecorator extend Beverage?', o:['To inherit the cost of the coffee','So a decorator has the same type as what it wraps and can stand in for it','Because Java requires it','To reuse getDescription() unchanged'], a:1, e:['Cost comes from delegating to the wrapped beverage, not from inheritance.','Correct! Inheritance is used for type matching; behavior comes from composition.','It isn\'t a language rule.','Condiments must reimplement getDescription().']}];
+const MASTER = [
+  {q:'What was wrong with one subclass per coffee-and-condiment combination?', o:['It was too slow','A class explosion that is a maintenance nightmare','Java limits the number of classes','Condiments could not have prices'], a:1, e:['Speed wasn\'t the issue.','Correct! A milk price change or a new topping touches many classes.','No such limit.','They could, in every class.']},
+  {q:'Which is NOT a problem with condiment booleans in Beverage?', o:['A price change forces edits to existing code','Iced tea would inherit hasWhip()','A double mocha is awkward','Too many classes'], a:3, e:['That is a real problem.','That is a real problem.','That is a real problem.','Correct! This approach has few classes; its problems are elsewhere.']},
+  {q:'The Open-Closed Principle says classes should be…', o:['Open for modification, closed for extension','Open for extension, closed for modification','Closed to everything once shipped','Open to anyone on the team'], a:1, e:['That\'s reversed.','Correct! Add behavior without changing tested code.','Extension is still welcome.','Not what it means.']},
+  {q:'What does new Whip(new Mocha(new DarkRoast())).cost() return?', o:['$0.99','$1.19','$1.29','$1.49'], a:2, e:['That\'s DarkRoast alone.','That\'s DarkRoast plus Mocha.','Correct! .99 + .20 + .10.','That\'s the double-mocha order.']},
+  {q:'Where does a decorator add its behavior?', o:['Only by replacing the method entirely','Before and/or after delegating to the wrapped object','Only in the constructor','In the component\'s superclass'], a:1, e:['It can replace, but usually it adds around the call.','Correct!','The constructor just stores the wrapped object.','The component isn\'t changed.']},
+  {q:'In the sizes exercise, why must CondimentDecorator override getSize()?', o:['To change the size','Because otherwise the wrapper returns its own default size instead of the coffee\'s','Because Size is abstract','To charge more'], a:1, e:['It shouldn\'t change it.','Correct! It must delegate getSize() to the wrapped beverage.','It\'s an enum.','Charging happens in cost().']},
+  {q:'In java.io, which class is the abstract decorator?', o:['InputStream','FileInputStream','FilterInputStream','BufferedInputStream'], a:2, e:['That\'s the abstract component.','That\'s a concrete component.','Correct! Buffered, Data and Pushback streams extend it.','That\'s a concrete decorator.']},
+  {q:'Which downside of Decorator does the book point out?', o:['It can\'t be used at runtime','It leads to many small classes and harder instantiation','It breaks the Open-Closed Principle','It only works in Java'], a:1, e:['It works at runtime by design.','Correct! Factory and Builder help with the instantiation part.','It follows OCP.','It is language-independent.']}
+];
+$('#quickQuiz').innerHTML = QUICK.map((q, i) => mkQuiz(q, i, 'k', false)).join('');
+$('#masterQuiz').innerHTML = MASTER.map((q, i) => mkQuiz(q, i, 'm', true)).join('');
+let score = 0, answered = 0;
+document.addEventListener('click', e => {
+  const b = e.target.closest('.quiz-option'); if (!b || b.disabled) return;
+  const card = b.closest('.quiz-card'), id = card.dataset.q, isM = id[0] === 'm';
+  const q = (isM ? MASTER : QUICK)[+id.slice(1)], j = +b.dataset.j;
+  card.querySelectorAll('.quiz-option').forEach(o => { o.disabled = true; if (+o.dataset.j === q.a) o.classList.add('correct'); });
+  if (j !== q.a) b.classList.add('wrong');
+  const ex = card.querySelector('.quiz-explanation'); ex.textContent = q.e[j]; ex.style.display = 'block';
+  if (isM) { answered++; if (j === q.a) score++; $('#score').textContent = `Score: ${score} / ${MASTER.length}` + (answered === MASTER.length ? (score === MASTER.length ? ' · perfect!' : ' · review the sections you missed') : ''); }
+});
+
+/* ---------- Animation ---------- */
+const svg = $('#animSvg');
+const BOX = {client:[20,40], outer:[195,40], inner:[370,40], core:[545,40]};
+const W = 155, H = 74;
+const LABELS = {
+  story: {client:['Customer','"what do I owe?"'], outer:['Extra cheese','+ $1.00'], inner:['Bacon','+ $2.00'], core:['Plain burger','$5.00']},
+  structure: {client:['StarbuzzCoffee','the client'], outer:['Whip','+ .10'], inner:['Mocha','+ .20'], core:['DarkRoast','.99']}
+};
+const ROLES = {client:'Client', outer:'Decorator', inner:'Decorator', core:'ConcreteComponent'};
+const cx = k => BOX[k][0] + W / 2, mid = BOX.client[1] + H / 2;
+const EDGES = {
+  e1: `M${BOX.client[0] + W} ${mid} L${BOX.outer[0]} ${mid}`,
+  e2: `M${BOX.outer[0] + W} ${mid} L${BOX.inner[0]} ${mid}`,
+  e3: `M${BOX.inner[0] + W} ${mid} L${BOX.core[0]} ${mid}`
+};
+svg.innerHTML = `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--muted)"/></marker></defs>` +
+  Object.entries(EDGES).map(([k, d]) => `<path class="anim-edge" id="e-${k}" d="${d}" marker-end="url(#ah)"/>`).join('') +
+  Object.entries(BOX).map(([k, [x, y]]) => `<g><rect class="anim-box" id="b-${k}" x="${x}" y="${y}" width="${W}" height="${H}" rx="12"/>
+    <text class="anim-role" x="${x + 12}" y="${y + 19}">${ROLES[k]}</text>
+    <text class="anim-label" id="l-${k}" x="${x + 12}" y="${y + 42}"></text>
+    <text class="anim-sub" id="s-${k}" x="${x + 12}" y="${y + 60}"></text></g>`).join('') +
+  `<g class="anim-packet" id="pkt"><circle r="7"/><text id="pktTxt" y="-12" text-anchor="middle"></text></g>`;
+const setLabels = mode => Object.keys(BOX).forEach(k => { $('#l-' + k).textContent = LABELS[mode][k][0]; $('#s-' + k).textContent = LABELS[mode][k][1]; });
+const STEPS = {
+  story: [
+    {box:['client','outer'], edge:'e1', pkt:'price()', phase:'Call in', title:'The customer asks the outermost layer', cap:'The customer only sees "a burger". The outermost topping takes the question.', code:'order.price();'},
+    {box:['outer','inner'], edge:'e2', pkt:'price()', phase:'Delegate', title:'Cheese asks what it wraps', cap:'Extra cheese doesn\'t know the full price. It passes the question inward.', code:'wrapped.price() + 1.00'},
+    {box:['inner','core'], edge:'e3', pkt:'price()', phase:'Delegate', title:'Bacon asks the burger', cap:'Each layer only knows its own price and the thing it wraps.', code:'wrapped.price() + 2.00'},
+    {box:['core','inner'], edge:'e3', back:true, pkt:'$5.00', made:['core'], phase:'Return', title:'The plain burger answers $5.00', cap:'The innermost object does the base work and returns.', code:'return 5.00;'},
+    {box:['inner','outer'], edge:'e2', back:true, pkt:'$7.00', made:['core','inner'], phase:'Add', title:'Bacon adds $2.00', cap:'On the way out, each decorator adds its own part.', code:'5.00 + 2.00 = 7.00'},
+    {box:['outer','client'], edge:'e1', back:true, pkt:'$8.00', made:['core','inner','outer'], phase:'Add', title:'Cheese adds $1.00: total $8.00', cap:'The customer gets one number and never saw the layers.', code:'7.00 + 1.00 = 8.00'}
+  ],
+  structure: [
+    {box:['client','outer'], edge:'e1', pkt:'cost()', phase:'Call in', title:'Call cost() on the outermost decorator', cap:'The client holds a Beverage. It happens to be a Whip, but the client doesn\'t care.', code:'beverage.cost();   // beverage is a Whip'},
+    {box:['outer','inner'], edge:'e2', pkt:'cost()', phase:'Delegate', title:'Whip calls cost() on Mocha', cap:'Whip delegates to the beverage it wraps before adding its own price.', code:'return beverage.cost() + .10;'},
+    {box:['inner','core'], edge:'e3', pkt:'cost()', phase:'Delegate', title:'Mocha calls cost() on DarkRoast', cap:'Same move one level deeper.', code:'return beverage.cost() + .20;'},
+    {box:['core','inner'], edge:'e3', back:true, pkt:'.99', made:['core'], phase:'Return', title:'DarkRoast returns .99', cap:'The concrete component does the base work.', code:'return .99;'},
+    {box:['inner','outer'], edge:'e2', back:true, pkt:'1.19', made:['core','inner'], phase:'Add', title:'Mocha adds .20 and returns 1.19', cap:'Decorators add behavior after delegating.', code:'.99 + .20 = 1.19'},
+    {box:['outer','client'], edge:'e1', back:true, pkt:'1.29', made:['core','inner','outer'], phase:'Add', title:'Whip adds .10: the final result is $1.29', cap:'Exactly the book\'s walkthrough: one call in, one total out.', code:'1.19 + .10 = 1.29'}
+  ]
+};
+let mode = 'story', step = -1, timer = null, playing = false;
+const pkt = $('#pkt');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dots = () => { $('#animDots').innerHTML = STEPS[mode].map((_, i) => `<span class="${i <= step ? 'on' : ''}"></span>`).join(''); };
+const movePacket = (edge, label, back) => {
+  const p = $('#e-' + edge), len = p.getTotalLength();
+  $('#pktTxt').textContent = label; pkt.style.opacity = 1;
+  const t0 = performance.now(), dur = reduce ? 1 : 900;
+  const tick = now => {
+    const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    const pt = p.getPointAtLength(len * (back ? 1 - e : e));
+    pkt.setAttribute('transform', `translate(${pt.x},${pt.y})`);
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+};
+const render = () => {
+  const s = STEPS[mode][step];
+  document.querySelectorAll('.anim-box').forEach(b => b.classList.remove('active', 'made'));
+  document.querySelectorAll('.anim-edge').forEach(e => e.classList.remove('flash'));
+  (s.made || []).forEach(m => $('#b-' + m).classList.add('made'));
+  s.box.forEach(b => $('#b-' + b).classList.add('active'));
+  $('#e-' + s.edge).classList.add('flash');
+  movePacket(s.edge, s.pkt, s.back);
+  $('#animPhase').textContent = s.phase;
+  $('#animNum').textContent = `Step ${step + 1} of ${STEPS[mode].length}`;
+  $('#animTitle').textContent = s.title;
+  $('#animCap').textContent = s.cap;
+  $('#animCode').textContent = 'In code: ' + s.code;
+  dots();
+};
+const reset = () => {
+  clearInterval(timer); playing = false; step = -1; pkt.style.opacity = 0;
+  document.querySelectorAll('.anim-box').forEach(b => b.classList.remove('active', 'made'));
+  document.querySelectorAll('.anim-edge').forEach(e => e.classList.remove('flash'));
+  $('#animPhase').textContent = 'Ready'; $('#animNum').textContent = '';
+  $('#animTitle').textContent = 'See it in action';
+  $('#animCap').textContent = 'Press Play. Watch the call travel inward through the wrappers, then the total grow on the way back out.';
+  $('#animCode').textContent = '';
+  $('#animPlay').style.display = ''; $('#animPause').style.display = 'none'; $('#animReplay').style.display = 'none';
+  setLabels(mode); dots();
+};
+const finish = () => { clearInterval(timer); playing = false; $('#animPause').style.display = 'none'; $('#animReplay').style.display = ''; $('#animPlay').style.display = 'none'; };
+const advance = () => {
+  if (step >= STEPS[mode].length - 1) return finish();
+  step++; render();
+  if (step === STEPS[mode].length - 1) finish();
+};
+const play = () => {
+  playing = true; $('#animPlay').style.display = 'none'; $('#animPause').style.display = ''; $('#animPause').textContent = '❚❚ Pause'; $('#animPause').setAttribute('aria-pressed', 'false');
+  if (step < 0) advance();
+  clearInterval(timer); timer = setInterval(advance, 2600);
+};
+$('#animPlay').addEventListener('click', play);
+$('#animPause').addEventListener('click', () => {
+  if (playing) { clearInterval(timer); playing = false; $('#animPause').textContent = '▶ Resume'; $('#animPause').setAttribute('aria-pressed', 'true'); }
+  else play();
+});
+$('#animReplay').addEventListener('click', () => { reset(); play(); });
+$('#animMode').addEventListener('change', e => { mode = e.target.value; reset(); });
+reset();
+
+/* ---------- Order lab ---------- */
+const order = {base: 'DarkRoast', size: 'GRANDE', conds: ['Mocha', 'Whip']};
+const SOY = {TALL: .10, GRANDE: .15, VENTI: .20};
+const price = c => c === 'Soy' ? SOY[order.size] : CONDS[c][1];
+const money = n => n.toFixed(2);
+$('#baseSel').innerHTML = Object.keys(BASES).map(k => `<option value="${k}">${k} · ${money(BASES[k][1])}</option>`).join('');
+$('#condBtns').innerHTML = Object.keys(CONDS).map(k => `<button data-c="${k}">+ ${k}</button>`).join('');
+const PRESETS = [['Espresso', 'Espresso', []], ['Double mocha', 'DarkRoast', ['Mocha','Mocha','Whip']], ['Soy, Mocha, Whip', 'HouseBlend', ['Soy','Mocha','Whip']]];
+$('#presets').innerHTML = PRESETS.map((p, i) => `<button class="secondary" data-p="${i}">${p[0]}</button>`).join('');
+const MAXC = 6;
+const draw = () => {
+  $('#baseSel').value = order.base; $('#sizeSel').value = order.size;
+  // rings: outermost first
+  const n = order.conds.length;
+  let html = `<div class="layer core lc-core"><span class="lt">${order.base}<br>${money(BASES[order.base][1])}</span></div>`;
+  order.conds.forEach((c, i) => {
+    const size = 110 + (i + 1) * 34;
+    html = `<div class="layer lc-${CONDS[c][2]}" style="width:${Math.min(size + 40, 420)}px;min-height:${size}px"><span class="lt">${c} +${money(price(c))}</span>${html}</div>`;
+  });
+  $('#layers').innerHTML = html;
+  // Java expression
+  let lines = [`Beverage beverage = new ${order.base}();`];
+  if (order.size !== 'TALL') lines.push(`beverage.setSize(Size.${order.size});`);
+  order.conds.forEach(c => lines.push(`beverage = new ${c}(beverage);`));
+  lines.push('', `// same thing, nested:`, order.conds.reduce((acc, c) => `new ${c}(${acc})`, `new ${order.base}()`).replace(/^/, '// '));
+  $('#expr').textContent = lines.join('\n');
+  // description and cost
+  const desc = [BASES[order.base][0], ...order.conds].join(', ');
+  let total = BASES[order.base][1];
+  order.conds.forEach(c => total += price(c));
+  $('#receipt').innerHTML = `<div class="desc">${esc(desc)}</div><div class="tot">$${money(total)}</div>`;
+  // trace
+  const chain = [...order.conds].reverse();
+  const tr = [];
+  chain.forEach((c, i) => tr.push(`<span class="in">${'  '.repeat(i)}→ ${c}.cost() calls beverage.cost()</span>`));
+  tr.push(`<span class="in">${'  '.repeat(chain.length)}→ ${order.base}.cost() returns ${money(BASES[order.base][1])}</span>`);
+  let run = BASES[order.base][1];
+  [...chain].reverse().forEach((c, i) => {
+    const before = run; run += price(c);
+    tr.push(`<span class="out">${'  '.repeat(chain.length - 1 - i)}← ${c} returns ${money(before)} + ${money(price(c))} = ${money(run)}</span>`);
+  });
+  $('#trace').innerHTML = tr.join('\n');
+  document.querySelectorAll('#condBtns button').forEach(b => b.disabled = n >= MAXC);
+  $('#unwrap').disabled = $('#clearOrder').disabled = n === 0;
+  try { localStorage.setItem(KEY + '-order', JSON.stringify(order)); } catch (e) {}
+};
+try { const o = JSON.parse(localStorage.getItem(KEY + '-order') || 'null'); if (o && BASES[o.base] && SOY[o.size] && Array.isArray(o.conds)) Object.assign(order, {base: o.base, size: o.size, conds: o.conds.filter(c => CONDS[c]).slice(0, MAXC)}); } catch (e) {}
+$('#baseSel').addEventListener('change', e => { order.base = e.target.value; draw(); });
+$('#sizeSel').addEventListener('change', e => { order.size = e.target.value; draw(); });
+$('#condBtns').addEventListener('click', e => { const b = e.target.closest('button'); if (b && order.conds.length < MAXC) { order.conds.push(b.dataset.c); draw(); } });
+$('#unwrap').addEventListener('click', () => { order.conds.pop(); draw(); });
+$('#clearOrder').addEventListener('click', () => { order.conds = []; draw(); });
+$('#presets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const p = PRESETS[+b.dataset.p]; order.base = p[1]; order.conds = [...p[2]]; order.size = 'GRANDE'; draw(); });
+draw();
+
+addEventListener('claude:export', e => e.detail?.setRows?.('#masterQuiz', MASTER.map((q, i) => ({Question: `${i + 1}. ${q.q}`, Answer: q.o[q.a], Why: q.e[q.a]}))));
+}
+</script>
+</body>
+</html>

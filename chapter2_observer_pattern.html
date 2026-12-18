@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 2 · The Observer Pattern</title>
+<meta name="claude:search" content="A study guide for Chapter 2 of Head First Design Patterns, the Observer Pattern, built around the Weather-O-Rama weather monitoring station. It is a dark lesson page with a sidebar of sections, an animated walkthrough of subscribing and notifying, code in five languages, push versus pull, Swing listeners and quizzes. It includes a weather station lab with sliders where displays register, unregister and update.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sidebar-w:280px;
+  --void:#05060a;--bg:#0a0c12;--panel:#11141c;--panel-solid:#141822;
+  --ink:#f5f6f8;--body:#b4bac8;--muted:#7a8294;
+  --accent:#ff6a3d;--accent-2:#f5c15a;--accent-soft:rgba(255,106,61,.12);
+  --line:rgba(255,255,255,.075);--line-strong:rgba(255,255,255,.12);
+  --sidebar-bg:#080a10;--sidebar-text:#9aa3b5;
+  --code-bg:#0a0d14;--success:#3dd68c;--danger:#ff5d6a;--warning:#f5c15a;--info:#6cb6ff;
+  --behavioral:#3dd68c;
+  --display:'Syne',sans-serif;--main:'DM Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+  --radius:14px;--radius-sm:10px;
+  --shadow:0 0 0 1px rgba(255,255,255,.04),0 12px 40px rgba(0,0,0,.45);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --strong:#fff;--analogy-strong:#ffe7b0;
+  --k-kw:#ff8f6b;--k-cls:#7dd3fc;--k-fn:#86efac;--k-str:#fde68a;--k-cm:#6b7280;--k-num:#c4b5fd;--k-var:#e8e4dc;
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --void:#f4f2ee;--bg:#f4f2ee;--panel:#ffffff;--panel-solid:#ffffff;
+  --ink:#14161c;--body:#3b4150;--muted:#6a7180;
+  --accent:#d9481c;--accent-2:#b7791f;--accent-soft:rgba(217,72,28,.09);
+  --line:rgba(15,23,42,.09);--line-strong:rgba(15,23,42,.16);
+  --sidebar-bg:#ffffff;--sidebar-text:#4b5262;
+  --code-bg:#f7f6f3;--success:#15803d;--danger:#c81e2c;--warning:#b45309;--info:#0369a1;
+  --behavioral:#15803d;
+  --shadow:0 0 0 1px rgba(15,23,42,.06),0 10px 30px rgba(15,23,42,.07);
+  --strong:#14161c;--analogy-strong:#9a3412;
+  --k-kw:#c2410c;--k-cls:#0369a1;--k-fn:#15803d;--k-str:#a16207;--k-cm:#8a909c;--k-num:#7c3aed;--k-var:#1f2430;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:var(--main);background:var(--void);color:var(--ink);line-height:1.7;overflow-x:clip;font-size:16px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.86em;background:var(--accent-soft);color:var(--k-kw);padding:.08em .38em;border-radius:5px;overflow-wrap:anywhere}
+#space{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 55% at 15% -10%,rgba(255,106,61,.10),transparent 50%),
+  radial-gradient(ellipse 60% 45% at 90% 10%,rgba(108,182,255,.07),transparent 45%),
+  radial-gradient(ellipse 70% 50% at 50% 100%,rgba(61,214,140,.05),transparent 50%)}
+:root[data-theme=light] #space{opacity:.5}
+
+/* Sidebar */
+#sidebar{width:var(--sidebar-w);background:var(--sidebar-bg);color:var(--sidebar-text);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;display:flex;flex-direction:column;border-right:1px solid var(--line);transition:transform .35s var(--ease)}
+#sidebar::-webkit-scrollbar{width:3px}#sidebar::-webkit-scrollbar-thumb{background:rgba(128,128,128,.35)}
+.sb-head{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid var(--line)}
+.sb-kicker{font-size:.7rem;font-weight:700;color:var(--accent);margin-bottom:.35rem}
+.sb-title{font-family:var(--display);font-size:1.35rem;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
+.sb-sub{font-size:.8rem;color:var(--muted);margin-top:.25rem}
+.sb-tools{display:flex;gap:.4rem;margin-top:.9rem}
+.theme-btn{flex:1;font:600 .78rem var(--main);padding:.45rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--sidebar-text);cursor:pointer;min-height:36px}
+.theme-btn[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.progress{padding:.85rem 1.25rem;border-bottom:1px solid var(--line)}
+.progress-label{font-size:.72rem;color:var(--muted);margin-bottom:.4rem;display:flex;justify-content:space-between}
+.progress-track{background:var(--line-strong);border-radius:4px;height:3px;overflow:hidden}
+.progress-fill{background:linear-gradient(90deg,var(--accent),var(--accent-2));height:100%;width:0;transition:width .5s var(--ease)}
+#sidebar nav{padding:.4rem 0 2rem;flex:1}
+.nav-section{padding:.7rem 1.25rem .25rem;font-size:.72rem;font-weight:700;color:var(--muted);opacity:.75;margin-top:.55rem}
+.nav-link{display:flex;align-items:center;gap:.55rem;margin:1px .65rem;padding:.48rem .7rem;font-size:.84rem;color:var(--sidebar-text);text-decoration:none;border-radius:8px;line-height:1.35;transition:background .15s,color .15s}
+.nav-link:hover{background:var(--accent-soft);color:var(--ink)}
+.nav-link.active{color:var(--ink);background:linear-gradient(90deg,rgba(255,106,61,.16),rgba(255,106,61,.05));box-shadow:inset 2px 0 0 var(--accent)}
+.nav-dot{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;flex-shrink:0;opacity:.55}
+.nav-dot.visited{background:var(--accent);border-color:var(--accent);opacity:1}
+.nav-badge{margin-left:auto;font-size:.62rem;padding:1px 6px;border-radius:4px;font-weight:700}
+.b-bh{background:rgba(61,214,140,.16);color:var(--behavioral)}
+.b-st{background:rgba(108,182,255,.16);color:var(--info)}
+.b-ex{background:rgba(245,193,90,.16);color:var(--accent-2)}
+.b-qz{background:rgba(255,106,61,.16);color:var(--accent)}
+#menu{display:none;position:fixed;top:12px;left:12px;z-index:120;font:700 .9rem var(--main);padding:.6rem 1rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:44px;cursor:pointer;box-shadow:var(--shadow)}
+
+/* Main */
+#main{margin-left:var(--sidebar-w);position:relative;z-index:1;padding-bottom:5rem}
+.wrap{max-width:980px;padding:0 3rem}
+.hero{min-height:min(92vh,860px);display:flex;flex-direction:column;justify-content:center;padding:3rem 3rem 3.5rem;max-width:980px}
+.hero-kicker{font-size:.85rem;font-weight:700;color:var(--accent);margin-bottom:.85rem}
+.hero-chip{display:inline-flex;align-self:flex-start;margin-bottom:1rem;font:.74rem var(--mono);color:var(--body);padding:.42rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--accent-soft)}
+.hero-brand{font-family:var(--display);font-size:clamp(2.4rem,6.4vw,5.2rem);font-weight:800;letter-spacing:-.045em;line-height:.92;color:var(--strong);margin-bottom:1.2rem}
+.hero-brand span{background:linear-gradient(105deg,var(--strong) 15%,#ffb195 55%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-lead{font-size:clamp(1.02rem,1.5vw,1.18rem);color:var(--body);max-width:34rem;margin-bottom:1.9rem;line-height:1.6}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.85rem}
+.btn{font:700 .92rem var(--main);padding:.82rem 1.35rem;border-radius:999px;border:1px solid transparent;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;transition:transform .25s var(--ease),background .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--accent);color:#1a0b06}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+.btn-ghost:hover{border-color:var(--accent);background:var(--accent-soft)}
+.hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-top:3rem;max-width:720px}
+.hero-stats div{border-top:1px solid var(--line-strong);padding-top:.7rem}
+.hero-stats b{display:block;font-family:var(--display);font-size:1.6rem;color:var(--strong);line-height:1.1}
+.hero-stats span{font-size:.82rem;color:var(--muted)}
+@keyframes heroIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero>*{animation:heroIn .7s var(--ease) both}.hero>*:nth-child(2){animation-delay:.06s}.hero>*:nth-child(3){animation-delay:.12s}.hero>*:nth-child(4){animation-delay:.22s}.hero>*:nth-child(5){animation-delay:.32s}
+
+.guide-section,.pattern-section{margin-bottom:3.5rem;scroll-margin-top:24px}
+.section-eyebrow{font-size:.8rem;font-weight:700;color:var(--accent);margin-bottom:.4rem}
+.section-title{font-family:var(--display);font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:700;letter-spacing:-.03em;line-height:1.08;color:var(--strong);margin-bottom:.35rem}
+.section-rule{height:2px;width:64px;background:linear-gradient(90deg,var(--accent),transparent);margin:.8rem 0 1.4rem;border-radius:2px}
+.guide-section p,.pattern-body p{color:var(--body);margin-bottom:.9rem;max-width:70ch}
+.guide-section h3{font-family:var(--display);font-size:1.25rem;color:var(--strong);margin:1.8rem 0 .6rem;letter-spacing:-.01em}
+.guide-section ul{margin:0 0 1rem 1.2rem;color:var(--body)}
+.guide-section li{margin-bottom:.35rem}
+strong{color:var(--strong)}
+
+.card,.pattern-section,.anim-widget,.quiz-card,.remote-lab{background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card{padding:1.3rem 1.4rem;margin:1rem 0}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+
+/* Pattern section */
+.pattern-section{padding:0;overflow:hidden}
+.pattern-header{display:flex;gap:1.2rem;align-items:flex-start;padding:1.8rem 1.8rem 1.4rem;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(61,214,140,.06),transparent)}
+.pattern-icon{width:58px;height:58px;flex-shrink:0;border-radius:14px;display:grid;place-items:center;font:800 1.3rem var(--display);background:rgba(61,214,140,.14);color:var(--behavioral);border:1px solid rgba(61,214,140,.35)}
+.pattern-number{font-size:.8rem;font-weight:600;color:var(--muted)}
+.pattern-name{font-family:var(--display);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;letter-spacing:-.03em;color:var(--strong);line-height:1.1}
+.pattern-tagline{color:var(--body);margin-top:.3rem}
+.chip{display:inline-block;font-size:.74rem;font-weight:700;padding:.18rem .6rem;border-radius:999px;margin-right:.35rem}
+.badge-int{background:rgba(245,193,90,.14);color:var(--accent-2)}
+.badge-bh{background:rgba(61,214,140,.14);color:var(--behavioral)}
+.badge-ch{background:var(--accent-soft);color:var(--accent)}
+.pattern-body{padding:1.6rem 1.8rem .6rem}
+.pattern-step{margin-bottom:2rem}
+.step-label{display:flex;align-items:center;gap:.75rem;font-family:var(--display);font-size:1.12rem;font-weight:700;color:var(--strong);margin-bottom:.8rem}
+.step-label::after{content:'';flex:1;height:1px;background:var(--line)}
+
+.analogy{background:linear-gradient(135deg,rgba(245,193,90,.09),rgba(255,106,61,.05));border:1px solid rgba(245,193,90,.22);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:1rem;color:var(--body);font-style:italic}
+.analogy strong{font-style:normal;color:var(--analogy-strong)}
+.definition{font-family:var(--display);font-size:clamp(1.15rem,2vw,1.4rem);line-height:1.4;color:var(--strong);border-left:3px solid var(--accent);padding:.4rem 0 .4rem 1.1rem;margin:1rem 0 1.2rem;max-width:44rem}
+.callout{padding:1rem 1.2rem;border-radius:var(--radius-sm);margin:1rem 0;font-size:.93rem;max-width:72ch}
+.callout.info{background:rgba(108,182,255,.1);border-left:3px solid var(--info);color:var(--body)}
+.callout.warning{background:rgba(245,193,90,.1);border-left:3px solid var(--warning);color:var(--body)}
+.callout.danger{background:rgba(255,93,106,.09);border-left:3px solid var(--danger);color:var(--body)}
+.callout.success{background:rgba(61,214,140,.09);border-left:3px solid var(--success);color:var(--body)}
+.callout b{color:var(--strong)}
+
+.uml-diagram{font-family:var(--mono);font-size:.8rem;line-height:1.45;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-cls)}
+
+/* Code */
+.code-wrap{position:relative;margin:.6rem 0 1rem}
+.code-lang-bar{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.55rem}
+.cl-label{font-size:.78rem;color:var(--muted);margin-right:.3rem}
+.lang-tab{font:600 .8rem var(--main);padding:.4rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:36px}
+.lang-tab:hover{border-color:var(--accent)}
+.lang-tab.active{background:var(--accent);border-color:var(--accent);color:#1a0b06}
+.code-block{font-family:var(--mono);font-size:.82rem;line-height:1.6;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-var);tab-size:4}
+.code-block .kw{color:var(--k-kw)}.code-block .cls{color:var(--k-cls)}.code-block .fn{color:var(--k-fn)}
+.code-block .str{color:var(--k-str)}.code-block .cm{color:var(--k-cm);font-style:italic}.code-block .num{color:var(--k-num)}
+.code-title{font:600 .78rem var(--mono);color:var(--muted);margin-bottom:.35rem}
+.copy-btn{position:absolute;top:.5rem;right:.5rem;font:600 .74rem var(--main);padding:.3rem .7rem;border-radius:7px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--body);cursor:pointer;opacity:.85}
+.copy-btn:hover{color:var(--accent);border-color:var(--accent)}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.compare h4{font-size:.88rem;margin-bottom:.4rem}
+.bad h4{color:var(--danger)}.good h4{color:var(--success)}
+
+/* Tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:.75rem 0}
+th{padding:.6rem 1rem;text-align:left;font-weight:700;font-size:.8rem;border-bottom:2px solid var(--line-strong);color:var(--muted)}
+td{padding:.7rem 1rem;border-bottom:1px solid var(--line);vertical-align:top;color:var(--body)}
+tr:last-child td{border-bottom:none}
+.col-benefit{color:var(--success)!important}.col-cost{color:var(--warning)!important}.col-hurt{color:var(--danger)!important}
+td code{white-space:nowrap}
+.checklist{list-style:none;margin:0!important}
+.checklist li{position:relative;padding-left:1.7rem;margin-bottom:.55rem;color:var(--body)}
+.checklist li::before{content:'✓';position:absolute;left:0;top:0;color:var(--success);font-weight:700}
+
+/* Industry */
+.industry-box{border:1px solid rgba(108,182,255,.25);background:rgba(108,182,255,.06);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:.8rem}
+.industry-box .co{font-weight:700;color:var(--info);margin-bottom:.35rem}
+.industry-box p{margin:0}
+
+/* Flow rows */
+.flow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:stretch;margin:1rem 0}
+.flow-step{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem .95rem;position:relative}
+.flow-step .n{font:700 .8rem var(--mono);color:var(--accent)}
+.flow-step b{display:block;color:var(--strong);font-size:.95rem;line-height:1.3;margin:.15rem 0 .3rem}
+.flow-step span{font-size:.84rem;color:var(--body);line-height:1.45;display:block}
+.flow-step .role{margin-top:.5rem;font:600 .74rem var(--mono);color:var(--behavioral)}
+
+/* Vendor classes */
+.vendors{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;margin:1rem 0}
+.vendor{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:.65rem .75rem;font:.76rem/1.5 var(--mono);color:var(--body)}
+.vendor b{display:block;color:var(--k-cls);font-size:.84rem;border-bottom:1px solid var(--line);padding-bottom:.3rem;margin-bottom:.3rem}
+
+/* Animation */
+.anim-widget{padding:1.2rem 1.2rem .4rem;margin:.75rem 0;background:var(--panel)}
+.anim-mode-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem}
+.anim-mode-label{font-size:.8rem;color:var(--muted)}
+.anim-mode-select{font:600 1rem var(--main);padding:.45rem .7rem;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:40px}
+.anim-svg{width:100%;height:auto;display:block;user-select:none}
+.anim-box{fill:var(--panel-solid);stroke:var(--line-strong);stroke-width:1.5;transition:stroke .25s,fill .25s,opacity .25s}
+.anim-box.active{stroke:var(--accent);stroke-width:2.5;filter:drop-shadow(0 0 8px rgba(255,106,61,.45))}
+.anim-box.made{fill:rgba(61,214,140,.12);stroke:var(--success)}
+.anim-label{font:700 13px var(--main);fill:var(--ink)}
+.anim-sub{font:11px var(--main);fill:var(--muted)}
+.anim-role{font:600 10.5px var(--mono);fill:var(--behavioral)}
+.anim-edge{stroke:var(--line-strong);stroke-width:2;fill:none;stroke-linecap:round;transition:stroke .25s}
+.anim-edge.flash{stroke:var(--accent);stroke-width:2.8}
+.anim-packet{opacity:0;transition:opacity .2s}
+.anim-packet circle{fill:var(--accent)}
+.anim-packet text{font:700 11px var(--mono);fill:var(--accent-2)}
+.anim-teach{border-top:1px solid var(--line);padding:.85rem 0 .4rem;margin-top:.4rem;min-height:120px}
+.anim-teach-meta{display:flex;gap:.6rem;align-items:center;font-size:.76rem}
+.anim-phase{font-weight:700;padding:.12rem .55rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.anim-step-num{color:var(--muted)}
+.anim-teach-title{font-family:var(--display);font-weight:700;color:var(--strong);font-size:1.05rem;margin:.35rem 0 .15rem}
+.anim-caption{color:var(--body);font-size:.93rem}
+.anim-code-hint{font:.8rem var(--mono);color:var(--k-fn);margin-top:.35rem;min-height:1.2em}
+.anim-controls{display:flex;align-items:center;gap:.6rem;padding:.4rem 0 .9rem;flex-wrap:wrap}
+.anim-controls button{font:700 .85rem var(--main);padding:.55rem 1rem;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#1a0b06;cursor:pointer;min-height:40px}
+.anim-controls button.secondary{background:transparent;color:var(--accent)}
+.anim-step-dots{display:flex;gap:5px;margin-left:.25rem}
+.anim-step-dots span{width:7px;height:7px;border-radius:50%;background:var(--line-strong)}
+.anim-step-dots span.on{background:var(--accent)}
+
+/* Remote lab */
+.remote-lab{display:grid;grid-template-columns:280px minmax(0,1fr);gap:1.4rem;padding:1.3rem;margin:1rem 0}
+.remote{background:linear-gradient(180deg,#1c212d,#10131a);border:1px solid rgba(255,255,255,.1);border-radius:28px;padding:1.1rem .9rem 1.2rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 40px rgba(0,0,0,.4);color:#e8ebf2}
+.remote-top{display:flex;justify-content:space-between;align-items:center;font:600 .7rem var(--mono);color:#8b93a5;margin:0 .3rem .8rem}
+.remote-led{width:9px;height:9px;border-radius:50%;background:#2a2f3a;transition:background .1s,box-shadow .1s}
+.remote-led.on{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.slot{display:grid;grid-template-columns:22px minmax(0,1fr) 48px 48px;gap:.4rem;align-items:center;padding:.28rem .25rem;border-bottom:1px dashed rgba(255,255,255,.07)}
+.slot .num{font:700 .72rem var(--mono);color:#6b7385}
+.slot .lbl{font-size:.74rem;line-height:1.2;color:#c9cfdb;overflow:hidden;text-overflow:ellipsis}
+.slot .lbl.empty{color:#5d6475;font-style:italic}
+.rbtn{height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.12);font:700 .72rem var(--main);cursor:pointer;color:#fff;transition:transform .08s}
+.rbtn:active{transform:scale(.94)}
+.rbtn.on{background:#1f6b48}.rbtn.off{background:#7a2a30}
+.rbtn.undo{width:100%;margin-top:.9rem;background:#3a2a10;color:var(--accent-2);border-color:rgba(245,193,90,.35);font-size:.85rem}
+.undo-readout{font:.7rem var(--mono);color:#8b93a5;text-align:center;margin-top:.45rem}
+.house{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;align-content:start}
+.device{border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem;background:var(--panel);transition:border-color .3s,background .3s,box-shadow .3s}
+.device.live{border-color:rgba(61,214,140,.45);background:rgba(61,214,140,.07)}
+.device.flash{box-shadow:0 0 0 2px var(--accent)}
+.device .dn{font-weight:700;color:var(--strong);font-size:.9rem;line-height:1.25}
+.device .dc{font:.72rem var(--mono);color:var(--muted)}
+.device .ds{font-size:.85rem;color:var(--body);margin-top:.3rem;display:flex;align-items:center;gap:.4rem}
+.device .ds i{width:9px;height:9px;border-radius:50%;background:var(--line-strong);flex-shrink:0}
+.device.live .ds i{background:var(--success);box-shadow:0 0 8px var(--success)}
+.console{margin-top:.9rem;background:#07090e;color:#b9f5d0;font:.78rem/1.55 var(--mono);border-radius:10px;border:1px solid rgba(255,255,255,.08);padding:.7rem .9rem;height:170px;overflow-y:auto}
+.console .u{color:#f5c15a}.console .m{color:#7dd3fc}
+.lab-tools{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.lab-tools button{font:600 .8rem var(--main);padding:.45rem .85rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:40px}
+.lab-tools button:hover{border-color:var(--accent);color:var(--accent)}
+.lab-note{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+
+/* Queue */
+.queue{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1rem}
+.job{font:600 .76rem var(--mono);padding:.4rem .65rem;border-radius:8px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(255,106,61,.3)}
+.arrow{color:var(--muted);font-weight:700}
+.thread{font:600 .76rem var(--mono);padding:.4rem .65rem;border-radius:8px;background:rgba(61,214,140,.1);color:var(--behavioral);border:1px solid rgba(61,214,140,.3)}
+
+/* Quiz */
+.quiz-card{padding:1.35rem;margin-top:1rem;background:var(--panel)}
+.quiz-q{font-weight:600;font-size:1rem;color:var(--strong);margin-bottom:1rem}
+.quiz-options{display:flex;flex-direction:column;gap:.5rem}
+.quiz-option{text-align:left;font:500 .92rem var(--main);padding:.7rem 1rem;border-radius:var(--radius-sm);border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:44px;transition:border-color .15s,background .15s}
+.quiz-option:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft);color:var(--strong)}
+.quiz-option.correct{background:rgba(61,214,140,.12);border-color:var(--success);color:var(--success)}
+.quiz-option.wrong{background:rgba(255,93,106,.1);border-color:var(--danger);color:var(--danger)}
+.quiz-option:disabled{cursor:default}
+.quiz-explanation{margin-top:.75rem;padding:.75rem 1rem;background:var(--accent-soft);border-radius:var(--radius-sm);font-size:.88rem;color:var(--body);display:none}
+.quiz-score{font-family:var(--display);font-size:1.3rem;color:var(--strong);margin-top:1rem}
+
+.bullets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;list-style:none;margin:1rem 0!important}
+.bullets li{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem 1rem;font-size:.92rem;color:var(--body);margin:0}
+.toolbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.toolbox .card{margin:0}
+.toolbox h4{font-family:var(--display);color:var(--strong);margin-bottom:.4rem}
+.toolbox ul{margin:0 0 0 1.1rem;font-size:.9rem}
+footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padding-top:1.2rem;margin-top:3rem}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:1100px){.remote-lab{grid-template-columns:minmax(0,1fr)}.remote{max-width:360px;width:100%;margin:0 auto}}
+@media (max-width:900px){
+  #sidebar{transform:translateX(-100%);box-shadow:var(--shadow)}
+  body.nav-open #sidebar{transform:none}
+  #menu{display:block}
+  #main{margin-left:0}
+  .wrap{padding:0 1.1rem}
+  .hero{padding:5rem 1.1rem 2.5rem;min-height:auto}
+  .pattern-header,.pattern-body{padding-left:1.1rem;padding-right:1.1rem}
+  .grid-2,.grid-3,.compare,.bullets,.toolbox{grid-template-columns:minmax(0,1fr)}
+  .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--muted)}.stack td:empty{display:none}.pattern-header{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+.principle{display:grid;grid-template-columns:56px minmax(0,1fr);gap:1rem;align-items:start;background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem 1.3rem;margin:1rem 0;box-shadow:var(--shadow)}
+.principle .pn{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font:800 1.4rem var(--display);background:var(--accent-soft);color:var(--accent);border:1px solid rgba(255,106,61,.3)}
+.principle h4{font-family:var(--display);font-size:1.2rem;color:var(--strong);line-height:1.25;margin-bottom:.3rem}
+.principle p{margin:0 0 .6rem!important}
+.exercise{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.8rem 0}
+.ex-opt{display:flex;gap:.6rem;align-items:center;text-align:left;font:500 .92rem var(--main);padding:.7rem 1rem;border-radius:var(--radius-sm);border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:44px}
+.ex-opt .box{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--muted);flex-shrink:0;display:grid;place-items:center;font-size:.75rem}
+.ex-opt[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--strong)}
+.ex-opt[aria-pressed=true] .box{background:var(--accent);border-color:var(--accent);color:#1a0b06}
+.ex-opt.correct{border-color:var(--success);background:rgba(61,214,140,.1)}
+.ex-opt.wrong{border-color:var(--danger);background:rgba(255,93,106,.08)}
+.ex-btn{font:700 .88rem var(--main);padding:.6rem 1.1rem;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#1a0b06;cursor:pointer;min-height:44px}
+.ex-btn.secondary{background:transparent;color:var(--accent)}
+.ex-result{margin-top:.7rem;font-size:.92rem;color:var(--body)}
+.anim-box.dim,.anim-g.dim{opacity:.3}
+.anim-g{transition:opacity .3s}
+/* Weather lab */
+.wx-lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:1.3rem;padding:1.3rem;margin:1rem 0;background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.station{background:linear-gradient(180deg,#1c212d,#10131a);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:1.1rem 1rem 1.2rem;color:#e8ebf2;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 40px rgba(0,0,0,.35)}
+.station h4{font:600 .72rem var(--mono);color:#8b93a5;margin-bottom:.8rem;display:flex;justify-content:space-between;align-items:center}
+.station .led{width:9px;height:9px;border-radius:50%;background:#2a2f3a;transition:background .1s,box-shadow .1s}
+.station .led.on{background:var(--success);box-shadow:0 0 10px var(--success)}
+.sl{margin-bottom:.9rem}
+.sl label{display:flex;justify-content:space-between;font-size:.82rem;color:#c9cfdb;margin-bottom:.2rem}
+.sl label b{font:600 .9rem var(--mono);color:#fff}
+.sl input{width:100%;accent-color:var(--accent);height:32px}
+.station .go{width:100%;height:46px;border-radius:12px;border:1px solid rgba(255,106,61,.5);background:var(--accent);color:#1a0b06;font:700 .88rem var(--main);cursor:pointer}
+.station .go.secondary{background:transparent;color:var(--accent);margin-top:.5rem;font-size:.82rem;height:42px}
+.mode{display:flex;border:1px solid rgba(255,255,255,.15);border-radius:10px;overflow:hidden;margin-bottom:.9rem}
+.mode button{flex:1;height:40px;border:0;background:transparent;color:#aab2c3;font:600 .8rem var(--main);cursor:pointer}
+.mode button[aria-pressed=true]{background:rgba(255,106,61,.18);color:#fff}
+.obs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.obs{border:1px solid var(--line);border-radius:12px;padding:.8rem .9rem;background:var(--panel);transition:border-color .3s,opacity .3s,box-shadow .3s;display:flex;flex-direction:column;gap:.35rem}
+.obs.on{border-color:rgba(61,214,140,.45)}
+.obs.off{opacity:.55}
+.obs.ping{box-shadow:0 0 0 2px var(--accent)}
+.obs .on-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.obs .nm{font-weight:700;color:var(--strong);font-size:.9rem;line-height:1.25}
+.obs .cl{font:.7rem var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.obs .val{font:500 .86rem var(--mono);color:var(--body);min-height:2.6em;line-height:1.45}
+.obs .big{font:700 1.5rem var(--display);color:var(--strong);line-height:1.1}
+.obs button{align-self:flex-start;font:600 .78rem var(--main);padding:.35rem .75rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:36px}
+.obs.on button{color:var(--danger);border-color:rgba(255,93,106,.4)}
+.obs.off button{color:var(--success);border-color:rgba(61,214,140,.4)}
+.pill{font:700 .68rem var(--main);padding:.1rem .5rem;border-radius:999px}
+.obs.on .pill{background:rgba(61,214,140,.14);color:var(--success)}
+.obs.off .pill{background:var(--line-strong);color:var(--muted)}
+.subj-list{font:.78rem var(--mono);color:var(--body);background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;margin:.8rem 0 0}
+.subj-list b{color:var(--k-cls);font-weight:500}
+.talk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.talk .card p{margin:0 0 .4rem!important;font-size:.92rem}
+.talk .who{font-family:var(--display);font-weight:700;color:var(--strong);margin-bottom:.4rem}
+.swing{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin:1rem 0}
+.swing-btn{font:700 .95rem var(--main);padding:.75rem 1.3rem;border-radius:10px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);cursor:pointer;min-height:44px;box-shadow:var(--shadow)}
+.swing-out{font:.82rem/1.6 var(--mono);color:var(--body);min-height:3.2em}
+.swing-out .a{color:var(--info)}.swing-out .d{color:var(--danger)}
+@media (max-width:1100px){.wx-lab{grid-template-columns:minmax(0,1fr)}.station{max-width:420px;width:100%;margin:0 auto}}
+@media (max-width:900px){.exercise,.talk,.obs-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div id="space"></div>
+<button id="menu" aria-controls="sidebar" aria-expanded="false">☰ Sections</button>
+
+<aside id="sidebar">
+  <div class="sb-head">
+    <div class="sb-kicker">Head First Design Patterns</div>
+    <div class="sb-title">Chapter 2 · Observer</div>
+    <div class="sb-sub">Keeping your objects in the know · one lesson, one page</div>
+    <div class="sb-tools">
+      <button class="theme-btn" data-t="dark" aria-pressed="false">Dark</button>
+      <button class="theme-btn" data-t="light" aria-pressed="false">Light</button>
+    </div>
+  </div>
+  <div class="progress">
+    <div class="progress-label"><span>Progress</span><span id="prog-txt">0%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+  </div>
+  <nav id="nav"></nav>
+</aside>
+
+<main id="main">
+  <header class="hero" id="top">
+    <div class="hero-kicker">Head First Design Patterns · Chapter 2</div>
+    <div class="hero-chip">registerObserver() · removeObserver() · notifyObservers() · update()</div>
+    <h1 class="hero-brand">Keeping your objects <span>in the know</span></h1>
+    <p class="hero-lead">You don't want to miss out when something interesting happens. The Observer Pattern lets one object tell many others that its state changed, without knowing anything about them except one interface.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#s1">Start learning</a>
+      <a class="btn btn-ghost" href="#s7">Try the weather station</a>
+    </div>
+    <div class="hero-stats">
+      <div><b>1 → N</b><span>one subject, many observers</span></div>
+      <div><b>3</b><span>displays Weather-O-Rama ordered</span></div>
+      <div><b>1</b><span>new principle: loose coupling</span></div>
+      <div><b>2</b><span>ways to send data: push and pull</span></div>
+    </div>
+  </header>
+
+  <div class="wrap">
+
+  <!-- S1 -->
+  <section class="guide-section" id="s1">
+    <div class="section-eyebrow">Section 1 · The story</div>
+    <h2 class="section-title">The Weather Monitoring Station</h2>
+    <div class="section-rule"></div>
+    <p>Your team has won the contract to build Weather-O-Rama's next-generation, internet-based Weather Monitoring Station. The system has three parts.</p>
+    <div class="flow">
+      <div class="flow-step"><span class="n">1</span><b>Weather Station</b><span>The physical device that acquires the actual weather data: temperature, humidity and pressure.</span><div class="role">given by Weather-O-Rama</div></div>
+      <div class="flow-step"><span class="n">2</span><b>WeatherData object</b><span>Tracks data coming from the station and updates the displays. Its <code>measurementsChanged()</code> is called whenever new values arrive.</span><div class="role">we adapt this</div></div>
+      <div class="flow-step"><span class="n">3</span><b>Displays</b><span>Current Conditions, Weather Statistics and a simple Forecast, updated in real time.</span><div class="role">we build these</div></div>
+    </div>
+<div class="uml-diagram">+-------------------------+
+|       WeatherData       |   getTemperature()   these three return the most recent
+|-------------------------|   getHumidity()      weather measurements
+| getTemperature()        |   getPressure()
+| getHumidity()           |
+| getPressure()           |   /*
+| measurementsChanged()   |    * This method gets called whenever the
+| // other methods        |    * weather measurements have been updated
++-------------------------+    */
+                               public void measurementsChanged() {
+                                   // Your code goes here
+                               }</div>
+    <p style="margin-top:1rem">The job: change <code>measurementsChanged()</code> so it updates the three displays. And remember the constant from Chapter 1, <strong>change</strong>. Weather-O-Rama wants a marketplace for more displays, so the design must let developers <strong>add or remove display elements</strong>, even at runtime.</p>
+  </section>
+
+  <!-- S2 -->
+  <section class="guide-section" id="s2">
+    <div class="section-eyebrow">Section 2 · A first, misguided implementation</div>
+    <h2 class="section-title">Just call update() on each display?</h2>
+    <div class="section-rule"></div>
+    <div class="code-wrap"><div class="code-block" data-code="misguided" data-lang="java"></div></div>
+    <h3>Sharpen your pencil: what applies to this first try?</h3>
+    <p>Choose every statement that is true of the code above, then check.</p>
+    <div class="exercise" id="exercise"></div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="ex-btn" id="exCheck">Check answers</button><button class="ex-btn secondary" id="exReset">Reset</button></div>
+    <div class="ex-result" id="exResult" aria-live="polite"></div>
+    <div class="callout warning"><b>Area of change:</b> the three <code>update()</code> calls are the part that varies, and they're hard-coded. At least every display shares an <code>update(temp, humidity, pressure)</code> method, which hints at a common interface.</div>
+  </section>
+
+  <!-- S3 -->
+  <section class="guide-section" id="s3">
+    <div class="section-eyebrow">Section 3 · Meet the Observer Pattern</div>
+    <h2 class="section-title">Publishers + Subscribers = Observer</h2>
+    <div class="section-rule"></div>
+    <p>If you understand newspaper subscriptions, you pretty much understand the Observer Pattern. We just call the publisher the <strong>Subject</strong> and the subscribers the <strong>Observers</strong>.</p>
+    <div class="flow">
+      <div class="flow-step"><span class="n">1</span><b>A publisher starts printing</b><span>It goes into business and begins publishing newspapers.</span><div class="role">Subject exists</div></div>
+      <div class="flow-step"><span class="n">2</span><b>You subscribe</b><span>Every new edition is delivered to you, as long as you stay a subscriber.</span><div class="role">registerObserver()</div></div>
+      <div class="flow-step"><span class="n">3</span><b>You unsubscribe</b><span>When you don't want papers anymore, they stop coming.</span><div class="role">removeObserver()</div></div>
+      <div class="flow-step"><span class="n">4</span><b>Others come and go</b><span>People, hotels and airlines constantly subscribe and unsubscribe.</span><div class="role">observers change at runtime</div></div>
+    </div>
+    <h3>A day in the life of the Observer Pattern</h3>
+    <p>A Subject holds an integer. Dog, Cat and Mouse objects are observers. A <strong>Duck</strong> asks to be an observer and is added to the list; the next time the value changes, the Duck and everyone else get the new int. The <strong>Mouse</strong> has had enough and asks to be removed; the next notification goes to everyone except him.</p>
+    <div class="talk">
+      <div class="card"><div class="who">Five-minute drama: the headhunter</div><p>Lori and Jill both ask a headhunter to put them on his list. He's the subject; they're observers. When a Java job comes in, both get notified.</p></div>
+      <div class="card"><div class="who">…and how it ends</div><p>Jill takes a job and unsubscribes. Lori keeps observing, and builds her own call list, so she becomes a subject and an observer at the same time.</p></div>
+    </div>
+  </section>
+
+  <!-- PATTERN -->
+  <section class="pattern-section" id="p-observer" style="margin-top:3.5rem">
+    <div class="pattern-header">
+      <div class="pattern-icon">Ob</div>
+      <div>
+        <div class="pattern-number">Behavioral Pattern · Chapter 2</div>
+        <h2 class="pattern-name">Observer Pattern</h2>
+        <div class="pattern-tagline">When one object changes state, every object that depends on it hears about it automatically.</div>
+        <div style="margin-top:.55rem">
+          <span class="chip badge-int" style="background:rgba(61,214,140,.14);color:var(--behavioral)">Beginner</span><span class="chip badge-bh">Behavioral</span><span class="chip badge-ch">Also known as Listener, Dependents</span>
+        </div>
+      </div>
+    </div>
+    <div class="pattern-body">
+      <div class="pattern-step">
+        <div class="step-label">① What Is It?</div>
+        <div class="analogy"><strong>A newspaper subscription.</strong> The publisher doesn't phone every reader to ask if they want today's paper. Readers sign up once, and each new edition simply arrives. Readers can cancel any time, and the publisher never needs to know who they are beyond their address.</div>
+        <div class="definition">The Observer Pattern defines a one-to-many dependency between objects so that when one object changes state, all of its dependents are notified and updated automatically.</div>
+        <p>There is <strong>one</strong> subject that owns the state and <strong>many</strong> observers that depend on it. Because the subject is the sole owner of the data, observers rely on it to tell them when the data changes. That's cleaner than letting many objects control the same data.</p>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">② The Problem It Solves</div>
+        <p>An object with changing state needs to inform other objects, but hard-coding calls to each one couples it to concrete classes. Every new listener means editing the source, and listeners can't be added or removed while the program runs.</p>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">③ The Solution</div>
+        <p>Give the subject a list of objects that implement an <code>Observer</code> interface, plus methods to register and remove them. When its state changes, the subject loops over the list and calls <code>update()</code> on each. It knows nothing else about them.</p>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">④ Structure</div>
+<div class="uml-diagram">      &lt;&lt;interface&gt;&gt;                 observers            &lt;&lt;interface&gt;&gt;
+   +---------------------+  1                    *  +-------------------+
+   |       Subject       |------------------------->|     Observer      |
+   |---------------------|                          |-------------------|
+   | registerObserver()  |                          | update()          |
+   | removeObserver()    |                          +---------+---------+
+   | notifyObservers()   |                                    ^ implements
+   +----------+----------+                                    |
+              ^ implements                                    |
+              |                       subject       +---------+---------+
+   +----------+----------+&lt;-------------------------| ConcreteObserver  |
+   |   ConcreteSubject   |                          |-------------------|
+   |---------------------|                          | update()          |
+   | registerObserver()  |                          | // other methods  |
+   | removeObserver()    |                          +-------------------+
+   | notifyObservers()   |
+   | getState()          |
+   | setState()          |
+   +---------------------+</div>
+        <div class="scroll"><table class="stack" style="margin-top:1rem">
+          <thead><tr><th>Participant</th><th>Responsibility</th><th>In the book</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Subject</strong></td><td>Interface objects use to register and remove themselves as observers</td><td><code>Subject</code></td></tr>
+            <tr><td><strong>ConcreteSubject</strong></td><td>Owns the state, keeps the observer list, and calls <code>notifyObservers()</code> when the state changes</td><td><code>WeatherData</code></td></tr>
+            <tr><td><strong>Observer</strong></td><td>Interface with one method, <code>update()</code>, called when the subject changes</td><td><code>Observer</code></td></tr>
+            <tr><td><strong>ConcreteObserver</strong></td><td>Any class that implements <code>Observer</code>. It registers with a subject to receive updates.</td><td><code>CurrentConditionsDisplay</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">▶ See It In Action</div>
+        <div class="anim-widget" id="anim">
+          <div class="anim-mode-bar">
+            <label class="anim-mode-label" for="animMode">Animation</label>
+            <select class="anim-mode-select" id="animMode" aria-label="Choose animation type">
+              <option value="story">Real-life problem &amp; solution (the newspaper)</option>
+              <option value="structure">Structure walkthrough (the weather station)</option>
+            </select>
+          </div>
+          <svg class="anim-svg" id="animSvg" viewBox="0 0 720 230" role="img" aria-label="A source, a subject and three observers with messages moving between them"></svg>
+          <div class="anim-teach">
+            <div class="anim-teach-meta"><span class="anim-phase" id="animPhase">Ready</span><span class="anim-step-num" id="animNum"></span></div>
+            <div class="anim-teach-title" id="animTitle">See it in action</div>
+            <div class="anim-caption" id="animCap">Press Play. Watch the highlighted box, read the role labels, then the "In code" line.</div>
+            <div class="anim-code-hint" id="animCode"></div>
+          </div>
+          <div class="anim-controls">
+            <button id="animPlay">▶ Play animation</button>
+            <button class="secondary" id="animPause" style="display:none" aria-pressed="false">❚❚ Pause</button>
+            <button class="secondary" id="animReplay" style="display:none">↻ Replay</button>
+            <div class="anim-step-dots" id="animDots"></div>
+          </div>
+        </div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑤ Code</div>
+        <div class="code-lang-bar" id="langBar"><span class="cl-label">Language:</span></div>
+        <div class="code-wrap"><button class="copy-btn" data-copy="core">Copy</button><div class="code-block" id="coreCode"></div></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑥ Real Industry Example</div>
+        <div class="industry-box"><div class="co">Java Swing listeners (from the book)</div>
+          <p><code>JButton</code> is the subject. <code>addActionListener()</code> registers observers, and <code>actionPerformed()</code> plays the role of <code>update()</code>. JavaBeans uses the same idea with <code>PropertyChangeListener</code>.</p></div>
+        <div class="industry-box"><div class="co">JavaScript events and reactive libraries</div>
+          <p><code>element.addEventListener('click', fn)</code> is registerObserver; <code>removeEventListener</code> is removeObserver. RxJava, RxJS and Swift's Key-Value Observing build whole programming models on top of Observer.</p></div>
+        <div class="industry-box"><div class="co">UI state and MVC</div>
+          <p>In Model-View-Controller the model is a subject and views observe it. Front-end stores (Redux <code>subscribe()</code>, Vue reactivity, MobX) notify components when state changes.</p></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑦ Trade-offs</div>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th class="col-benefit">✓ Benefit</th><th class="col-cost">⚠ Cost</th><th class="col-hurt">When it hurts</th></tr></thead>
+          <tbody>
+            <tr><td>Subject and observers are loosely coupled: the subject only knows the <code>Observer</code> interface</td><td>Hard to follow the flow: one state change fans out to code you can't see from the subject</td><td>Cascades, where observers change other subjects and trigger chains of updates</td></tr>
+            <tr><td>Add or remove observers at runtime, without changing the subject</td><td>Notification order is not guaranteed, so observers must not depend on it</td><td>Logic that needs observers to run in a specific order</td></tr>
+            <tr><td>Subjects and observers can be reused independently</td><td>Forgotten registrations keep observers alive (the "lapsed listener" leak)</td><td>Long-lived subjects with short-lived observers that never unregister</td></tr>
+            <tr><td>Broadcast: one change reaches every interested object</td><td>Push sends data observers may not need; pull costs extra calls</td><td>Very frequent updates sent to many slow observers</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑧ When to Use It</div>
+        <ul class="checklist">
+          <li>A change to one object requires changing others, and you don't know how many in advance</li>
+          <li>An object should notify others without making assumptions about who they are</li>
+          <li>Listeners need to subscribe and unsubscribe while the program runs</li>
+          <li>You're building event handling, UI updates, or model–view synchronization</li>
+        </ul>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑨ Quick Quiz</div>
+        <div id="quickQuiz"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S4 -->
+  <section class="guide-section" id="s4" style="margin-top:3.5rem">
+    <div class="section-eyebrow">Section 4 · The power of loose coupling</div>
+    <h2 class="section-title">A new design principle</h2>
+    <div class="section-rule"></div>
+    <div class="principle"><div class="pn">4</div><div><h4>Strive for loosely coupled designs between objects that interact.</h4>
+      <p>Loosely coupled designs let us build flexible OO systems that can handle change, because they minimize the interdependency between objects. When two objects are loosely coupled, they can interact but have very little knowledge of each other.</p></div></div>
+    <div class="callout info"><b>Guru and student:</b> is a tightly woven basket stiff or flexible? Stiff. Which breaks less easily? The flexible one. Likewise, designs break less easily when objects are less tightly bound together. Not knowing too much about other objects is what lets a design handle change.</div>
+    <h3>How Observer achieves loose coupling</h3>
+    <ul class="checklist">
+      <li>The only thing the subject knows about an observer is that it implements the <code>Observer</code> interface</li>
+      <li>New observers can be added at any time, and any observer can be replaced or removed at runtime</li>
+      <li>The subject never needs to change to support new types of observers</li>
+      <li>Subjects and observers can be reused independently of each other</li>
+      <li>Changes to either the subject or an observer don't affect the other, as long as the interfaces are honored</li>
+    </ul>
+  </section>
+
+  <!-- S5 -->
+  <section class="guide-section" id="s5">
+    <div class="section-eyebrow">Section 5 · Designing the Weather Station</div>
+    <h2 class="section-title">WeatherData is the "one", displays are the "many"</h2>
+    <div class="section-rule"></div>
+    <p>Mary and Sue apply the definition directly. <code>WeatherData</code> has state (temperature, humidity, pressure) that changes. The displays depend on it. So <code>WeatherData</code> becomes the subject, the displays become observers, and every display shares a common interface so the subject knows how to send them measurements.</p>
+<div class="uml-diagram">  &lt;&lt;interface&gt;&gt;     observers   &lt;&lt;interface&gt;&gt;          &lt;&lt;interface&gt;&gt;
+ +------------------+         +---------------+       +----------------+
+ |     Subject      |-------->|   Observer    |       | DisplayElement |
+ | registerObserver |         | update()      |       | display()      |
+ | removeObserver   |         +-------+-------+       +--------+-------+
+ | notifyObservers  |                 ^                        ^
+ +--------+---------+                 +-----------+------------+
+          ^                                       |  both implemented by
+ +--------+---------+     subject     +-----------+----------------------+
+ |   WeatherData    |&lt;----------------| CurrentConditionsDisplay         |
+ | getTemperature() |                 | StatisticsDisplay  (avg/max/min) |
+ | getHumidity()    |                 | ForecastDisplay    (by pressure) |
+ | getPressure()    |                 | ThirdPartyDisplay  (yours!)      |
+ | measurementsChanged()              +----------------------------------+
+ +------------------+</div>
+    <div class="callout success"><b>Why a separate DisplayElement interface?</b> Observing and displaying are different jobs. <code>Observer</code> is about receiving updates; <code>DisplayElement</code> is about showing them. Other developers implement both to plug in their own display.</div>
+  </section>
+
+  <!-- S6 -->
+  <section class="guide-section" id="s6">
+    <div class="section-eyebrow">Section 6 · Implementing the Weather Station</div>
+    <h2 class="section-title">Interfaces, subject, observers, test</h2>
+    <div class="section-rule"></div>
+    <h3>Step 1: The interfaces</h3>
+    <div class="code-wrap"><div class="code-block" data-code="ifaces" data-lang="java"></div></div>
+    <h3>Step 2: WeatherData implements Subject</h3>
+    <div class="code-wrap"><button class="copy-btn" data-copy="weatherData">Copy</button><div class="code-block" data-code="weatherData" data-lang="java"></div></div>
+    <h3>Step 3: A display element</h3>
+    <div class="code-wrap"><button class="copy-btn" data-copy="current">Copy</button><div class="code-block" data-code="current" data-lang="java"></div></div>
+    <div class="callout info"><b>Why keep a reference to weatherData?</b> The constructor uses it to register. Keeping it means the display can unregister itself later. The book also notes that calling <code>display()</code> inside <code>update()</code> is fine here, but MVC (later in the book) gives better ways to separate updating from displaying.</div>
+    <h3>Step 4: Power up the station</h3>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">WeatherStation.java</div><div class="code-block" data-code="station" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">Output</div><div class="code-block" data-code="stationOut" data-lang="plain"></div></div>
+    </div>
+  </section>
+
+  <!-- S7 LAB -->
+  <section class="guide-section" id="s7">
+    <div class="section-eyebrow">Section 7 · Weather station lab</div>
+    <h2 class="section-title">Register, unregister, notify</h2>
+    <div class="section-rule"></div>
+    <p>Move the sliders and press <strong>setMeasurements()</strong>. <code>WeatherData</code> notifies every registered observer. Unregister a display and it stops updating; register it again and it rejoins the list. Switch between <strong>push</strong> and <strong>pull</strong> to see how the data reaches each observer.</p>
+    <div class="wx-lab">
+      <div>
+        <div class="station" aria-label="Weather station controls">
+          <h4><span>WEATHER-O-RAMA STATION</span><span class="led" id="led"></span></h4>
+          <div class="sl"><label for="t">Temperature <b id="tv">80°F</b></label><input type="range" id="t" min="50" max="110" value="80"></div>
+          <div class="sl"><label for="h">Humidity <b id="hv">65%</b></label><input type="range" id="h" min="10" max="100" value="65"></div>
+          <div class="sl"><label for="p">Pressure <b id="pv">30.4 inHg</b></label><input type="range" id="p" min="280" max="315" value="304"></div>
+          <div class="mode" role="group" aria-label="Update style">
+            <button id="mPush" aria-pressed="true">Push: update(t, h, p)</button>
+            <button id="mPull" aria-pressed="false">Pull: update()</button>
+          </div>
+          <button class="go" id="setBtn">setMeasurements()</button>
+          <button class="go secondary" id="runBook">Run the book's WeatherStation</button>
+          <button class="go secondary" id="resetLab">Reset</button>
+        </div>
+      </div>
+      <div>
+        <div class="obs-grid" id="obsGrid"></div>
+        <div class="subj-list" id="subjList"></div>
+        <div class="console" id="console" aria-live="polite"></div>
+      </div>
+    </div>
+    <p>The <strong>Heat Index</strong> display is the chapter's exercise: Weather-O-Rama's CEO says they can't ship without it. It uses the book's formula, and the book's test run prints <code>Heat index is 82.95535</code>, which this lab reproduces.</p>
+  </section>
+
+  <!-- S8 -->
+  <section class="guide-section" id="s8">
+    <div class="section-eyebrow">Section 8 · Push or pull?</div>
+    <h2 class="section-title">Who decides what data an observer gets?</h2>
+    <div class="section-rule"></div>
+    <div class="talk">
+      <div class="card"><div class="who">Subject (likes push)</div><p>"I send my state with every notification so you have everything in one call. If you had to come to me for each value, you'd need several method calls, and I'd have to open myself up with getters."</p></div>
+      <div class="card"><div class="who">Observer (likes pull)</div><p>"There are so many kinds of us, you can't anticipate what we need. Let us come to you for just the state we want. If you add new state later, you only add a getter, and you don't change every observer's <code>update()</code>."</p></div>
+    </div>
+    <p style="margin-top:1rem">If Weather-O-Rama later adds wind speed, the push design forces a change to <code>update()</code> in every display, even ones that don't care. With pull, the subject just notifies, and each observer calls the getters it needs. The book calls pull the more "correct" choice in most cases.</p>
+    <div class="compare">
+      <div class="bad"><h4 style="color:var(--warning)">Push: subject sends the values</h4><div class="code-wrap"><div class="code-block" data-code="push" data-lang="java"></div></div></div>
+      <div class="good"><h4>Pull: observer asks for what it needs</h4><div class="code-wrap"><div class="code-block" data-code="pull" data-lang="java"></div></div></div>
+    </div>
+  </section>
+
+  <!-- S9 -->
+  <section class="guide-section" id="s9">
+    <div class="section-eyebrow">Section 9 · Observer in the wild</div>
+    <h2 class="section-title">A little life-changing application</h2>
+    <div class="section-rule"></div>
+    <p>Swing's <code>JButton</code> inherits add and remove listener methods from <code>AbstractButton</code>. Listeners are observers. The book's example registers two of them, an Angel and a Devil, on a button that asks "Should I do it?". Try it:</p>
+    <div class="swing"><button class="swing-btn" id="swingBtn">Should I do it?</button><div class="swing-out" id="swingOut" aria-live="polite"></div></div>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">Observers as inner classes</div><div class="code-block" data-code="swing" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">Observers as lambda expressions (Java 8+)</div><div class="code-block" data-code="swingLambda" data-lang="java"></div></div>
+    </div>
+    <div class="callout info"><b>Lambdas as observers:</b> <code>ActionListener</code> has one method, so a lambda works as the observer. When the button is clicked it notifies its observers, the function objects, and calls <code>actionPerformed()</code> on each. Beyond Java, the pattern appears in JavaScript events, Cocoa and Swift's Key-Value Observing, and RxJava.</div>
+    <div class="callout warning"><b>Related, not the same:</b> Publish-Subscribe is a more complex pattern where subscribers express interest in message types and a broker separates publishers from subscribers. It's common in middleware.</div>
+  </section>
+
+  <!-- S10 -->
+  <section class="guide-section" id="s10">
+    <div class="section-eyebrow">Section 10 · Tools for your design toolbox</div>
+    <h2 class="section-title">Bullet points</h2>
+    <div class="section-rule"></div>
+    <ul class="bullets" id="bullets"></ul>
+    <h3>Your toolbox after Chapter 2</h3>
+    <div class="toolbox">
+      <div class="card"><h4>OO basics</h4><ul><li>Abstraction</li><li>Encapsulation</li><li>Polymorphism</li><li>Inheritance</li></ul></div>
+      <div class="card"><h4>OO principles</h4><ul><li>Encapsulate what varies</li><li>Favor composition over inheritance</li><li>Program to interfaces, not implementations</li><li><b>Strive for loosely coupled designs between objects that interact</b> (new)</li></ul></div>
+      <div class="card"><h4>OO patterns</h4><ul><li><b>Strategy</b>: a family of interchangeable algorithms</li><li><b>Observer</b> (new): defines a one-to-many dependency between objects so that when one object changes state, all its dependents are notified and updated automatically</li></ul></div>
+    </div>
+  </section>
+
+  <!-- S11 -->
+  <section class="guide-section" id="s11">
+    <div class="section-eyebrow">Section 11 · Practice</div>
+    <h2 class="section-title">Chapter quiz</h2>
+    <div class="section-rule"></div>
+    <p>Eight questions covering the whole chapter. Your score updates as you answer.</p>
+    <div id="masterQuiz"></div>
+    <div class="quiz-score" id="score">Score: 0 / 8</div>
+    <footer>Study notes for Chapter 2 of <em>Head First Design Patterns</em>, 2nd edition, by Eric Freeman and Elisabeth Robson (O'Reilly, 2020). Java examples follow the book; the Python, C++ and JavaScript versions are translations.</footer>
+  </section>
+  </div>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'ch2';
+
+/* ---------- Theme ---------- */
+const root = document.documentElement;
+const setTheme = t => {
+  root.dataset.theme = t;
+  document.querySelectorAll('.theme-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+  try { localStorage.setItem(KEY + '-theme', t); } catch (e) {}
+};
+let saved = null; try { saved = localStorage.getItem(KEY + '-theme'); } catch (e) {}
+setTheme(saved || root.dataset.theme || 'dark');
+document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)));
+
+/* ---------- Nav ---------- */
+const NAV = [
+  ['Start', [['top','Overview','']]],
+  ['The story', [['s1','Weather Monitoring Station','st'],['s2','A misguided first try','st'],['s3','Publishers + subscribers','st']]],
+  ['The pattern', [['p-observer','Observer Pattern','bh']]],
+  ['Building it', [['s4','Loose coupling','st'],['s5','Designing the station','st'],['s6','Implementing it','st'],['s7','Weather station lab','ex'],['s8','Push vs pull','bh']]],
+  ['In the wild', [['s9','Swing & lambdas','st']]],
+  ['Wrap-up', [['s10','Bullet points & toolbox','st'],['s11','Chapter quiz','qz']]]
+];
+const tag = {st:['b-st','HF'],bh:['b-bh','BH'],ex:['b-ex','LAB'],qz:['b-qz','QZ']};
+$('#nav').innerHTML = NAV.map(([g, items]) => `<div class="nav-section">${g}</div>` + items.map(([id, t, k]) =>
+  `<a class="nav-link" href="#${id}" data-id="${id}"><span class="nav-dot"></span>${t}${k ? `<span class="nav-badge ${tag[k][0]}">${tag[k][1]}</span>` : ''}</a>`).join('')).join('');
+const ids = NAV.flatMap(g => g[1].map(i => i[0]));
+let visited = new Set();
+try { visited = new Set(JSON.parse(localStorage.getItem(KEY + '-visited') || '[]')); } catch (e) {}
+const paint = () => {
+  document.querySelectorAll('.nav-link').forEach(a => a.querySelector('.nav-dot').classList.toggle('visited', visited.has(a.dataset.id)));
+  const pct = Math.round(100 * ids.filter(i => visited.has(i)).length / ids.length);
+  $('#prog').style.width = pct + '%'; $('#prog-txt').textContent = pct + '%';
+};
+const navObs = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const id = e.target.id;
+    document.querySelectorAll('.nav-link').forEach(a => a.classList.toggle('active', a.dataset.id === id));
+    visited.add(id);
+    try { localStorage.setItem(KEY + '-visited', JSON.stringify([...visited])); } catch (err) {}
+    paint();
+  });
+}, {rootMargin: '-35% 0px -55% 0px'});
+ids.forEach(i => { const el = document.getElementById(i); if (el) navObs.observe(el); });
+paint();
+const menu = $('#menu');
+menu.addEventListener('click', () => { const o = document.body.classList.toggle('nav-open'); menu.setAttribute('aria-expanded', o); });
+$('#nav').addEventListener('click', e => { if (e.target.closest('a')) { document.body.classList.remove('nav-open'); menu.setAttribute('aria-expanded', false); } });
+
+/* ---------- Highlighter ---------- */
+const KW = {
+  java: 'public private protected abstract class interface implements extends void new return if else for int float static final null this import throws try catch while',
+  pseudo: 'interface class implements extends abstract new return if else for each in',
+  python: 'from import class def return if else elif for in None self pass and not or lambda True False super',
+  cpp: 'include class public private protected virtual void override return if else for int float new const auto std using struct nullptr default explicit this',
+  js: 'class constructor return if else for of new const let this extends null super'
+};
+const kwSets = Object.fromEntries(Object.entries(KW).map(([k, v]) => [k, new Set(v.split(' '))]));
+const hl = (src, lang) => {
+  if (lang === 'plain') return esc(src);
+  const kws = kwSets[lang] || kwSets.java;
+  const cm = lang === 'python' ? '#.*' : '\\/\\/.*';
+  const re = new RegExp(`(${cm})|("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')|(\\b\\d+(?:\\.\\d+)?f?\\b)|([A-Za-z_]\\w*)|([\\s\\S])`, 'g');
+  let out = '', m;
+  while ((m = re.exec(src))) {
+    if (m[1]) out += `<span class="cm">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="str">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="num">${m[3]}</span>`;
+    else if (m[4]) {
+      const w = m[4], next = src.slice(re.lastIndex).match(/^\s*\(/);
+      if (kws.has(w)) out += `<span class="kw">${w}</span>`;
+      else if (/^[A-Z]/.test(w)) out += `<span class="cls">${w}</span>`;
+      else if (next) out += `<span class="fn">${w}</span>`;
+      else out += w;
+    } else out += esc(m[5]);
+  }
+  return out;
+};
+
+/* ---------- Code samples ---------- */
+const CODE = {
+misguided: `public class WeatherData {
+    // instance variable declarations
+
+    public void measurementsChanged() {
+        float temp = getTemperature();
+        float humidity = getHumidity();
+        float pressure = getPressure();
+
+        currentConditionsDisplay.update(temp, humidity, pressure);
+        statisticsDisplay.update(temp, humidity, pressure);
+        forecastDisplay.update(temp, humidity, pressure);
+    }
+
+    // other WeatherData methods here
+}`,
+ifaces: `public interface Subject {
+    public void registerObserver(Observer o);
+    public void removeObserver(Observer o);
+    public void notifyObservers();   // called when the Subject's state changes
+}
+
+public interface Observer {
+    public void update(float temp, float humidity, float pressure);
+}
+
+public interface DisplayElement {
+    public void display();
+}`,
+weatherData: `public class WeatherData implements Subject {
+    private List<Observer> observers;
+    private float temperature;
+    private float humidity;
+    private float pressure;
+
+    public WeatherData() {
+        observers = new ArrayList<Observer>();
+    }
+
+    public void registerObserver(Observer o) {
+        observers.add(o);
+    }
+
+    public void removeObserver(Observer o) {
+        observers.remove(o);
+    }
+
+    public void notifyObservers() {
+        for (Observer observer : observers) {
+            observer.update(temperature, humidity, pressure);
+        }
+    }
+
+    public void measurementsChanged() {
+        notifyObservers();
+    }
+
+    // test helper in place of a real weather station device
+    public void setMeasurements(float temperature, float humidity, float pressure) {
+        this.temperature = temperature;
+        this.humidity = humidity;
+        this.pressure = pressure;
+        measurementsChanged();
+    }
+
+    // other WeatherData methods here
+}`,
+current: `public class CurrentConditionsDisplay implements Observer, DisplayElement {
+    private float temperature;
+    private float humidity;
+    private WeatherData weatherData;
+
+    public CurrentConditionsDisplay(WeatherData weatherData) {
+        this.weatherData = weatherData;
+        weatherData.registerObserver(this);   // subscribe
+    }
+
+    public void update(float temperature, float humidity, float pressure) {
+        this.temperature = temperature;
+        this.humidity = humidity;
+        display();
+    }
+
+    public void display() {
+        System.out.println("Current conditions: " + temperature
+            + "F degrees and " + humidity + "% humidity");
+    }
+}`,
+station: `public class WeatherStation {
+    public static void main(String[] args) {
+        WeatherData weatherData = new WeatherData();
+
+        CurrentConditionsDisplay currentDisplay =
+            new CurrentConditionsDisplay(weatherData);
+        StatisticsDisplay statisticsDisplay = new StatisticsDisplay(weatherData);
+        ForecastDisplay forecastDisplay = new ForecastDisplay(weatherData);
+
+        weatherData.setMeasurements(80, 65, 30.4f);
+        weatherData.setMeasurements(82, 70, 29.2f);
+        weatherData.setMeasurements(78, 90, 29.2f);
+    }
+}`,
+stationOut: `% java WeatherStation
+Current conditions: 80.0F degrees and 65.0% humidity
+Avg/Max/Min temperature = 80.0/80.0/80.0
+Forecast: Improving weather on the way!
+Current conditions: 82.0F degrees and 70.0% humidity
+Avg/Max/Min temperature = 81.0/82.0/80.0
+Forecast: Watch out for cooler, rainy weather
+Current conditions: 78.0F degrees and 90.0% humidity
+Avg/Max/Min temperature = 80.0/82.0/78.0
+Forecast: More of the same`,
+push: `// Observer
+public interface Observer {
+    public void update(float temp, float humidity, float pressure);
+}
+
+// Subject
+public void notifyObservers() {
+    for (Observer observer : observers) {
+        observer.update(temperature, humidity, pressure);
+    }
+}`,
+pull: `// Observer
+public interface Observer {
+    public void update();
+}
+
+// Subject
+public void notifyObservers() {
+    for (Observer observer : observers) {
+        observer.update();
+    }
+}
+
+// CurrentConditionsDisplay
+public void update() {
+    this.temperature = weatherData.getTemperature();
+    this.humidity = weatherData.getHumidity();
+    display();
+}`,
+swing: `public class SwingObserverExample {
+    JFrame frame;
+
+    public void go() {
+        frame = new JFrame();
+        JButton button = new JButton("Should I do it?");
+        button.addActionListener(new AngelListener());
+        button.addActionListener(new DevilListener());
+        // set frame properties here
+    }
+
+    class AngelListener implements ActionListener {
+        public void actionPerformed(ActionEvent event) {
+            System.out.println("Don't do it, you might regret it!");
+        }
+    }
+
+    class DevilListener implements ActionListener {
+        public void actionPerformed(ActionEvent event) {
+            System.out.println("Come on, do it!");
+        }
+    }
+}`,
+swingLambda: `public void go() {
+    frame = new JFrame();
+    JButton button = new JButton("Should I do it?");
+
+    // no AngelListener or DevilListener classes needed
+    button.addActionListener(event ->
+        System.out.println("Don't do it, you might regret it!"));
+    button.addActionListener(event ->
+        System.out.println("Come on, do it!"));
+
+    // set frame properties here
+}`
+};
+
+const CORE = {
+pseudo: `interface Subject {
+  registerObserver(o)
+  removeObserver(o)
+  notifyObservers()
+}
+interface Observer { update(temp, humidity, pressure) }
+
+class WeatherData implements Subject {          // ConcreteSubject
+  observers = []
+  temperature, humidity, pressure
+
+  registerObserver(o) { observers.add(o) }
+  removeObserver(o)   { observers.remove(o) }
+  notifyObservers() {
+    for each o in observers: o.update(temperature, humidity, pressure)
+  }
+  setMeasurements(t, h, p) {
+    temperature = t; humidity = h; pressure = p
+    notifyObservers()                            // measurementsChanged()
+  }
+}
+
+class CurrentConditionsDisplay implements Observer {   // ConcreteObserver
+  constructor(weatherData) { weatherData.registerObserver(this) }
+  update(t, h, p) { print "Current conditions: " + t + "F degrees and " + h + "% humidity" }
+}
+
+// Client
+weatherData = new WeatherData()
+current = new CurrentConditionsDisplay(weatherData)
+weatherData.setMeasurements(80, 65, 30.4)      // display updates automatically
+weatherData.removeObserver(current)            // no more updates`,
+java: `public interface Subject {
+    void registerObserver(Observer o);
+    void removeObserver(Observer o);
+    void notifyObservers();
+}
+
+public interface Observer {
+    void update(float temp, float humidity, float pressure);
+}
+
+public interface DisplayElement {
+    void display();
+}
+
+public class WeatherData implements Subject {                 // ConcreteSubject
+    private List<Observer> observers = new ArrayList<>();
+    private float temperature, humidity, pressure;
+
+    public void registerObserver(Observer o) { observers.add(o); }
+    public void removeObserver(Observer o)   { observers.remove(o); }
+
+    public void notifyObservers() {
+        for (Observer observer : observers) {
+            observer.update(temperature, humidity, pressure);
+        }
+    }
+
+    public void measurementsChanged() { notifyObservers(); }
+
+    public void setMeasurements(float temperature, float humidity, float pressure) {
+        this.temperature = temperature;
+        this.humidity = humidity;
+        this.pressure = pressure;
+        measurementsChanged();
+    }
+}
+
+public class CurrentConditionsDisplay implements Observer, DisplayElement {
+    private float temperature, humidity;
+
+    public CurrentConditionsDisplay(WeatherData weatherData) {
+        weatherData.registerObserver(this);
+    }
+    public void update(float temperature, float humidity, float pressure) {
+        this.temperature = temperature;
+        this.humidity = humidity;
+        display();
+    }
+    public void display() {
+        System.out.println("Current conditions: " + temperature
+            + "F degrees and " + humidity + "% humidity");
+    }
+}
+
+public class WeatherStation {                                 // Client
+    public static void main(String[] args) {
+        WeatherData weatherData = new WeatherData();
+        new CurrentConditionsDisplay(weatherData);
+        weatherData.setMeasurements(80, 65, 30.4f);
+        // Current conditions: 80.0F degrees and 65.0% humidity
+    }
+}`,
+python: `from abc import ABC, abstractmethod
+
+class Observer(ABC):
+    @abstractmethod
+    def update(self, temp, humidity, pressure): ...
+
+class Subject(ABC):
+    @abstractmethod
+    def register_observer(self, o): ...
+    @abstractmethod
+    def remove_observer(self, o): ...
+    @abstractmethod
+    def notify_observers(self): ...
+
+class WeatherData(Subject):                         # ConcreteSubject
+    def __init__(self):
+        self._observers = []
+        self.temperature = self.humidity = self.pressure = 0.0
+
+    def register_observer(self, o): self._observers.append(o)
+    def remove_observer(self, o):   self._observers.remove(o)
+
+    def notify_observers(self):
+        for o in self._observers:
+            o.update(self.temperature, self.humidity, self.pressure)
+
+    def set_measurements(self, temperature, humidity, pressure):
+        self.temperature, self.humidity, self.pressure = temperature, humidity, pressure
+        self.notify_observers()                     # measurements_changed()
+
+class CurrentConditionsDisplay(Observer):           # ConcreteObserver
+    def __init__(self, weather_data):
+        weather_data.register_observer(self)
+
+    def update(self, temp, humidity, pressure):
+        print(f"Current conditions: {temp}F degrees and {humidity}% humidity")
+
+# Client
+weather_data = WeatherData()
+current = CurrentConditionsDisplay(weather_data)
+weather_data.set_measurements(80, 65, 30.4)   # Current conditions: 80F degrees and 65% humidity
+weather_data.remove_observer(current)`,
+cpp: `#include <algorithm>
+#include <iostream>
+#include <vector>
+
+struct Observer {
+    virtual void update(float temp, float humidity, float pressure) = 0;
+    virtual ~Observer() = default;
+};
+
+struct Subject {
+    virtual void registerObserver(Observer* o) = 0;
+    virtual void removeObserver(Observer* o) = 0;
+    virtual void notifyObservers() = 0;
+    virtual ~Subject() = default;
+};
+
+class WeatherData : public Subject {                  // ConcreteSubject
+    std::vector<Observer*> observers;
+    float temperature = 0, humidity = 0, pressure = 0;
+public:
+    void registerObserver(Observer* o) override { observers.push_back(o); }
+    void removeObserver(Observer* o) override {
+        observers.erase(std::remove(observers.begin(), observers.end(), o), observers.end());
+    }
+    void notifyObservers() override {
+        for (Observer* o : observers) o->update(temperature, humidity, pressure);
+    }
+    void setMeasurements(float t, float h, float p) {
+        temperature = t; humidity = h; pressure = p;
+        notifyObservers();
+    }
+};
+
+class CurrentConditionsDisplay : public Observer {    // ConcreteObserver
+public:
+    explicit CurrentConditionsDisplay(WeatherData& wd) { wd.registerObserver(this); }
+    void update(float t, float h, float) override {
+        std::cout << "Current conditions: " << t << "F degrees and " << h << "% humidity\\n";
+    }
+};
+
+int main() {                                          // Client
+    WeatherData weatherData;
+    CurrentConditionsDisplay current(weatherData);
+    weatherData.setMeasurements(80, 65, 30.4f);
+    weatherData.removeObserver(&current);
+}`,
+js: `// ConcreteSubject
+class WeatherData {
+  #observers = new Set();
+  temperature = 0; humidity = 0; pressure = 0;
+
+  registerObserver(o) { this.#observers.add(o); }
+  removeObserver(o)   { this.#observers.delete(o); }
+
+  notifyObservers() {
+    for (const o of this.#observers) {
+      o.update(this.temperature, this.humidity, this.pressure);
+    }
+  }
+
+  setMeasurements(temperature, humidity, pressure) {
+    Object.assign(this, { temperature, humidity, pressure });
+    this.notifyObservers();
+  }
+}
+
+// ConcreteObserver: anything with update()
+class CurrentConditionsDisplay {
+  constructor(weatherData) { weatherData.registerObserver(this); }
+  update(temp, humidity) {
+    console.log(\`Current conditions: \${temp}F degrees and \${humidity}% humidity\`);
+  }
+}
+
+// Client
+const weatherData = new WeatherData();
+const current = new CurrentConditionsDisplay(weatherData);
+weatherData.setMeasurements(80, 65, 30.4);
+weatherData.removeObserver(current);`
+};
+
+document.querySelectorAll('.code-block[data-code]').forEach(el => { el.innerHTML = hl(CODE[el.dataset.code], el.dataset.lang); });
+
+const LANGS = [['pseudo','Pseudocode'],['java','Java'],['python','Python'],['cpp','C++'],['js','JavaScript']];
+let curLang = 'java';
+try { curLang = localStorage.getItem('ch6-lang') || 'java'; } catch (e) {}
+const langBar = $('#langBar');
+langBar.insertAdjacentHTML('beforeend', LANGS.map(([k, n]) => `<button class="lang-tab" data-lang="${k}">${n}</button>`).join(''));
+const showLang = k => {
+  curLang = k;
+  $('#coreCode').innerHTML = hl(CORE[k], k);
+  langBar.querySelectorAll('.lang-tab').forEach(b => b.classList.toggle('active', b.dataset.lang === k));
+  try { localStorage.setItem('ch6-lang', k); } catch (e) {}
+};
+langBar.addEventListener('click', e => { const b = e.target.closest('.lang-tab'); if (b) showLang(b.dataset.lang); });
+showLang(CORE[curLang] ? curLang : 'java');
+
+document.querySelectorAll('.copy-btn').forEach(b => b.addEventListener('click', async () => {
+  const k = b.dataset.copy;
+  const txt = k === 'core' ? CORE[curLang] : CODE[k];
+  try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; }
+  catch (e) { b.textContent = 'Copy blocked'; }
+  setTimeout(() => b.textContent = 'Copy', 1400);
+}));
+
+/* ---------- Sharpen your pencil ---------- */
+const EX = [
+  ['A','We are coding to concrete implementations, not interfaces.',true],
+  ['B','For every new display we\'ll need to alter this code.',true],
+  ['C','We have no way to add (or remove) display elements at runtime.',true],
+  ['D','The display elements don\'t implement a common interface.',false],
+  ['E','We haven\'t encapsulated the part that changes.',true],
+  ['F','We are violating encapsulation of the WeatherData class.',false]
+];
+$('#exercise').innerHTML = EX.map(([k, t], i) => `<button class="ex-opt" data-i="${i}" aria-pressed="false"><span class="box"></span>${k}. ${t}</button>`).join('');
+$('#exercise').addEventListener('click', e => {
+  const b = e.target.closest('.ex-opt'); if (!b || $('#exercise').dataset.done) return;
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  b.setAttribute('aria-pressed', on); b.querySelector('.box').textContent = on ? '✓' : '';
+});
+$('#exCheck').addEventListener('click', () => {
+  let right = 0;
+  document.querySelectorAll('.ex-opt').forEach(b => {
+    const pick = b.getAttribute('aria-pressed') === 'true', ans = EX[+b.dataset.i][2];
+    if (pick === ans) right++;
+    if (ans) b.classList.add('correct'); else if (pick) b.classList.add('wrong');
+  });
+  $('#exercise').dataset.done = 1;
+  $('#exResult').innerHTML = `<strong>${right} of 6 judged correctly.</strong> The answers are A, B, C and E. The displays are concrete fields (A), adding one means editing <code>measurementsChanged()</code> (B), the list is fixed at compile time (C), and the changing part isn't encapsulated (E). D is false: they all share <code>update()</code>. F is false: WeatherData still hides its data behind getters.`;
+});
+$('#exReset').addEventListener('click', () => {
+  delete $('#exercise').dataset.done; $('#exResult').textContent = '';
+  document.querySelectorAll('.ex-opt').forEach(b => { b.classList.remove('correct', 'wrong'); b.setAttribute('aria-pressed', 'false'); b.querySelector('.box').textContent = ''; });
+});
+
+const BULLETS = [
+  'The Observer Pattern defines a one-to-many relationship between objects.',
+  'Subjects update Observers using a common interface.',
+  'Observers of any concrete type can participate in the pattern as long as they implement the Observer interface.',
+  'Observers are loosely coupled in that the Subject knows nothing about them, other than that they implement the Observer interface.',
+  'You can push or pull data from the Subject when using the pattern (pull is considered more "correct").',
+  'Swing makes heavy use of the Observer Pattern, as do many GUI frameworks.',
+  'You\'ll also find the pattern in many other places, including RxJava, JavaBeans and RMI, and in other language frameworks like Cocoa, Swift and JavaScript events.',
+  'The Observer Pattern is related to the Publish/Subscribe Pattern, which is for more complex situations with multiple Subjects and/or multiple message types.',
+  'The Observer Pattern is a commonly used pattern, and we\'ll see it again when we learn about Model-View-Controller.'
+];
+$('#bullets').innerHTML = BULLETS.map(b => `<li>${esc(b)}</li>`).join('');
+
+/* ---------- Quizzes ---------- */
+const mkQuiz = (q, i, prefix, num) => `<div class="quiz-card" data-q="${prefix}${i}"><div class="quiz-q">${num ? (i + 1) + '. ' : ''}${q.q}</div><div class="quiz-options">${
+  q.o.map((o, j) => `<button class="quiz-option" data-j="${j}">${'ABCD'[j]}) ${o}</button>`).join('')}</div><div class="quiz-explanation"></div></div>`;
+const QUICK = [{q:'What does the Subject know about its observers?', o:['Their concrete classes','Only that they implement the Observer interface','What each one displays','The order they must be called in'], a:1, e:['Knowing concrete classes is exactly the coupling Observer avoids.','Correct! That single interface is what keeps them loosely coupled.','The subject never knows what observers do with the data.','Observers should not rely on notification order.']}];
+const MASTER = [
+  {q:'In the weather station, which object is the Subject?', o:['CurrentConditionsDisplay','WeatherData','WeatherStation','DisplayElement'], a:1, e:['That is an observer.','Correct! WeatherData owns the state and notifies the displays.','That is the test harness (the client).','That is the interface for showing data.']},
+  {q:'What is the main flaw of the first implementation of measurementsChanged()?', o:['It uses too many getters','It hard-codes calls to concrete displays, so displays can\'t be added or removed without editing it','It doesn\'t call display()','It runs too slowly'], a:1, e:['Getters are fine.','Correct! The part that changes isn\'t encapsulated.','Calling display() is not the issue.','Performance is not the problem.']},
+  {q:'Which design principle is introduced in this chapter?', o:['Encapsulate what varies','Favor composition over inheritance','Strive for loosely coupled designs between objects that interact','Depend on abstractions'], a:2, e:['That was Chapter 1.','That was Chapter 1.','Correct! Loose coupling minimizes interdependency between objects.','That comes later in the book.']},
+  {q:'Why does CurrentConditionsDisplay keep a reference to weatherData?', o:['To read data in push mode','So it can unregister itself later (and pull data if needed)','Java requires it','To call notifyObservers()'], a:1, e:['In push mode the values arrive as arguments.','Correct! The book says it may want to un-register in the future.','No such rule.','Observers should not trigger notifications.']},
+  {q:'With the pull model, what does update() receive?', o:['All three measurements','Nothing; the observer calls the subject\'s getters','Only temperature','A copy of the observer list'], a:1, e:['That is push.','Correct! Observers pull just the data they need.','No.','Observers never see that list.']},
+  {q:'Weather-O-Rama adds wind speed. Which model avoids changing every observer?', o:['Push','Pull','Neither','Both equally'], a:1, e:['Push changes update()\'s signature in every display.','Correct! Just add a getter to WeatherData.','Pull handles it well.','Push forces changes everywhere.']},
+  {q:'In Swing, what plays the role of update()?', o:['addActionListener()','actionPerformed()','JButton()','setVisible()'], a:1, e:['That registers an observer.','Correct! It is called on each listener when the button is clicked.','That is the subject\'s constructor.','Unrelated.']},
+  {q:'How does Observer relate to Publish-Subscribe?', o:['They are identical','Pub-Sub is more complex: subscribers express interest in message types, often via middleware','Pub-Sub has no subscribers','Observer is the more complex one'], a:1, e:['The book says they are related, not the same.','Correct! Pub-Sub further separates publishers from subscribers.','It does have subscribers.','No, it\'s the other way round.']}
+];
+$('#quickQuiz').innerHTML = QUICK.map((q, i) => mkQuiz(q, i, 'k', false)).join('');
+$('#masterQuiz').innerHTML = MASTER.map((q, i) => mkQuiz(q, i, 'm', true)).join('');
+let score = 0, answered = 0;
+document.addEventListener('click', e => {
+  const b = e.target.closest('.quiz-option'); if (!b || b.disabled) return;
+  const card = b.closest('.quiz-card'), id = card.dataset.q, isM = id[0] === 'm';
+  const q = (isM ? MASTER : QUICK)[+id.slice(1)], j = +b.dataset.j;
+  card.querySelectorAll('.quiz-option').forEach(o => { o.disabled = true; if (+o.dataset.j === q.a) o.classList.add('correct'); });
+  if (j !== q.a) b.classList.add('wrong');
+  const ex = card.querySelector('.quiz-explanation'); ex.textContent = q.e[j]; ex.style.display = 'block';
+  if (isM) { answered++; if (j === q.a) score++; $('#score').textContent = `Score: ${score} / ${MASTER.length}` + (answered === MASTER.length ? (score === MASTER.length ? ' · perfect!' : ' · review the sections you missed') : ''); }
+});
+
+/* ---------- Animation ---------- */
+const svg = $('#animSvg');
+const W = 165, H = 58;
+const BOX = {source:[15,86], subject:[235,86], o1:[535,10], o2:[535,86], o3:[535,162]};
+const LABELS = {
+  story: {source:['News desk','a story breaks'], subject:['Publisher','keeps subscriber list'], o1:['You','reader'], o2:['Hotel','lobby copies'], o3:['Airline','in-flight copies']},
+  structure: {source:['WeatherStation','setMeasurements()'], subject:['WeatherData','List<Observer>'], o1:['CurrentConditions','Observer'], o2:['StatisticsDisplay','Observer'], o3:['ForecastDisplay','Observer']}
+};
+const ROLES = {source:'Client', subject:'Subject', o1:'Observer', o2:'Observer', o3:'Observer'};
+const midY = k => BOX[k][1] + H / 2;
+const EDGES = {
+  call: `M${BOX.source[0] + W} ${midY('source')} L${BOX.subject[0]} ${midY('subject')}`,
+  n1: `M${BOX.subject[0] + W} ${midY('subject')} C ${BOX.subject[0] + W + 70} ${midY('subject')}, ${BOX.o1[0] - 70} ${midY('o1')}, ${BOX.o1[0]} ${midY('o1')}`,
+  n2: `M${BOX.subject[0] + W} ${midY('subject')} L${BOX.o2[0]} ${midY('o2')}`,
+  n3: `M${BOX.subject[0] + W} ${midY('subject')} C ${BOX.subject[0] + W + 70} ${midY('subject')}, ${BOX.o3[0] - 70} ${midY('o3')}, ${BOX.o3[0]} ${midY('o3')}`
+};
+svg.innerHTML = `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--muted)"/></marker></defs>` +
+  Object.entries(EDGES).map(([k, d]) => `<path class="anim-edge" id="e-${k}" d="${d}" marker-end="url(#ah)"/>`).join('') +
+  Object.entries(BOX).map(([k, [x, y]]) => `<g class="anim-g" id="g-${k}"><rect class="anim-box" id="b-${k}" x="${x}" y="${y}" width="${W}" height="${H}" rx="12"/>
+    <text class="anim-role" x="${x + 12}" y="${y + 17}">${ROLES[k]}</text>
+    <text class="anim-label" id="l-${k}" x="${x + 12}" y="${y + 35}"></text>
+    <text class="anim-sub" id="s-${k}" x="${x + 12}" y="${y + 50}"></text></g>`).join('') +
+  [0, 1, 2].map(i => `<g class="anim-packet" id="pkt${i}"><circle r="7"/><text y="-12" text-anchor="middle"></text></g>`).join('');
+const setLabels = mode => Object.keys(BOX).forEach(k => { $('#l-' + k).textContent = LABELS[mode][k][0]; $('#s-' + k).textContent = LABELS[mode][k][1]; });
+/* each step: moves = [[edge, label, reverse]], box = active, on = registered set after step */
+const STEPS = {
+  story: [
+    {moves:[['n1','subscribe',1]], box:['subject','o1'], on:['o1'], phase:'Subscribe', title:'You subscribe to the paper', cap:'You ask the publisher to put you on the list. That is all you have to do.', code:'publisher.registerObserver(you);'},
+    {moves:[['n2','subscribe',1],['n3','subscribe',1]], box:['subject','o2','o3'], on:['o1','o2','o3'], phase:'Subscribe', title:'A hotel and an airline subscribe too', cap:'The publisher adds them to the same list. It doesn\'t care what kind of business they are.', code:'publisher.registerObserver(hotel); publisher.registerObserver(airline);'},
+    {moves:[['call','story',0]], box:['source','subject'], on:['o1','o2','o3'], phase:'State change', title:'A story breaks', cap:'The publisher\'s state changes: there is a new edition.', code:'publisher.setEdition(today);'},
+    {moves:[['n1','paper',0],['n2','paper',0],['n3','paper',0]], box:['subject','o1','o2','o3'], made:['o1','o2','o3'], on:['o1','o2','o3'], phase:'Notify', title:'Every subscriber gets the paper', cap:'One change, many deliveries. The publisher loops over its list and delivers to each.', code:'for (o : subscribers) o.update(edition);'},
+    {moves:[['n3','cancel',1]], box:['subject','o3'], on:['o1','o2'], phase:'Unsubscribe', title:'The airline cancels', cap:'It asks to be removed. The publisher takes it off the list and nothing else changes.', code:'publisher.removeObserver(airline);'},
+    {moves:[['call','story',0]], after:[['n1','paper',0],['n2','paper',0]], box:['subject','o1','o2'], made:['o1','o2'], on:['o1','o2'], phase:'Notify', title:'Next edition: only current subscribers', cap:'The airline no longer receives anything. The publisher\'s code didn\'t change at all.', code:'for (o : subscribers) o.update(edition);   // you, hotel'}
+  ],
+  structure: [
+    {moves:[['n1','register',1],['n2','register',1],['n3','register',1]], box:['subject','o1','o2','o3'], on:['o1','o2','o3'], phase:'Register', title:'Each display registers in its constructor', cap:'The displays are passed the WeatherData object and add themselves to its observer list.', code:'weatherData.registerObserver(this);'},
+    {moves:[['call','80, 65, 30.4',0]], box:['source','subject'], on:['o1','o2','o3'], phase:'State change', title:'New measurements arrive', cap:'setMeasurements() stores the values and calls measurementsChanged().', code:'weatherData.setMeasurements(80, 65, 30.4f);'},
+    {moves:[['n1','update()',0],['n2','update()',0],['n3','update()',0]], box:['subject','o1','o2','o3'], made:['o1','o2','o3'], on:['o1','o2','o3'], phase:'Notify', title:'notifyObservers() calls update() on each', cap:'WeatherData knows only that each item implements Observer, so it can call update() on all of them.', code:'for (Observer o : observers) o.update(temperature, humidity, pressure);'},
+    {moves:[['n3','remove',1]], box:['subject','o3'], on:['o1','o2'], phase:'Remove', title:'ForecastDisplay unregisters', cap:'It is removed from the list at runtime. WeatherData needs no code change.', code:'weatherData.removeObserver(forecastDisplay);'},
+    {moves:[['call','82, 70, 29.2',0]], after:[['n1','update()',0],['n2','update()',0]], box:['subject','o1','o2'], made:['o1','o2'], on:['o1','o2'], phase:'Notify', title:'Only registered observers are updated', cap:'Current conditions and statistics update. The forecast display is left alone.', code:'weatherData.setMeasurements(82, 70, 29.2f);'}
+  ]
+};
+let mode = 'story', step = -1, timer = null, playing = false;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dots = () => { $('#animDots').innerHTML = STEPS[mode].map((_, i) => `<span class="${i <= step ? 'on' : ''}"></span>`).join(''); };
+const movePacket = (i, edge, label, rev) => {
+  const g = $('#pkt' + i), p = $('#e-' + edge), len = p.getTotalLength();
+  g.querySelector('text').textContent = label; g.style.opacity = 1;
+  $('#e-' + edge).classList.add('flash');
+  const t0 = performance.now(), dur = reduce ? 1 : 900;
+  const tick = now => {
+    const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    const pt = p.getPointAtLength(len * (rev ? 1 - e : e));
+    g.setAttribute('transform', `translate(${pt.x},${pt.y})`);
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+};
+let afterT = null;
+const render = () => {
+  const s = STEPS[mode][step];
+  clearTimeout(afterT);
+  document.querySelectorAll('.anim-box').forEach(b => b.classList.remove('active', 'made'));
+  document.querySelectorAll('.anim-edge').forEach(e => e.classList.remove('flash'));
+  [0, 1, 2].forEach(i => $('#pkt' + i).style.opacity = 0);
+  ['o1', 'o2', 'o3'].forEach(k => $('#g-' + k).classList.toggle('dim', !s.on.includes(k)));
+  s.box.forEach(b => $('#b-' + b).classList.add('active'));
+  s.moves.forEach(([e, l, r], i) => movePacket(i, e, l, r));
+  const done = () => (s.made || []).forEach(m => $('#b-' + m).classList.add('made'));
+  if (s.after) afterT = setTimeout(() => { [0, 1, 2].forEach(i => $('#pkt' + i).style.opacity = 0); s.after.forEach(([e, l, r], i) => movePacket(i, e, l, r)); done(); }, reduce ? 0 : 1000);
+  else done();
+  $('#animPhase').textContent = s.phase;
+  $('#animNum').textContent = `Step ${step + 1} of ${STEPS[mode].length}`;
+  $('#animTitle').textContent = s.title;
+  $('#animCap').textContent = s.cap;
+  $('#animCode').textContent = 'In code: ' + s.code;
+  dots();
+};
+const reset = () => {
+  clearInterval(timer); clearTimeout(afterT); playing = false; step = -1;
+  [0, 1, 2].forEach(i => $('#pkt' + i).style.opacity = 0);
+  document.querySelectorAll('.anim-box').forEach(b => b.classList.remove('active', 'made'));
+  document.querySelectorAll('.anim-edge').forEach(e => e.classList.remove('flash'));
+  ['o1', 'o2', 'o3'].forEach(k => $('#g-' + k).classList.add('dim'));
+  $('#animPhase').textContent = 'Ready'; $('#animNum').textContent = '';
+  $('#animTitle').textContent = 'See it in action';
+  $('#animCap').textContent = 'Press Play. Watch the highlighted box, read the role labels, then the "In code" line.';
+  $('#animCode').textContent = '';
+  $('#animPlay').style.display = ''; $('#animPause').style.display = 'none'; $('#animReplay').style.display = 'none';
+  setLabels(mode); dots();
+};
+const finish = () => { clearInterval(timer); playing = false; $('#animPause').style.display = 'none'; $('#animReplay').style.display = ''; $('#animPlay').style.display = 'none'; };
+const advance = () => {
+  if (step >= STEPS[mode].length - 1) return finish();
+  step++; render();
+  if (step === STEPS[mode].length - 1) finish();
+};
+const play = () => {
+  playing = true; $('#animPlay').style.display = 'none'; $('#animPause').style.display = ''; $('#animPause').textContent = '❚❚ Pause'; $('#animPause').setAttribute('aria-pressed', 'false');
+  if (step < 0) advance();
+  clearInterval(timer); timer = setInterval(advance, 3000);
+};
+$('#animPlay').addEventListener('click', play);
+$('#animPause').addEventListener('click', () => {
+  if (playing) { clearInterval(timer); playing = false; $('#animPause').textContent = '▶ Resume'; $('#animPause').setAttribute('aria-pressed', 'true'); }
+  else play();
+});
+$('#animReplay').addEventListener('click', () => { reset(); play(); });
+$('#animMode').addEventListener('change', e => { mode = e.target.value; reset(); });
+reset();
+
+/* ---------- Weather station lab ---------- */
+const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
+const heatIndex = (t, rh) => (16.923 + (0.185212 * t) + (5.37941 * rh) - (0.100254 * t * rh) + (0.00941695 * (t * t)) + (0.00728898 * (rh * rh)) + (0.000345372 * (t * t * rh)) - (0.000814971 * (t * rh * rh)) + (0.0000102102 * (t * t * rh * rh)) - (0.000038646 * (t * t * t)) + (0.0000291583 * (rh * rh * rh)) + (0.00000142721 * (t * t * t * rh)) + (0.000000197483 * (t * rh * rh * rh)) - (0.0000000218429 * (t * t * t * rh * rh)) + 0.000000000843296 * (t * t * rh * rh * rh)) - (0.0000000000481975 * (t * t * t * rh * rh * rh));
+const wd = {t: 0, h: 0, p: 0, observers: []};
+let pull = false;
+const mkObs = () => ({
+  current: {name: 'Current Conditions', cls: 'CurrentConditionsDisplay', needs: ['t', 'h'], st: {},
+    update(v) { this.st = {t: v.t, h: v.h}; return `Current conditions: ${f1(v.t)}F degrees and ${f1(v.h)}% humidity`; },
+    view() { return this.st.t === undefined ? ['—', 'waiting for data'] : [`${f1(this.st.t)}°F`, `${f1(this.st.h)}% humidity`]; }},
+  stats: {name: 'Weather Statistics', cls: 'StatisticsDisplay', needs: ['t'], st: {max: 0, min: 200, sum: 0, n: 0},
+    update(v) { const s = this.st; s.sum += v.t; s.n++; if (v.t > s.max) s.max = v.t; if (v.t < s.min) s.min = v.t; return `Avg/Max/Min temperature = ${f1(s.sum / s.n)}/${f1(s.max)}/${f1(s.min)}`; },
+    view() { const s = this.st; return s.n ? [`${f1(s.sum / s.n)}°F avg`, `max ${f1(s.max)} · min ${f1(s.min)} · ${s.n} readings`] : ['—', 'waiting for data']; }},
+  forecast: {name: 'Forecast', cls: 'ForecastDisplay', needs: ['p'], st: {cur: 29.92, last: 29.92, msg: ''},
+    update(v) { const s = this.st; s.last = s.cur; s.cur = v.p;
+      s.msg = s.cur > s.last ? 'Improving weather on the way!' : s.cur === s.last ? 'More of the same' : 'Watch out for cooler, rainy weather';
+      return 'Forecast: ' + s.msg; },
+    view() { return this.st.msg ? [this.st.msg.split(' ').slice(0, 2).join(' '), this.st.msg] : ['—', 'waiting for data']; }},
+  heat: {name: 'Heat Index', cls: 'HeatIndexDisplay', needs: ['t', 'h'], st: {},
+    update(v) { this.st.hi = heatIndex(v.t, v.h); return 'Heat index is ' + (Math.round(this.st.hi * 100000) / 100000); },
+    view() { return this.st.hi === undefined ? ['—', 'waiting for data'] : [`${this.st.hi.toFixed(1)}°F`, 'feels like']; }}
+});
+let OBS = mkObs();
+const out = [];
+const log = (t, cls = '') => {
+  out.push(`<div class="${cls}">${esc(t)}</div>`); if (out.length > 160) out.shift();
+  const c = $('#console'); c.innerHTML = out.join(''); c.scrollTop = c.scrollHeight;
+};
+const GET = {t: 'getTemperature()', h: 'getHumidity()', p: 'getPressure()'};
+const drawObs = () => {
+  $('#obsGrid').innerHTML = Object.entries(OBS).map(([k, o]) => {
+    const on = wd.observers.includes(k), [big, small] = o.view();
+    return `<div class="obs ${on ? 'on' : 'off'}" id="o-${k}"><div class="on-top"><div><div class="nm">${o.name}</div><div class="cl">${o.cls}</div></div><span class="pill">${on ? 'registered' : 'not registered'}</span></div>
+      <div class="val"><div class="big">${esc(big)}</div>${esc(small)}</div>
+      <button data-k="${k}">${on ? 'removeObserver(this)' : 'registerObserver(this)'}</button></div>`;
+  }).join('');
+  $('#subjList').innerHTML = `<b>weatherData.observers</b> = [${wd.observers.map(k => OBS[k].cls).join(', ') || ' '}]`;
+};
+$('#obsGrid').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = b.dataset.k, i = wd.observers.indexOf(k);
+  if (i >= 0) { wd.observers.splice(i, 1); log(`> weatherData.removeObserver(${OBS[k].cls})`, 'u'); }
+  else { wd.observers.push(k); log(`> weatherData.registerObserver(${OBS[k].cls})`, 'u'); }
+  drawObs();
+});
+const setMeasurements = (t, h, p) => {
+  Object.assign(wd, {t, h, p});
+  const led = $('#led'); led.classList.add('on'); setTimeout(() => led.classList.remove('on'), 200);
+  log(`> weatherData.setMeasurements(${t}, ${h}, ${p}f)  → notifyObservers()`, 'm');
+  if (!wd.observers.length) log('(no observers registered, nobody hears it)');
+  wd.observers.forEach(k => {
+    const o = OBS[k];
+    if (pull) log(`  ${o.cls}.update()  → pulls ${o.needs.map(n => GET[n]).join(', ')}`, 'u');
+    else log(`  ${o.cls}.update(${t}, ${h}, ${p})`, 'u');
+    log(o.update({t, h, p}));
+  });
+  drawObs();
+  wd.observers.forEach(k => { const el = document.getElementById('o-' + k); el.classList.add('ping'); setTimeout(() => el.classList.remove('ping'), 500); });
+};
+const sv = () => { $('#tv').textContent = $('#t').value + '°F'; $('#hv').textContent = $('#h').value + '%'; $('#pv').textContent = ($('#p').value / 10).toFixed(1) + ' inHg'; };
+['t', 'h', 'p'].forEach(id => $('#' + id).addEventListener('input', sv));
+$('#setBtn').addEventListener('click', () => setMeasurements(+$('#t').value, +$('#h').value, +$('#p').value / 10));
+const setMode = v => { pull = v; $('#mPush').setAttribute('aria-pressed', !v); $('#mPull').setAttribute('aria-pressed', v); log(v ? 'Switched to PULL: update() has no arguments; observers call getters.' : 'Switched to PUSH: update(temp, humidity, pressure).'); };
+$('#mPush').addEventListener('click', () => setMode(false));
+$('#mPull').addEventListener('click', () => setMode(true));
+const resetLab = msg => {
+  OBS = mkObs(); wd.observers = ['current', 'stats', 'forecast']; out.length = 0;
+  $('#t').value = 80; $('#h').value = 65; $('#p').value = 304; sv();
+  drawObs(); log(msg);
+};
+$('#resetLab').addEventListener('click', () => resetLab('Reset. Three displays registered, as in WeatherStation.java.'));
+$('#runBook').addEventListener('click', () => {
+  OBS = mkObs(); wd.observers = ['current', 'stats', 'forecast', 'heat']; out.length = 0; drawObs();
+  log('% java WeatherStation   (with the HeatIndexDisplay exercise)', 'm');
+  [[80, 65, 30.4], [82, 70, 29.2], [78, 90, 29.2]].forEach(m => setMeasurements(...m));
+});
+
+/* ---------- Swing demo ---------- */
+$('#swingBtn').addEventListener('click', () => {
+  $('#swingOut').innerHTML = '<div class="a">AngelListener: Don\'t do it, you might regret it!</div><div class="d">DevilListener: Come on, do it!</div>';
+});
+
+resetLab('WeatherStation started. Current, Statistics and Forecast displays registered. Heat Index is waiting to be registered.');
+
+addEventListener('claude:export', e => e.detail?.setRows?.('#masterQuiz', MASTER.map((q, i) => ({Question: `${i + 1}. ${q.q}`, Answer: q.o[q.a], Why: q.e[q.a]}))));
+}
+</script>
+</body>
+</html>

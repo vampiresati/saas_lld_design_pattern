@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 5 · The Singleton Pattern</title>
+<meta name="claude:search" content="A study guide for Chapter 5 of Head First Design Patterns, the Singleton Pattern, laid out as a dark lesson page with a sidebar of sections. It covers the private constructor, the classic lazy Singleton, the chocolate boiler, the multithreading bug and its fixes, with an animated walkthrough, code in five languages and quizzes. It includes a thread race lab where two threads step through getInstance and can create two boilers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sidebar-w:280px;
+  --void:#05060a;--bg:#0a0c12;--panel:#11141c;--panel-solid:#141822;
+  --ink:#f5f6f8;--body:#b4bac8;--muted:#7a8294;
+  --accent:#ff6a3d;--accent-2:#f5c15a;--accent-soft:rgba(255,106,61,.12);
+  --line:rgba(255,255,255,.075);--line-strong:rgba(255,255,255,.12);
+  --sidebar-bg:#080a10;--sidebar-text:#9aa3b5;
+  --code-bg:#0a0d14;--success:#3dd68c;--danger:#ff5d6a;--warning:#f5c15a;--info:#6cb6ff;
+  --behavioral:#3dd68c;
+  --display:'Syne',sans-serif;--main:'DM Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+  --radius:14px;--radius-sm:10px;
+  --shadow:0 0 0 1px rgba(255,255,255,.04),0 12px 40px rgba(0,0,0,.45);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --strong:#fff;--analogy-strong:#ffe7b0;
+  --k-kw:#ff8f6b;--k-cls:#7dd3fc;--k-fn:#86efac;--k-str:#fde68a;--k-cm:#6b7280;--k-num:#c4b5fd;--k-var:#e8e4dc;
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --void:#f4f2ee;--bg:#f4f2ee;--panel:#ffffff;--panel-solid:#ffffff;
+  --ink:#14161c;--body:#3b4150;--muted:#6a7180;
+  --accent:#d9481c;--accent-2:#b7791f;--accent-soft:rgba(217,72,28,.09);
+  --line:rgba(15,23,42,.09);--line-strong:rgba(15,23,42,.16);
+  --sidebar-bg:#ffffff;--sidebar-text:#4b5262;
+  --code-bg:#f7f6f3;--success:#15803d;--danger:#c81e2c;--warning:#b45309;--info:#0369a1;
+  --behavioral:#15803d;
+  --shadow:0 0 0 1px rgba(15,23,42,.06),0 10px 30px rgba(15,23,42,.07);
+  --strong:#14161c;--analogy-strong:#9a3412;
+  --k-kw:#c2410c;--k-cls:#0369a1;--k-fn:#15803d;--k-str:#a16207;--k-cm:#8a909c;--k-num:#7c3aed;--k-var:#1f2430;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:var(--main);background:var(--void);color:var(--ink);line-height:1.7;overflow-x:clip;font-size:16px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.86em;background:var(--accent-soft);color:var(--k-kw);padding:.08em .38em;border-radius:5px;overflow-wrap:anywhere}
+#space{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 55% at 15% -10%,rgba(255,106,61,.10),transparent 50%),
+  radial-gradient(ellipse 60% 45% at 90% 10%,rgba(108,182,255,.07),transparent 45%),
+  radial-gradient(ellipse 70% 50% at 50% 100%,rgba(61,214,140,.05),transparent 50%)}
+:root[data-theme=light] #space{opacity:.5}
+
+/* Sidebar */
+#sidebar{width:var(--sidebar-w);background:var(--sidebar-bg);color:var(--sidebar-text);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;display:flex;flex-direction:column;border-right:1px solid var(--line);transition:transform .35s var(--ease)}
+#sidebar::-webkit-scrollbar{width:3px}#sidebar::-webkit-scrollbar-thumb{background:rgba(128,128,128,.35)}
+.sb-head{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid var(--line)}
+.sb-kicker{font-size:.7rem;font-weight:700;color:var(--accent);margin-bottom:.35rem}
+.sb-title{font-family:var(--display);font-size:1.35rem;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
+.sb-sub{font-size:.8rem;color:var(--muted);margin-top:.25rem}
+.sb-tools{display:flex;gap:.4rem;margin-top:.9rem}
+.theme-btn{flex:1;font:600 .78rem var(--main);padding:.45rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--sidebar-text);cursor:pointer;min-height:36px}
+.theme-btn[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.progress{padding:.85rem 1.25rem;border-bottom:1px solid var(--line)}
+.progress-label{font-size:.72rem;color:var(--muted);margin-bottom:.4rem;display:flex;justify-content:space-between}
+.progress-track{background:var(--line-strong);border-radius:4px;height:3px;overflow:hidden}
+.progress-fill{background:linear-gradient(90deg,var(--accent),var(--accent-2));height:100%;width:0;transition:width .5s var(--ease)}
+#sidebar nav{padding:.4rem 0 2rem;flex:1}
+.nav-section{padding:.7rem 1.25rem .25rem;font-size:.72rem;font-weight:700;color:var(--muted);opacity:.75;margin-top:.55rem}
+.nav-link{display:flex;align-items:center;gap:.55rem;margin:1px .65rem;padding:.48rem .7rem;font-size:.84rem;color:var(--sidebar-text);text-decoration:none;border-radius:8px;line-height:1.35;transition:background .15s,color .15s}
+.nav-link:hover{background:var(--accent-soft);color:var(--ink)}
+.nav-link.active{color:var(--ink);background:linear-gradient(90deg,rgba(255,106,61,.16),rgba(255,106,61,.05));box-shadow:inset 2px 0 0 var(--accent)}
+.nav-dot{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;flex-shrink:0;opacity:.55}
+.nav-dot.visited{background:var(--accent);border-color:var(--accent);opacity:1}
+.nav-badge{margin-left:auto;font-size:.62rem;padding:1px 6px;border-radius:4px;font-weight:700}
+.b-bh{background:rgba(61,214,140,.16);color:var(--behavioral)}
+.b-st{background:rgba(108,182,255,.16);color:var(--info)}
+.b-ex{background:rgba(245,193,90,.16);color:var(--accent-2)}
+.b-qz{background:rgba(255,106,61,.16);color:var(--accent)}
+#menu{display:none;position:fixed;top:12px;left:12px;z-index:120;font:700 .9rem var(--main);padding:.6rem 1rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:44px;cursor:pointer;box-shadow:var(--shadow)}
+
+/* Main */
+#main{margin-left:var(--sidebar-w);position:relative;z-index:1;padding-bottom:5rem}
+.wrap{max-width:980px;padding:0 3rem}
+.hero{min-height:min(92vh,860px);display:flex;flex-direction:column;justify-content:center;padding:3rem 3rem 3.5rem;max-width:980px}
+.hero-kicker{font-size:.85rem;font-weight:700;color:var(--accent);margin-bottom:.85rem}
+.hero-chip{display:inline-flex;align-self:flex-start;margin-bottom:1rem;font:.74rem var(--mono);color:var(--body);padding:.42rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--accent-soft)}
+.hero-brand{font-family:var(--display);font-size:clamp(2.4rem,6.4vw,5.2rem);font-weight:800;letter-spacing:-.045em;line-height:.92;color:var(--strong);margin-bottom:1.2rem}
+.hero-brand span{background:linear-gradient(105deg,var(--strong) 15%,#ffb195 55%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-lead{font-size:clamp(1.02rem,1.5vw,1.18rem);color:var(--body);max-width:34rem;margin-bottom:1.9rem;line-height:1.6}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.85rem}
+.btn{font:700 .92rem var(--main);padding:.82rem 1.35rem;border-radius:999px;border:1px solid transparent;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;transition:transform .25s var(--ease),background .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--accent);color:#1a0b06}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+.btn-ghost:hover{border-color:var(--accent);background:var(--accent-soft)}
+.hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-top:3rem;max-width:720px}
+.hero-stats div{border-top:1px solid var(--line-strong);padding-top:.7rem}
+.hero-stats b{display:block;font-family:var(--display);font-size:1.6rem;color:var(--strong);line-height:1.1}
+.hero-stats span{font-size:.82rem;color:var(--muted)}
+@keyframes heroIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero>*{animation:heroIn .7s var(--ease) both}.hero>*:nth-child(2){animation-delay:.06s}.hero>*:nth-child(3){animation-delay:.12s}.hero>*:nth-child(4){animation-delay:.22s}.hero>*:nth-child(5){animation-delay:.32s}
+
+.guide-section,.pattern-section{margin-bottom:3.5rem;scroll-margin-top:24px}
+.section-eyebrow{font-size:.8rem;font-weight:700;color:var(--accent);margin-bottom:.4rem}
+.section-title{font-family:var(--display);font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:700;letter-spacing:-.03em;line-height:1.08;color:var(--strong);margin-bottom:.35rem}
+.section-rule{height:2px;width:64px;background:linear-gradient(90deg,var(--accent),transparent);margin:.8rem 0 1.4rem;border-radius:2px}
+.guide-section p,.pattern-body p{color:var(--body);margin-bottom:.9rem;max-width:70ch}
+.guide-section h3{font-family:var(--display);font-size:1.25rem;color:var(--strong);margin:1.8rem 0 .6rem;letter-spacing:-.01em}
+.guide-section ul{margin:0 0 1rem 1.2rem;color:var(--body)}
+.guide-section li{margin-bottom:.35rem}
+strong{color:var(--strong)}
+
+.card,.pattern-section,.anim-widget,.quiz-card,.remote-lab{background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card{padding:1.3rem 1.4rem;margin:1rem 0}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+
+/* Pattern section */
+.pattern-section{padding:0;overflow:hidden}
+.pattern-header{display:flex;gap:1.2rem;align-items:flex-start;padding:1.8rem 1.8rem 1.4rem;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(61,214,140,.06),transparent)}
+.pattern-icon{width:58px;height:58px;flex-shrink:0;border-radius:14px;display:grid;place-items:center;font:800 1.3rem var(--display);background:rgba(61,214,140,.14);color:var(--behavioral);border:1px solid rgba(61,214,140,.35)}
+.pattern-number{font-size:.8rem;font-weight:600;color:var(--muted)}
+.pattern-name{font-family:var(--display);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;letter-spacing:-.03em;color:var(--strong);line-height:1.1}
+.pattern-tagline{color:var(--body);margin-top:.3rem}
+.chip{display:inline-block;font-size:.74rem;font-weight:700;padding:.18rem .6rem;border-radius:999px;margin-right:.35rem}
+.badge-int{background:rgba(245,193,90,.14);color:var(--accent-2)}
+.badge-bh{background:rgba(61,214,140,.14);color:var(--behavioral)}
+.badge-ch{background:var(--accent-soft);color:var(--accent)}
+.pattern-body{padding:1.6rem 1.8rem .6rem}
+.pattern-step{margin-bottom:2rem}
+.step-label{display:flex;align-items:center;gap:.75rem;font-family:var(--display);font-size:1.12rem;font-weight:700;color:var(--strong);margin-bottom:.8rem}
+.step-label::after{content:'';flex:1;height:1px;background:var(--line)}
+
+.analogy{background:linear-gradient(135deg,rgba(245,193,90,.09),rgba(255,106,61,.05));border:1px solid rgba(245,193,90,.22);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:1rem;color:var(--body);font-style:italic}
+.analogy strong{font-style:normal;color:var(--analogy-strong)}
+.definition{font-family:var(--display);font-size:clamp(1.15rem,2vw,1.4rem);line-height:1.4;color:var(--strong);border-left:3px solid var(--accent);padding:.4rem 0 .4rem 1.1rem;margin:1rem 0 1.2rem;max-width:44rem}
+.callout{padding:1rem 1.2rem;border-radius:var(--radius-sm);margin:1rem 0;font-size:.93rem;max-width:72ch}
+.callout.info{background:rgba(108,182,255,.1);border-left:3px solid var(--info);color:var(--body)}
+.callout.warning{background:rgba(245,193,90,.1);border-left:3px solid var(--warning);color:var(--body)}
+.callout.danger{background:rgba(255,93,106,.09);border-left:3px solid var(--danger);color:var(--body)}
+.callout.success{background:rgba(61,214,140,.09);border-left:3px solid var(--success);color:var(--body)}
+.callout b{color:var(--strong)}
+
+.uml-diagram{font-family:var(--mono);font-size:.8rem;line-height:1.45;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-cls)}
+
+/* Code */
+.code-wrap{position:relative;margin:.6rem 0 1rem}
+.code-lang-bar{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.55rem}
+.cl-label{font-size:.78rem;color:var(--muted);margin-right:.3rem}
+.lang-tab{font:600 .8rem var(--main);padding:.4rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:36px}
+.lang-tab:hover{border-color:var(--accent)}
+.lang-tab.active{background:var(--accent);border-color:var(--accent);color:#1a0b06}
+.code-block{font-family:var(--mono);font-size:.82rem;line-height:1.6;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-var);tab-size:4}
+.code-block .kw{color:var(--k-kw)}.code-block .cls{color:var(--k-cls)}.code-block .fn{color:var(--k-fn)}
+.code-block .str{color:var(--k-str)}.code-block .cm{color:var(--k-cm);font-style:italic}.code-block .num{color:var(--k-num)}
+.code-title{font:600 .78rem var(--mono);color:var(--muted);margin-bottom:.35rem}
+.copy-btn{position:absolute;top:.5rem;right:.5rem;font:600 .74rem var(--main);padding:.3rem .7rem;border-radius:7px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--body);cursor:pointer;opacity:.85}
+.copy-btn:hover{color:var(--accent);border-color:var(--accent)}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.compare h4{font-size:.88rem;margin-bottom:.4rem}
+.bad h4{color:var(--danger)}.good h4{color:var(--success)}
+
+/* Tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:.75rem 0}
+th{padding:.6rem 1rem;text-align:left;font-weight:700;font-size:.8rem;border-bottom:2px solid var(--line-strong);color:var(--muted)}
+td{padding:.7rem 1rem;border-bottom:1px solid var(--line);vertical-align:top;color:var(--body)}
+tr:last-child td{border-bottom:none}
+.col-benefit{color:var(--success)!important}.col-cost{color:var(--warning)!important}.col-hurt{color:var(--danger)!important}
+td code{white-space:nowrap}
+.checklist{list-style:none;margin:0!important}
+.checklist li{position:relative;padding-left:1.7rem;margin-bottom:.55rem;color:var(--body)}
+.checklist li::before{content:'✓';position:absolute;left:0;top:0;color:var(--success);font-weight:700}
+
+/* Industry */
+.industry-box{border:1px solid rgba(108,182,255,.25);background:rgba(108,182,255,.06);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:.8rem}
+.industry-box .co{font-weight:700;color:var(--info);margin-bottom:.35rem}
+.industry-box p{margin:0}
+
+/* Flow rows */
+.flow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:stretch;margin:1rem 0}
+.flow-step{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem .95rem;position:relative}
+.flow-step .n{font:700 .8rem var(--mono);color:var(--accent)}
+.flow-step b{display:block;color:var(--strong);font-size:.95rem;line-height:1.3;margin:.15rem 0 .3rem}
+.flow-step span{font-size:.84rem;color:var(--body);line-height:1.45;display:block}
+.flow-step .role{margin-top:.5rem;font:600 .74rem var(--mono);color:var(--behavioral)}
+
+/* Vendor classes */
+.vendors{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;margin:1rem 0}
+.vendor{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:.65rem .75rem;font:.76rem/1.5 var(--mono);color:var(--body)}
+.vendor b{display:block;color:var(--k-cls);font-size:.84rem;border-bottom:1px solid var(--line);padding-bottom:.3rem;margin-bottom:.3rem}
+
+/* Animation */
+.anim-widget{padding:1.2rem 1.2rem .4rem;margin:.75rem 0;background:var(--panel)}
+.anim-mode-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem}
+.anim-mode-label{font-size:.8rem;color:var(--muted)}
+.anim-mode-select{font:600 1rem var(--main);padding:.45rem .7rem;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:40px}
+.anim-svg{width:100%;height:auto;display:block;user-select:none}
+.anim-box{fill:var(--panel-solid);stroke:var(--line-strong);stroke-width:1.5;transition:stroke .25s,fill .25s,opacity .25s}
+.anim-box.active{stroke:var(--accent);stroke-width:2.5;filter:drop-shadow(0 0 8px rgba(255,106,61,.45))}
+.anim-box.made{fill:rgba(61,214,140,.12);stroke:var(--success)}
+.anim-label{font:700 13px var(--main);fill:var(--ink)}
+.anim-sub{font:11px var(--main);fill:var(--muted)}
+.anim-role{font:600 10.5px var(--mono);fill:var(--behavioral)}
+.anim-edge{stroke:var(--line-strong);stroke-width:2;fill:none;stroke-linecap:round;transition:stroke .25s}
+.anim-edge.flash{stroke:var(--accent);stroke-width:2.8}
+.anim-packet{opacity:0;transition:opacity .2s}
+.anim-packet circle{fill:var(--accent)}
+.anim-packet text{font:700 11px var(--mono);fill:var(--accent-2)}
+.anim-teach{border-top:1px solid var(--line);padding:.85rem 0 .4rem;margin-top:.4rem;min-height:120px}
+.anim-teach-meta{display:flex;gap:.6rem;align-items:center;font-size:.76rem}
+.anim-phase{font-weight:700;padding:.12rem .55rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.anim-step-num{color:var(--muted)}
+.anim-teach-title{font-family:var(--display);font-weight:700;color:var(--strong);font-size:1.05rem;margin:.35rem 0 .15rem}
+.anim-caption{color:var(--body);font-size:.93rem}
+.anim-code-hint{font:.8rem var(--mono);color:var(--k-fn);margin-top:.35rem;min-height:1.2em}
+.anim-controls{display:flex;align-items:center;gap:.6rem;padding:.4rem 0 .9rem;flex-wrap:wrap}
+.anim-controls button{font:700 .85rem var(--main);padding:.55rem 1rem;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#1a0b06;cursor:pointer;min-height:40px}
+.anim-controls button.secondary{background:transparent;color:var(--accent)}
+.anim-step-dots{display:flex;gap:5px;margin-left:.25rem}
+.anim-step-dots span{width:7px;height:7px;border-radius:50%;background:var(--line-strong)}
+.anim-step-dots span.on{background:var(--accent)}
+
+/* Remote lab */
+.remote-lab{display:grid;grid-template-columns:280px minmax(0,1fr);gap:1.4rem;padding:1.3rem;margin:1rem 0}
+.remote{background:linear-gradient(180deg,#1c212d,#10131a);border:1px solid rgba(255,255,255,.1);border-radius:28px;padding:1.1rem .9rem 1.2rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 40px rgba(0,0,0,.4);color:#e8ebf2}
+.remote-top{display:flex;justify-content:space-between;align-items:center;font:600 .7rem var(--mono);color:#8b93a5;margin:0 .3rem .8rem}
+.remote-led{width:9px;height:9px;border-radius:50%;background:#2a2f3a;transition:background .1s,box-shadow .1s}
+.remote-led.on{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.slot{display:grid;grid-template-columns:22px minmax(0,1fr) 48px 48px;gap:.4rem;align-items:center;padding:.28rem .25rem;border-bottom:1px dashed rgba(255,255,255,.07)}
+.slot .num{font:700 .72rem var(--mono);color:#6b7385}
+.slot .lbl{font-size:.74rem;line-height:1.2;color:#c9cfdb;overflow:hidden;text-overflow:ellipsis}
+.slot .lbl.empty{color:#5d6475;font-style:italic}
+.rbtn{height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.12);font:700 .72rem var(--main);cursor:pointer;color:#fff;transition:transform .08s}
+.rbtn:active{transform:scale(.94)}
+.rbtn.on{background:#1f6b48}.rbtn.off{background:#7a2a30}
+.rbtn.undo{width:100%;margin-top:.9rem;background:#3a2a10;color:var(--accent-2);border-color:rgba(245,193,90,.35);font-size:.85rem}
+.undo-readout{font:.7rem var(--mono);color:#8b93a5;text-align:center;margin-top:.45rem}
+.house{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;align-content:start}
+.device{border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem;background:var(--panel);transition:border-color .3s,background .3s,box-shadow .3s}
+.device.live{border-color:rgba(61,214,140,.45);background:rgba(61,214,140,.07)}
+.device.flash{box-shadow:0 0 0 2px var(--accent)}
+.device .dn{font-weight:700;color:var(--strong);font-size:.9rem;line-height:1.25}
+.device .dc{font:.72rem var(--mono);color:var(--muted)}
+.device .ds{font-size:.85rem;color:var(--body);margin-top:.3rem;display:flex;align-items:center;gap:.4rem}
+.device .ds i{width:9px;height:9px;border-radius:50%;background:var(--line-strong);flex-shrink:0}
+.device.live .ds i{background:var(--success);box-shadow:0 0 8px var(--success)}
+.console{margin-top:.9rem;background:#07090e;color:#b9f5d0;font:.78rem/1.55 var(--mono);border-radius:10px;border:1px solid rgba(255,255,255,.08);padding:.7rem .9rem;height:170px;overflow-y:auto}
+.console .u{color:#f5c15a}.console .m{color:#7dd3fc}
+.lab-tools{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.lab-tools button{font:600 .8rem var(--main);padding:.45rem .85rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:40px}
+.lab-tools button:hover{border-color:var(--accent);color:var(--accent)}
+.lab-note{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+
+/* Queue */
+.queue{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1rem}
+.job{font:600 .76rem var(--mono);padding:.4rem .65rem;border-radius:8px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(255,106,61,.3)}
+.arrow{color:var(--muted);font-weight:700}
+.thread{font:600 .76rem var(--mono);padding:.4rem .65rem;border-radius:8px;background:rgba(61,214,140,.1);color:var(--behavioral);border:1px solid rgba(61,214,140,.3)}
+
+/* Quiz */
+.quiz-card{padding:1.35rem;margin-top:1rem;background:var(--panel)}
+.quiz-q{font-weight:600;font-size:1rem;color:var(--strong);margin-bottom:1rem}
+.quiz-options{display:flex;flex-direction:column;gap:.5rem}
+.quiz-option{text-align:left;font:500 .92rem var(--main);padding:.7rem 1rem;border-radius:var(--radius-sm);border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:44px;transition:border-color .15s,background .15s}
+.quiz-option:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft);color:var(--strong)}
+.quiz-option.correct{background:rgba(61,214,140,.12);border-color:var(--success);color:var(--success)}
+.quiz-option.wrong{background:rgba(255,93,106,.1);border-color:var(--danger);color:var(--danger)}
+.quiz-option:disabled{cursor:default}
+.quiz-explanation{margin-top:.75rem;padding:.75rem 1rem;background:var(--accent-soft);border-radius:var(--radius-sm);font-size:.88rem;color:var(--body);display:none}
+.quiz-score{font-family:var(--display);font-size:1.3rem;color:var(--strong);margin-top:1rem}
+
+.bullets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;list-style:none;margin:1rem 0!important}
+.bullets li{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem 1rem;font-size:.92rem;color:var(--body);margin:0}
+.toolbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.toolbox .card{margin:0}
+.toolbox h4{font-family:var(--display);color:var(--strong);margin-bottom:.4rem}
+.toolbox ul{margin:0 0 0 1.1rem;font-size:.9rem}
+footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padding-top:1.2rem;margin-top:3rem}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:1100px){.remote-lab{grid-template-columns:minmax(0,1fr)}.remote{max-width:360px;width:100%;margin:0 auto}}
+@media (max-width:900px){
+  #sidebar{transform:translateX(-100%);box-shadow:var(--shadow)}
+  body.nav-open #sidebar{transform:none}
+  #menu{display:block}
+  #main{margin-left:0}
+  .wrap{padding:0 1.1rem}
+  .hero{padding:5rem 1.1rem 2.5rem;min-height:auto}
+  .pattern-header,.pattern-body{padding-left:1.1rem;padding-right:1.1rem}
+  .grid-2,.grid-3,.compare,.bullets,.toolbox{grid-template-columns:minmax(0,1fr)}
+  .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--muted)}.stack td:empty{display:none}.pattern-header{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+.qa{display:grid;gap:.5rem;margin:1rem 0}
+.qa-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.8rem;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.75rem 1rem;font-size:.92rem}
+.qa-row .q{color:var(--strong);font-weight:600}
+.qa-row .a{color:var(--body)}
+.qa-row code{white-space:nowrap}
+.examples{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+.examples span{font-size:.85rem;font-weight:600;padding:.4rem .8rem;border-radius:999px;background:rgba(61,214,140,.1);color:var(--behavioral);border:1px solid rgba(61,214,140,.28)}
+.interview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.interview .card p{margin:0!important;font-size:.92rem}
+.interview .who{font-family:var(--display);font-weight:700;color:var(--strong);margin-bottom:.35rem;font-size:.95rem}
+/* Thread lab */
+.tlab{background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.3rem;margin:1rem 0}
+.tlab-top{display:flex;flex-wrap:wrap;gap:.8rem;align-items:end;margin-bottom:1rem}
+.tlab-top .field{margin:0;flex:1 1 260px}
+.field{display:grid;gap:.25rem}
+.field label{font-size:.8rem;font-weight:600;color:var(--muted)}
+.field select{font:500 1rem var(--main);padding:.55rem .7rem;border-radius:9px;border:1px solid var(--line-strong);background:var(--panel);color:var(--ink);min-height:44px}
+.ctrl-row{display:flex;flex-wrap:wrap;gap:.5rem}
+.ctrl-row button{font:700 .84rem var(--main);padding:.55rem .95rem;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#1a0b06;cursor:pointer;min-height:44px}
+.ctrl-row button.secondary{background:transparent;color:var(--accent)}
+.ctrl-row button:disabled{opacity:.45;cursor:default}
+.threads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.thread-card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:.8rem}
+.thread-card.blocked{border-color:var(--warning)}
+.thread-card.done{border-color:rgba(61,214,140,.45)}
+.th-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.5rem}
+.th-name{font-family:var(--display);font-weight:700;color:var(--strong)}
+.th-status{font:600 .72rem var(--mono);padding:.15rem .5rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.thread-card.blocked .th-status{background:rgba(245,193,90,.15);color:var(--warning)}
+.thread-card.done .th-status{background:rgba(61,214,140,.14);color:var(--behavioral)}
+.lines{font:.76rem/1.55 var(--mono);background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:.5rem 0;overflow-x:auto}
+.ln{padding:0 .7rem;white-space:pre;color:var(--muted);border-left:3px solid transparent}
+.ln.cur{background:var(--accent-soft);color:var(--strong);border-left-color:var(--accent)}
+.ln.ran{color:var(--body)}
+.th-holds{font-size:.82rem;color:var(--body);margin:.5rem 0}
+.th-holds b{font-family:var(--mono)}
+.thread-card .ctrl-row button{width:100%}
+.shared{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin:1rem 0}
+.stat{border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem;background:var(--panel)}
+.stat .k{font-size:.76rem;color:var(--muted);font-weight:600}
+.stat .v{font:700 1.15rem var(--mono);color:var(--strong);margin-top:.15rem;overflow-wrap:anywhere}
+.stat.bad{border-color:var(--danger);background:rgba(255,93,106,.08)}
+.stat.bad .v{color:var(--danger)}
+.stat.good .v{color:var(--behavioral)}
+.boilers{display:flex;flex-wrap:wrap;gap:.7rem;align-items:flex-end}
+.vat{width:120px;text-align:center;font-size:.76rem;color:var(--muted)}
+.vat-body{position:relative;height:110px;border:2px solid var(--line-strong);border-top:0;border-radius:0 0 18px 18px;overflow:hidden;background:var(--code-bg);margin-bottom:.35rem}
+.vat-fill{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,#8a4b2a,#5a2e17);transition:height .5s var(--ease)}
+.vat-fill.full{height:78%}
+.vat-fill.boil{animation:boil .6s ease-in-out infinite alternate}
+@keyframes boil{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+.vat-body.spill{border-color:var(--danger);box-shadow:0 0 0 3px rgba(255,93,106,.3)}
+.vat-body.spill .vat-fill{height:100%;background:linear-gradient(180deg,#b04a2a,#5a2e17)}
+.vat b{display:block;color:var(--strong);font-size:.82rem}
+.objs{display:flex;flex-wrap:wrap;gap:.5rem;flex:1}
+.obj{font:.76rem/1.5 var(--mono);border:1px solid var(--line);border-radius:10px;padding:.5rem .7rem;background:var(--panel);color:var(--body)}
+.obj b{color:var(--k-cls);font-weight:600}
+.obj.ghost{opacity:.55;border-style:dashed}
+.verdict{margin-top:.8rem;padding:.75rem 1rem;border-radius:10px;font-size:.92rem;display:none}
+.verdict.show{display:block}
+.verdict.bad{background:rgba(255,93,106,.1);border-left:3px solid var(--danger);color:var(--body)}
+.verdict.good{background:rgba(61,214,140,.1);border-left:3px solid var(--success);color:var(--body)}
+.verdict b{color:var(--strong)}
+@media (max-width:900px){.threads,.interview,.qa-row{grid-template-columns:minmax(0,1fr)}.shared{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div id="space"></div>
+<button id="menu" aria-controls="sidebar" aria-expanded="false">☰ Sections</button>
+
+<aside id="sidebar">
+  <div class="sb-head">
+    <div class="sb-kicker">Head First Design Patterns</div>
+    <div class="sb-title">Chapter 5 · Singleton</div>
+    <div class="sb-sub">One-of-a-kind objects · one lesson, one page</div>
+    <div class="sb-tools">
+      <button class="theme-btn" data-t="dark" aria-pressed="false">Dark</button>
+      <button class="theme-btn" data-t="light" aria-pressed="false">Light</button>
+    </div>
+  </div>
+  <div class="progress">
+    <div class="progress-label"><span>Progress</span><span id="prog-txt">0%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+  </div>
+  <nav id="nav"></nav>
+</aside>
+
+<main id="main">
+  <header class="hero" id="top">
+    <div class="hero-kicker">Head First Design Patterns · Chapter 5</div>
+    <div class="hero-chip">private Singleton() · static getInstance() · volatile</div>
+    <h1 class="hero-brand">One of a <span>Kind Objects</span></h1>
+    <p class="hero-lead">The Singleton has the simplest class diagram of any pattern: one class. Getting it right is harder. This chapter builds the classic Singleton, breaks it with two threads and a chocolate boiler, then fixes it four ways.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#s1">Start learning</a>
+      <a class="btn btn-ghost" href="#s6">Try the thread race lab</a>
+    </div>
+    <div class="hero-stats">
+      <div><b>1</b><span>class in the whole class diagram</span></div>
+      <div><b>1</b><span>instance, ever, with a global access point</span></div>
+      <div><b>2</b><span>threads it takes to break the naive version</span></div>
+      <div><b>4</b><span>fixes: synchronized, eager, double-checked, enum</span></div>
+    </div>
+  </header>
+
+  <div class="wrap">
+
+  <!-- S1 -->
+  <section class="guide-section" id="s1">
+    <div class="section-eyebrow">Section 1 · Why only one?</div>
+    <h2 class="section-title">There are many objects we only need one of</h2>
+    <div class="section-rule"></div>
+    <p>The chapter opens with a Guru and a Developer. The Guru lists objects that should exist exactly once in an application:</p>
+    <div class="examples"><span>Thread pools</span><span>Caches</span><span>Dialog boxes</span><span>Preferences and registry settings</span><span>Logging</span><span>Device drivers for printers and graphics cards</span></div>
+    <p>Create more than one of these and you get incorrect program behavior, overuse of resources, or inconsistent results.</p>
+    <h3>"Can't I just use a global variable?"</h3>
+    <p>The Developer suggests a convention, or a static variable. The Guru's answer: the Singleton gives you a <strong>global point of access</strong> like a global variable, but without the downsides. A global variable's object may be created when the application starts. If the object is resource-intensive and the application never uses it, that's wasted. A Singleton can be created <strong>only when it's needed</strong>.</p>
+    <div class="callout info"><b>Simple to describe, hard to get right.</b> Ask yourself: how do you stop more than one object from being instantiated? Anyone can call <code>new</code> on a public class as many times as they like.</div>
+  </section>
+
+  <!-- S2 -->
+  <section class="guide-section" id="s2">
+    <div class="section-eyebrow">Section 2 · A small Socratic exercise</div>
+    <h2 class="section-title">How do you stop people calling new?</h2>
+    <div class="section-rule"></div>
+    <p>The book works it out as a question-and-answer session, in the style of <em>The Little Lisper</em>:</p>
+    <div class="qa" id="qa"></div>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">A private constructor is legal</div><div class="code-block" data-code="priv" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">…and a static method can call it</div><div class="code-block" data-code="privStatic" data-lang="java"></div></div>
+    </div>
+    <p>Put the two together, keep the one instance in a static variable, and you have the Singleton.</p>
+  </section>
+
+  <!-- S3 -->
+  <section class="guide-section" id="s3">
+    <div class="section-eyebrow">Section 3 · Dissecting the classic Singleton</div>
+    <h2 class="section-title">The classic implementation</h2>
+    <div class="section-rule"></div>
+    <div class="code-wrap"><button class="copy-btn" data-copy="classic">Copy</button><div class="code-block" data-code="classic" data-lang="java"></div></div>
+    <div class="flow">
+      <div class="flow-step"><span class="n">static</span><b>uniqueInstance</b><span>A class variable holds the one instance. It starts out <code>null</code>.</span></div>
+      <div class="flow-step"><span class="n">private</span><b>Singleton()</b><span>Only code inside <code>Singleton</code> can create one.</span></div>
+      <div class="flow-step"><span class="n">if null</span><b>Create on first call</b><span>If nobody has asked yet, make the instance now.</span><div class="role">lazy instantiation</div></div>
+      <div class="flow-step"><span class="n">return</span><b>Always the same one</b><span>Every later call skips the <code>new</code> and returns the existing object.</span></div>
+    </div>
+    <div class="callout success"><b>Lazy instantiation:</b> if no one ever calls <code>getInstance()</code>, the instance is never created. That's important for resource-intensive objects.</div>
+    <h3>Interview: confessions of a Singleton</h3>
+    <div class="interview">
+      <div class="card"><div class="who">HeadFirst</div><p>How do you know there is only one of you? Can't anyone with a <code>new</code> operator create a "new you"?</p></div>
+      <div class="card"><div class="who">Singleton</div><p>Nope, I'm truly unique. I have no public constructor. To get hold of me you don't instantiate me, you just ask for an instance with <code>getInstance()</code>. I may already be helping other objects when you ask.</p></div>
+      <div class="card"><div class="who">HeadFirst</div><p>Isn't that a waste? A whole class, and all we get is one object?</p></div>
+      <div class="card"><div class="who">Singleton</div><p>There is power in ONE. If an object holds registry settings, you don't want copies of it and its values running around. That would lead to chaos.</p></div>
+    </div>
+  </section>
+
+  <!-- PATTERN -->
+  <section class="pattern-section" id="p-singleton">
+    <div class="pattern-header">
+      <div class="pattern-icon" style="background:rgba(255,106,61,.14);color:var(--accent);border-color:rgba(255,106,61,.35)">Si</div>
+      <div>
+        <div class="pattern-number">Creational Pattern · Chapter 5</div>
+        <h2 class="pattern-name">Singleton Pattern</h2>
+        <div class="pattern-tagline">Let a class manage its one instance, and hand that same instance to everyone who asks.</div>
+        <div style="margin-top:.55rem">
+          <span class="chip" style="background:rgba(61,214,140,.14);color:var(--behavioral)">Beginner</span><span class="chip badge-ch">Creational</span>
+        </div>
+      </div>
+    </div>
+    <div class="pattern-body">
+      <div class="pattern-step">
+        <div class="step-label">① What Is It?</div>
+        <div class="analogy"><strong>The club's logbook at the front desk.</strong> Members don't bring their own logbook. They ask the desk for "the logbook". The first time anyone asks, the desk opens a new one. After that, every member gets the same book, so every entry ends up in one place.</div>
+        <div class="definition">The Singleton Pattern ensures a class has only one instance, and provides a global point of access to it.</div>
+        <p>The class manages its own single instance and stops any other class from creating one. To get the instance you go through the class itself. And because the instance can be created lazily, a resource-heavy object costs nothing until someone needs it.</p>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">② The Problem It Solves</div>
+        <p>Some objects must be unique: a registry, a connection pool, a device controller. With a public constructor, nothing stops two parts of the program from creating separate copies that disagree with each other. A global variable gives access, but not uniqueness, and it is usually created up front whether or not it's used.</p>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">③ The Solution</div>
+        <p>Make the constructor <code>private</code>. Keep the one instance in a <code>static</code> field. Give the class a <code>static getInstance()</code> method that creates the instance on first call and returns it every time. In multithreaded code, protect the creation step (see sections 5–7).</p>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">④ Structure</div>
+<div class="uml-diagram">+---------------------------------------------+
+|                 Singleton                   |
+|---------------------------------------------|
+| - static uniqueInstance : Singleton         |   the class variable holding
+| // other useful Singleton data...           |   our one and only instance
+|---------------------------------------------|
+| - Singleton()            {private}          |   nobody outside can call new
+| + static getInstance() : Singleton          |   class method: call it from anywhere
+| // other useful Singleton methods...        |   as Singleton.getInstance()
++---------------------------------------------+
+        ^                                |
+        |        returns uniqueInstance  |
+        +--------------------------------+</div>
+        <div class="scroll"><table class="stack" style="margin-top:1rem">
+          <thead><tr><th>Participant</th><th>Responsibility</th><th>In the book</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Singleton</strong></td><td>Declares a private constructor, holds the unique instance in a static field, and exposes <code>getInstance()</code></td><td><code>ChocolateBoiler</code></td></tr>
+            <tr><td><strong>uniqueInstance</strong></td><td>The one object, shared by everyone</td><td><code>private static ChocolateBoiler uniqueInstance</code></td></tr>
+            <tr><td><strong>Client</strong></td><td>Any code that needs the object; it asks the class instead of calling <code>new</code></td><td>The boiler controller threads</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">▶ See It In Action</div>
+        <div class="anim-widget" id="anim">
+          <div class="anim-mode-bar">
+            <label class="anim-mode-label" for="animMode">Animation</label>
+            <select class="anim-mode-select" id="animMode" aria-label="Choose animation type">
+              <option value="story">Real-life problem &amp; solution (the club logbook)</option>
+              <option value="structure">Structure walkthrough (the chocolate boiler)</option>
+            </select>
+          </div>
+          <svg class="anim-svg" id="animSvg" viewBox="0 0 720 175" role="img" aria-label="Two clients asking a Singleton class for its instance and both getting the same object"></svg>
+          <div class="anim-teach">
+            <div class="anim-teach-meta"><span class="anim-phase" id="animPhase">Ready</span><span class="anim-step-num" id="animNum"></span></div>
+            <div class="anim-teach-title" id="animTitle">See it in action</div>
+            <div class="anim-caption" id="animCap">Press Play. Watch the highlighted box, read the role labels, then the "In code" line.</div>
+            <div class="anim-code-hint" id="animCode"></div>
+          </div>
+          <div class="anim-controls">
+            <button id="animPlay">▶ Play animation</button>
+            <button class="secondary" id="animPause" style="display:none" aria-pressed="false">❚❚ Pause</button>
+            <button class="secondary" id="animReplay" style="display:none">↻ Replay</button>
+            <div class="anim-step-dots" id="animDots"></div>
+          </div>
+        </div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑤ Code</div>
+        <div class="code-lang-bar" id="langBar"><span class="cl-label">Language:</span></div>
+        <div class="code-wrap"><button class="copy-btn" data-copy="core">Copy</button><div class="code-block" id="coreCode"></div></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑥ Real Industry Example</div>
+        <div class="industry-box"><div class="co">java.lang.Runtime</div>
+          <p>Every Java application has exactly one <code>Runtime</code>, reached through <code>Runtime.getRuntime()</code>. The JDK creates it eagerly and the constructor is private, which is the book's option 2.</p></div>
+        <div class="industry-box"><div class="co">Loggers, configuration and connection pools</div>
+          <p>Logging frameworks hand out one logger per name from a shared registry. Apps keep one configuration object and one database connection pool. Spring beans are singletons by default, though there the container guarantees one per context instead of the class guarding itself.</p></div>
+        <div class="industry-box"><div class="co">Python modules</div>
+          <p>A Python module is imported once and cached in <code>sys.modules</code>, so module-level objects behave like singletons without any special code.</p></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑦ Trade-offs</div>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th class="col-benefit">✓ Benefit</th><th class="col-cost">⚠ Cost</th><th class="col-hurt">When it hurts</th></tr></thead>
+          <tbody>
+            <tr><td>Guarantees one instance of a resource that must be unique</td><td>Thread safety takes care: the naive version breaks under concurrency</td><td>Multithreaded code using the unsynchronized lazy version</td></tr>
+            <tr><td>Global access point without a global variable</td><td>Every user is tightly coupled to the concrete class</td><td>Unit tests that need to swap the instance for a fake</td></tr>
+            <tr><td>Lazy creation: no cost until first use</td><td>Arguably two responsibilities: its real job plus managing its instance</td><td>Overuse: many Singletons usually signal a design problem</td></tr>
+            <tr><td>Simple to add to an existing class</td><td>Hard to subclass: the constructor is private and the static field is shared</td><td>Multiple class loaders, reflection or serialization can create extra instances</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑧ When to Use It</div>
+        <ul class="checklist">
+          <li>There must be exactly one instance of a class, and clients need a well-known way to reach it</li>
+          <li>The object is expensive to create, so you want it created only if and when it's used</li>
+          <li>Several copies would conflict: registry settings, a device controller, a shared pool</li>
+          <li>You can live with the coupling, or you'll hide the Singleton behind an interface for testing</li>
+        </ul>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑨ Quick Quiz</div>
+        <div id="quickQuiz"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S4 -->
+  <section class="guide-section" id="s4" style="margin-top:3.5rem">
+    <div class="section-eyebrow">Section 4 · The Chocolate Factory</div>
+    <h2 class="section-title">Choc-O-Holic's chocolate boiler</h2>
+    <div class="section-rule"></div>
+    <p>Modern chocolate factories have computer-controlled boilers. This one takes in chocolate and milk, brings them to a boil, and passes them on to make chocolate bars. The controller code is careful: it won't drain 500 gallons of unboiled mixture, fill a boiler that's already full, or boil an empty one.</p>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">ChocolateBoiler.java (original)</div><div class="code-block" data-code="boiler" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">ChocolateBoiler.java (as a Singleton)</div><div class="code-block" data-code="boilerS" data-lang="java"></div></div>
+    </div>
+    <div class="callout warning"><b>What if two ChocolateBoiler instances get loose?</b> Each object keeps its own <code>empty</code> and <code>boiled</code> flags, but there is only one physical boiler. A second instance believes the boiler is empty and fills it while the first batch is boiling. Making the class a Singleton should prevent that…</div>
+  </section>
+
+  <!-- S5 -->
+  <section class="guide-section" id="s5">
+    <div class="section-eyebrow">Section 5 · Houston, we have a problem</div>
+    <h2 class="section-title">The Singleton that wasn't</h2>
+    <div class="section-rule"></div>
+    <p>Even with the classic Singleton, the boiler's <code>fill()</code> started filling while a batch was already boiling: 500 gallons of spilled milk and chocolate. The only change was an optimization: the controller now uses <strong>multiple threads</strong>.</p>
+    <p>The book asks you to "Be the JVM": two threads run the same code, and you find an ordering in which they end up with different boiler objects.</p>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">Each thread runs</div><div class="code-block" data-code="threadRun" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">…which calls</div><div class="code-block" data-code="lazyGet" data-lang="java"></div></div>
+    </div>
+    <h3>One interleaving that creates two boilers</h3>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Step</th><th>Thread one</th><th>Thread two</th><th>uniqueInstance</th></tr></thead>
+      <tbody id="jvmRows"></tbody>
+    </table></div>
+    <div class="callout danger"><b>Two different objects.</b> Both threads passed the <code>null</code> check before either assigned the field, so both called <code>new</code>. The second assignment overwrote the first, and thread one is left controlling a boiler object nobody else knows about.</div>
+  </section>
+
+  <!-- S6 LAB -->
+  <section class="guide-section" id="s6">
+    <div class="section-eyebrow">Section 6 · Play the JVM</div>
+    <h2 class="section-title">Thread race lab</h2>
+    <div class="section-rule"></div>
+    <p>Two threads share one physical boiler. Choose an implementation of <code>getInstance()</code>, then step each thread one line at a time, or run the book's interleaving. Watch how many <code>ChocolateBoiler</code> objects get created and what happens to the chocolate.</p>
+    <div class="tlab">
+      <div class="tlab-top">
+        <div class="field"><label for="implSel">getInstance() implementation</label><select id="implSel"></select></div>
+        <div class="ctrl-row">
+          <button id="runBook">▶ Run the book's interleaving</button>
+          <button class="secondary" id="runSeq">Run one thread, then the other</button>
+          <button class="secondary" id="resetLab">Reset</button>
+        </div>
+      </div>
+      <div class="threads" id="threads"></div>
+      <div class="shared" id="shared"></div>
+      <div class="boilers">
+        <div class="vat"><div class="vat-body" id="vat"><div class="vat-fill" id="vatFill"></div></div><b>Physical boiler</b><span id="vatTxt">empty</span></div>
+        <div class="objs" id="objs"></div>
+      </div>
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+      <div class="console" id="console" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- S7 -->
+  <section class="guide-section" id="s7">
+    <div class="section-eyebrow">Section 7 · Dealing with multithreading</div>
+    <h2 class="section-title">Four ways to fix it</h2>
+    <div class="section-rule"></div>
+    <h3>1. Synchronize getInstance()</h3>
+    <p>Adding <code>synchronized</code> forces every thread to wait its turn, so no two threads are ever inside the method at once. The catch: synchronization only matters the <strong>first</strong> time through. After the instance exists, every call still pays for the lock, and synchronizing a method can slow it by a factor of 100.</p>
+    <div class="code-wrap"><div class="code-block" data-code="syncGet" data-lang="java"></div></div>
+    <h3>2. Create the instance eagerly</h3>
+    <p>If the application always creates and uses the Singleton, or creation isn't expensive, create it in a static initializer. The JVM creates the instance when the class is loaded, before any thread can read <code>uniqueInstance</code>.</p>
+    <div class="code-wrap"><div class="code-block" data-code="eager" data-lang="java"></div></div>
+    <h3>3. Double-checked locking</h3>
+    <p>Check for an instance first, and only if there isn't one, enter a synchronized block and check again. You only synchronize the first time through. <code>volatile</code> makes sure all threads see <code>uniqueInstance</code> correctly while it is being initialized.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="dcl">Copy</button><div class="code-block" data-code="dcl" data-lang="java"></div></div>
+    <div class="callout warning"><b>Java 1.4 and earlier:</b> many JVMs implemented <code>volatile</code> in ways that broke double-checked locking. Use it only on Java 5 or later.</div>
+    <h3>4. Use an enum</h3>
+    <p>An enum solves the synchronization, class loading, reflection and serialization problems in one line. The book walks through the long way so you understand how a Singleton works, and so you can still answer "How do you implement a Singleton without an enum?" in an interview.</p>
+    <div class="code-wrap"><div class="code-block" data-code="enumS" data-lang="java"></div></div>
+    <h3>Back at the Chocolate Factory: which fix?</h3>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Approach</th><th>Thread safe</th><th>Lazy</th><th>Cost per call</th><th>Use it when</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Classic lazy</strong></td><td style="color:var(--danger)">No</td><td>Yes</td><td>None</td><td>Single-threaded code only</td></tr>
+        <tr><td><strong>synchronized getInstance()</strong></td><td style="color:var(--behavioral)">Yes</td><td>Yes</td><td>A lock on every call</td><td><code>getInstance()</code> isn't on a hot path; simplest correct choice</td></tr>
+        <tr><td><strong>Eager instance</strong></td><td style="color:var(--behavioral)">Yes</td><td>No</td><td>None</td><td>The boiler is always used, so creating it at load time costs nothing extra</td></tr>
+        <tr><td><strong>Double-checked locking</strong></td><td style="color:var(--behavioral)">Yes (Java 5+)</td><td>Yes</td><td>A lock only on first call</td><td>Performance matters and you need lazy creation</td></tr>
+        <tr><td><strong>enum</strong></td><td style="color:var(--behavioral)">Yes</td><td>At class load</td><td>None</td><td>The default in modern Java; also handles reflection and serialization</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:1rem">For the boiler, any thread-safe option works. Eager creation is a natural fit, since the factory always uses its boiler.</p>
+  </section>
+
+  <!-- S8 -->
+  <section class="guide-section" id="s8">
+    <div class="section-eyebrow">Section 8 · There are no dumb questions</div>
+    <h2 class="section-title">The fine print</h2>
+    <div class="section-rule"></div>
+    <div class="qa" id="faq"></div>
+  </section>
+
+  <!-- S9 -->
+  <section class="guide-section" id="s9">
+    <div class="section-eyebrow">Section 9 · Tools for your design toolbox</div>
+    <h2 class="section-title">Bullet points</h2>
+    <div class="section-rule"></div>
+    <ul class="bullets" id="bullets"></ul>
+    <h3>Your toolbox after Chapter 5</h3>
+    <div class="toolbox">
+      <div class="card"><h4>OO basics</h4><ul><li>Abstraction</li><li>Encapsulation</li><li>Polymorphism</li><li>Inheritance</li></ul></div>
+      <div class="card"><h4>OO principles</h4><ul><li>Encapsulate what varies</li><li>Favor composition over inheritance</li><li>Program to interfaces, not implementations</li><li>Strive for loosely coupled designs between objects that interact</li><li>Classes should be open for extension but closed for modification</li><li>Depend on abstractions. Do not depend on concrete classes.</li></ul></div>
+      <div class="card"><h4>OO patterns</h4><ul><li><b>Strategy</b> (ch. 1)</li><li><b>Observer</b> (ch. 2)</li><li><b>Decorator</b> (ch. 3)</li><li><b>Factory Method</b> and <b>Abstract Factory</b> (ch. 4)</li><li><b>Singleton</b>: ensures a class has only one instance and provides a global point of access to it</li></ul></div>
+    </div>
+  </section>
+
+  <!-- S10 -->
+  <section class="guide-section" id="s10">
+    <div class="section-eyebrow">Section 10 · Practice</div>
+    <h2 class="section-title">Chapter quiz</h2>
+    <div class="section-rule"></div>
+    <p>Eight questions covering the whole chapter. Your score updates as you answer.</p>
+    <div id="masterQuiz"></div>
+    <div class="quiz-score" id="score">Score: 0 / 8</div>
+    <footer>Study notes for Chapter 5 of <em>Head First Design Patterns</em>, 2nd edition, by Eric Freeman and Elisabeth Robson (O'Reilly, 2020). Java examples follow the book; the Python, C++ and JavaScript versions are translations.</footer>
+  </section>
+  </div>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'ch5';
+
+/* ---------- Theme ---------- */
+const root = document.documentElement;
+const setTheme = t => {
+  root.dataset.theme = t;
+  document.querySelectorAll('.theme-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+  try { localStorage.setItem(KEY + '-theme', t); } catch (e) {}
+};
+let saved = null; try { saved = localStorage.getItem(KEY + '-theme'); } catch (e) {}
+setTheme(saved || root.dataset.theme || 'dark');
+document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)));
+
+/* ---------- Nav ---------- */
+const NAV = [
+  ['Start', [['top','Overview','']]],
+  ['The story', [['s1','Why only one?','st'],['s2','The Socratic exercise','st'],['s3','The classic Singleton','st']]],
+  ['The pattern', [['p-singleton','Singleton Pattern','cr']]],
+  ['The chocolate factory', [['s4','The chocolate boiler','st'],['s5','Houston, a problem','st'],['s6','Thread race lab','ex'],['s7','Four ways to fix it','cr']]],
+  ['Fine print', [['s8','No dumb questions','st']]],
+  ['Wrap-up', [['s9','Bullet points & toolbox','st'],['s10','Chapter quiz','qz']]]
+];
+const tag = {st:['b-st','HF'],cr:['b-qz','CR'],ex:['b-ex','LAB'],qz:['b-qz','QZ']};
+$('#nav').innerHTML = NAV.map(([g, items]) => `<div class="nav-section">${g}</div>` + items.map(([id, t, k]) =>
+  `<a class="nav-link" href="#${id}" data-id="${id}"><span class="nav-dot"></span>${t}${k ? `<span class="nav-badge ${tag[k][0]}">${tag[k][1]}</span>` : ''}</a>`).join('')).join('');
+const ids = NAV.flatMap(g => g[1].map(i => i[0]));
+let visited = new Set();
+try { visited = new Set(JSON.parse(localStorage.getItem(KEY + '-visited') || '[]')); } catch (e) {}
+const paint = () => {
+  document.querySelectorAll('.nav-link').forEach(a => a.querySelector('.nav-dot').classList.toggle('visited', visited.has(a.dataset.id)));
+  const pct = Math.round(100 * ids.filter(i => visited.has(i)).length / ids.length);
+  $('#prog').style.width = pct + '%'; $('#prog-txt').textContent = pct + '%';
+};
+const navObs = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const id = e.target.id;
+    document.querySelectorAll('.nav-link').forEach(a => a.classList.toggle('active', a.dataset.id === id));
+    visited.add(id);
+    try { localStorage.setItem(KEY + '-visited', JSON.stringify([...visited])); } catch (err) {}
+    paint();
+  });
+}, {rootMargin: '-35% 0px -55% 0px'});
+ids.forEach(i => { const el = document.getElementById(i); if (el) navObs.observe(el); });
+paint();
+const menu = $('#menu');
+menu.addEventListener('click', () => { const o = document.body.classList.toggle('nav-open'); menu.setAttribute('aria-expanded', o); });
+$('#nav').addEventListener('click', e => { if (e.target.closest('a')) { document.body.classList.remove('nav-open'); menu.setAttribute('aria-expanded', false); } });
+
+/* ---------- Highlighter ---------- */
+const KW = {
+  java: 'public private protected abstract class interface implements extends void new return if else for int static final null this import throws try catch while synchronized volatile boolean true false enum',
+  pseudo: 'class private static return if else new synchronized',
+  python: 'from import class def return if else elif for in None self pass and not or with is cls True False super',
+  cpp: 'include class public private protected virtual void override return if else for int new const auto std using struct nullptr default delete static bool true false',
+  js: 'class constructor return if else for of new const let this extends null static export'
+};
+const kwSets = Object.fromEntries(Object.entries(KW).map(([k, v]) => [k, new Set(v.split(' '))]));
+const hl = (src, lang) => {
+  const kws = kwSets[lang] || kwSets.java;
+  const cm = lang === 'python' ? '#.*' : '\\/\\/.*';
+  const re = new RegExp(`(${cm})|("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')|(\\b\\d+\\b)|([A-Za-z_]\\w*)|([\\s\\S])`, 'g');
+  let out = '', m;
+  while ((m = re.exec(src))) {
+    if (m[1]) out += `<span class="cm">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="str">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="num">${m[3]}</span>`;
+    else if (m[4]) {
+      const w = m[4], next = src.slice(re.lastIndex).match(/^\s*\(/);
+      if (kws.has(w)) out += `<span class="kw">${w}</span>`;
+      else if (/^[A-Z]/.test(w)) out += `<span class="cls">${w}</span>`;
+      else if (next) out += `<span class="fn">${w}</span>`;
+      else out += w;
+    } else out += esc(m[5]);
+  }
+  return out;
+};
+
+/* ---------- Code samples ---------- */
+const CODE = {
+priv: `public class MyClass {
+    private MyClass() {}
+}
+// Legal, but who can call it?
+// Only code inside MyClass.`,
+privStatic: `public class MyClass {
+    private MyClass() {}
+
+    public static MyClass getInstance() {
+        return new MyClass();
+    }
+}
+// MyClass.getInstance();  // works!`,
+classic: `public class Singleton {
+    private static Singleton uniqueInstance;   // our one instance
+
+    // other useful instance variables here
+
+    private Singleton() {}                     // only Singleton can call this
+
+    public static Singleton getInstance() {
+        if (uniqueInstance == null) {
+            uniqueInstance = new Singleton();  // lazy instantiation
+        }
+        return uniqueInstance;
+    }
+
+    // other useful methods here
+}`,
+boiler: `public class ChocolateBoiler {
+    private boolean empty;
+    private boolean boiled;
+
+    public ChocolateBoiler() {
+        empty = true;        // starts out empty
+        boiled = false;
+    }
+
+    public void fill() {
+        if (isEmpty()) {
+            empty = false;
+            boiled = false;
+            // fill the boiler with a milk/chocolate mixture
+        }
+    }
+
+    public void drain() {
+        if (!isEmpty() && isBoiled()) {
+            // drain the boiled milk and chocolate
+            empty = true;
+        }
+    }
+
+    public void boil() {
+        if (!isEmpty() && !isBoiled()) {
+            // bring the contents to a boil
+            boiled = true;
+        }
+    }
+
+    public boolean isEmpty()  { return empty; }
+    public boolean isBoiled() { return boiled; }
+}`,
+boilerS: `public class ChocolateBoiler {
+    private boolean empty;
+    private boolean boiled;
+    private static ChocolateBoiler uniqueInstance;
+
+    private ChocolateBoiler() {
+        empty = true;
+        boiled = false;
+    }
+
+    public static ChocolateBoiler getInstance() {
+        if (uniqueInstance == null) {
+            uniqueInstance = new ChocolateBoiler();
+        }
+        return uniqueInstance;
+    }
+
+    public void fill() {
+        if (isEmpty()) {
+            empty = false;
+            boiled = false;
+            // fill the boiler with a milk/chocolate mixture
+        }
+    }
+    // rest of ChocolateBoiler code...
+}`,
+threadRun: `ChocolateBoiler boiler =
+    ChocolateBoiler.getInstance();
+boiler.fill();
+boiler.boil();
+boiler.drain();`,
+lazyGet: `public static ChocolateBoiler getInstance() {
+    if (uniqueInstance == null) {
+        uniqueInstance = new ChocolateBoiler();
+    }
+    return uniqueInstance;
+}`,
+syncGet: `public class Singleton {
+    private static Singleton uniqueInstance;
+
+    private Singleton() {}
+
+    public static synchronized Singleton getInstance() {
+        if (uniqueInstance == null) {
+            uniqueInstance = new Singleton();
+        }
+        return uniqueInstance;
+    }
+}`,
+eager: `public class Singleton {
+    // created when the class is loaded: guaranteed thread safe
+    private static Singleton uniqueInstance = new Singleton();
+
+    private Singleton() {}
+
+    public static Singleton getInstance() {
+        return uniqueInstance;   // already exists, just return it
+    }
+}`,
+dcl: `public class Singleton {
+    private volatile static Singleton uniqueInstance;
+
+    private Singleton() {}
+
+    public static Singleton getInstance() {
+        if (uniqueInstance == null) {                // check 1: no lock
+            synchronized (Singleton.class) {         // only the first time
+                if (uniqueInstance == null) {        // check 2: inside the lock
+                    uniqueInstance = new Singleton();
+                }
+            }
+        }
+        return uniqueInstance;
+    }
+}`,
+enumS: `public enum Singleton {
+    UNIQUE_INSTANCE;
+    // more useful fields here
+}
+
+public class SingletonClient {
+    public static void main(String[] args) {
+        Singleton singleton = Singleton.UNIQUE_INSTANCE;
+        // use the singleton here
+    }
+}`
+};
+
+const CORE = {
+pseudo: `class ChocolateBoiler {
+  private static uniqueInstance = null
+  private empty = true
+  private boiled = false
+
+  private constructor() { }            // no one else can call new
+
+  static getInstance() {
+    if (uniqueInstance == null) {      // check without the lock
+      synchronized (lock) {
+        if (uniqueInstance == null)    // check again inside the lock
+          uniqueInstance = new ChocolateBoiler()
+      }
+    }
+    return uniqueInstance
+  }
+
+  fill()  { if (empty) { empty = false; boiled = false } }
+  boil()  { if (!empty and !boiled) boiled = true }
+  drain() { if (!empty and boiled) empty = true }
+}
+
+// Client
+a = ChocolateBoiler.getInstance()
+b = ChocolateBoiler.getInstance()
+print a == b                            // true: one boiler`,
+java: `public class ChocolateBoiler {
+    private volatile static ChocolateBoiler uniqueInstance;
+    private boolean empty = true;
+    private boolean boiled = false;
+
+    private ChocolateBoiler() {}
+
+    public static ChocolateBoiler getInstance() {
+        if (uniqueInstance == null) {
+            synchronized (ChocolateBoiler.class) {
+                if (uniqueInstance == null) {
+                    uniqueInstance = new ChocolateBoiler();
+                }
+            }
+        }
+        return uniqueInstance;
+    }
+
+    public void fill() {
+        if (empty) { empty = false; boiled = false; }
+    }
+    public void boil() {
+        if (!empty && !boiled) { boiled = true; }
+    }
+    public void drain() {
+        if (!empty && boiled) { empty = true; }
+    }
+}
+
+public class BoilerController {
+    public static void main(String[] args) {
+        ChocolateBoiler a = ChocolateBoiler.getInstance();
+        ChocolateBoiler b = ChocolateBoiler.getInstance();
+        System.out.println(a == b);   // true
+    }
+}`,
+python: `import threading
+
+class ChocolateBoiler:
+    _instance = None
+    _lock = threading.Lock()
+
+    def __new__(cls):
+        if cls._instance is None:              # check without the lock
+            with cls._lock:
+                if cls._instance is None:      # check again inside it
+                    inst = super().__new__(cls)
+                    inst.empty = True
+                    inst.boiled = False
+                    cls._instance = inst
+        return cls._instance
+
+    @classmethod
+    def get_instance(cls):
+        return cls()
+
+    def fill(self):
+        if self.empty:
+            self.empty, self.boiled = False, False
+
+    def boil(self):
+        if not self.empty and not self.boiled:
+            self.boiled = True
+
+    def drain(self):
+        if not self.empty and self.boiled:
+            self.empty = True
+
+# Client
+a = ChocolateBoiler.get_instance()
+b = ChocolateBoiler.get_instance()
+print(a is b)   # True`,
+cpp: `#include <iostream>
+
+class ChocolateBoiler {
+    bool empty = true;
+    bool boiled = false;
+    ChocolateBoiler() = default;               // private constructor
+public:
+    ChocolateBoiler(const ChocolateBoiler&) = delete;
+    ChocolateBoiler& operator=(const ChocolateBoiler&) = delete;
+
+    static ChocolateBoiler& getInstance() {
+        static ChocolateBoiler instance;       // created once, thread safe since C++11
+        return instance;
+    }
+
+    void fill()  { if (empty) { empty = false; boiled = false; } }
+    void boil()  { if (!empty && !boiled) boiled = true; }
+    void drain() { if (!empty && boiled) empty = true; }
+};
+
+int main() {
+    ChocolateBoiler& a = ChocolateBoiler::getInstance();
+    ChocolateBoiler& b = ChocolateBoiler::getInstance();
+    std::cout << std::boolalpha << (&a == &b) << "\\n";   // true
+}`,
+js: `// JavaScript runs your code on one thread, so lazy creation is safe
+class ChocolateBoiler {
+  static #instance = null;
+  #empty = true;
+  #boiled = false;
+
+  constructor() {
+    if (ChocolateBoiler.#instance) {
+      throw new Error("Use ChocolateBoiler.getInstance()");
+    }
+  }
+
+  static getInstance() {
+    if (!ChocolateBoiler.#instance) {
+      ChocolateBoiler.#instance = new ChocolateBoiler();
+    }
+    return ChocolateBoiler.#instance;
+  }
+
+  fill()  { if (this.#empty) { this.#empty = false; this.#boiled = false; } }
+  boil()  { if (!this.#empty && !this.#boiled) this.#boiled = true; }
+  drain() { if (!this.#empty && this.#boiled) this.#empty = true; }
+}
+
+// Client
+const a = ChocolateBoiler.getInstance();
+const b = ChocolateBoiler.getInstance();
+console.log(a === b);   // true`
+};
+
+document.querySelectorAll('.code-block[data-code]').forEach(el => { el.innerHTML = hl(CODE[el.dataset.code], el.dataset.lang); });
+
+const LANGS = [['pseudo','Pseudocode'],['java','Java'],['python','Python'],['cpp','C++'],['js','JavaScript']];
+let curLang = 'java';
+try { curLang = localStorage.getItem('ch6-lang') || 'java'; } catch (e) {}
+const langBar = $('#langBar');
+langBar.insertAdjacentHTML('beforeend', LANGS.map(([k, n]) => `<button class="lang-tab" data-lang="${k}">${n}</button>`).join(''));
+const showLang = k => {
+  curLang = k;
+  $('#coreCode').innerHTML = hl(CORE[k], k);
+  langBar.querySelectorAll('.lang-tab').forEach(b => b.classList.toggle('active', b.dataset.lang === k));
+  try { localStorage.setItem('ch6-lang', k); } catch (e) {}
+};
+langBar.addEventListener('click', e => { const b = e.target.closest('.lang-tab'); if (b) showLang(b.dataset.lang); });
+showLang(CORE[curLang] ? curLang : 'java');
+
+document.querySelectorAll('.copy-btn').forEach(b => b.addEventListener('click', async () => {
+  const k = b.dataset.copy;
+  const txt = k === 'core' ? CORE[curLang] : CODE[k];
+  try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; }
+  catch (e) { b.textContent = 'Copy blocked'; }
+  setTimeout(() => b.textContent = 'Copy', 1400);
+}));
+
+/* ---------- Static content ---------- */
+const QA = [
+  ['How would you create a single object?', '<code>new MyObject();</code>'],
+  ['What if another object wanted to create a MyObject? Could it call new again?', 'Yes, of course.'],
+  ['So as long as we have a class, can we always instantiate it one or more times?', 'Yes, if it\'s a public class. If not, classes in the same package can still create it more than once.'],
+  ['Did you know a class can have a private constructor?', 'I guess it\'s legal. It means no other class can instantiate it.'],
+  ['Is there ANY object that could use the private constructor?', 'Only code in MyClass. But that\'s chicken-and-egg: I need an instance to call it, and I can\'t get one.'],
+  ['What about a static method inside MyClass that calls the constructor?', 'It\'s a class method, so you call it with the class name: <code>MyClass.getInstance()</code>. Now I can create one!'],
+  ['Can you finish the code so that only ONE instance is ever created?', 'Yes: keep it in a static variable and only call <code>new</code> if it\'s still <code>null</code>.']
+];
+$('#qa').innerHTML = QA.map(([q, a]) => `<div class="qa-row"><div class="q">${q}</div><div class="a">${a}</div></div>`).join('');
+
+const JVM = [
+  ['1','ChocolateBoiler.getInstance()','','null'],
+  ['2','','ChocolateBoiler.getInstance()','null'],
+  ['3','if (uniqueInstance == null) → true','','null'],
+  ['4','','if (uniqueInstance == null) → true','null'],
+  ['5','uniqueInstance = new ChocolateBoiler();','','<object1>'],
+  ['6','return uniqueInstance;  → object1','','<object1>'],
+  ['7','','uniqueInstance = new ChocolateBoiler();','<object2>'],
+  ['8','','return uniqueInstance;  → object2','<object2>']
+];
+$('#jvmRows').innerHTML = JVM.map(r => `<tr>${r.map((c, i) => `<td>${i === 0 ? `<strong>${c}</strong>` : c ? `<code>${esc(c)}</code>` : ''}</td>`).join('')}</tr>`).join('');
+
+const FAQ = [
+  ['For such a simple pattern, Singleton sure seems to have some problems.', 'We warned you up front. Implementing it correctly can be tricky, but you now know the techniques. Use Singletons wherever you need to control the number of instances.'],
+  ['Can\'t I just make a class where every method and variable is static?', 'Yes, if the class is self-contained and needs no complex initialization. But Java\'s static initialization order can get messy across classes and cause subtle bugs. Unless there\'s a compelling need, stay in the object world.'],
+  ['What about class loaders? Could two of them each get an instance?', 'Yes. Each class loader defines a namespace, so the same class loaded twice gives two Singletons. Specify the class loader yourself if you use several.'],
+  ['And reflection, and serialization/deserialization?', 'Both can also create extra instances. Keep that in mind if you use them. An enum Singleton avoids these problems.'],
+  ['Doesn\'t a Singleton break loose coupling?', 'Yes, that\'s a common criticism. Every object that uses the Singleton is tightly coupled to that exact class, so a change to it can ripple through everything connected to it.'],
+  ['Isn\'t a class doing two things bad OO design?', 'It does arguably have two jobs: managing its one instance and its real role. That breaks the Single Responsibility Principle, but having the class manage its own instance keeps the overall design simple, and the pattern is widely known.'],
+  ['Can I subclass my Singleton?', 'The constructor is private, so you can\'t extend it. Make it protected and it\'s no longer a Singleton, and all subclasses would share one static instance unless you build a registry. Singletons are meant to be used sparingly.'],
+  ['Why are global variables worse than a Singleton?', 'A global variable gives global access but doesn\'t guarantee one instance. Globals are often created eagerly, and they tend to pollute the namespace with many small objects.']
+];
+$('#faq').innerHTML = FAQ.map(([q, a]) => `<div class="qa-row"><div class="q">Q: ${esc(q)}</div><div class="a">${esc(a)}</div></div>`).join('');
+
+const BULLETS = [
+  'The Singleton Pattern ensures you have at most one instance of a class in your application.',
+  'The Singleton Pattern also provides a global access point to that instance.',
+  'Java\'s implementation of the Singleton Pattern uses a private constructor, a static method and a static variable.',
+  'Examine your performance and resource constraints, and choose a Singleton implementation for multithreaded applications carefully (and treat all applications as multithreaded!).',
+  'Beware of double-checked locking: it isn\'t thread safe in Java versions before 5.',
+  'Be careful with multiple class loaders; they can defeat the Singleton and create multiple instances.',
+  'You can use Java\'s enums to simplify your Singleton implementation.'
+];
+$('#bullets').innerHTML = BULLETS.map(b => `<li>${esc(b)}</li>`).join('');
+
+/* ---------- Quizzes ---------- */
+const mkQuiz = (q, i, prefix, num) => `<div class="quiz-card" data-q="${prefix}${i}"><div class="quiz-q">${num ? (i + 1) + '. ' : ''}${q.q}</div><div class="quiz-options">${
+  q.o.map((o, j) => `<button class="quiz-option" data-j="${j}">${'ABCD'[j]}) ${o}</button>`).join('')}</div><div class="quiz-explanation"></div></div>`;
+const QUICK = [{q:'What stops other classes from creating a second Singleton?', o:['A static method','A private constructor','The volatile keyword','A global variable'], a:1, e:['The static method is how you get the instance, not what blocks others.','Correct! Nobody outside the class can call new.','volatile is about thread visibility.','A global gives access, not uniqueness.']}];
+const MASTER = [
+  {q:'What does "lazy instantiation" mean in the classic Singleton?', o:['The instance is created when the class loads','The instance is created the first time getInstance() is called','The constructor is slow','The instance is never created'], a:1, e:['That is eager instantiation.','Correct! If nobody asks, it is never created.','It is about timing, not speed.','It is created, just on demand.']},
+  {q:'Why did the chocolate boiler overflow after adding threads?', o:['fill() had a bug','Two threads both saw uniqueInstance == null and each created a boiler','The boiler was not synchronized on drain()','The enum was misused'], a:1, e:['fill() was guarded correctly.','Correct! Two objects, each thinking the one physical boiler was empty.','drain() was not the issue.','No enum was involved yet.']},
+  {q:'What is the downside of making getInstance() synchronized?', o:['It is not thread safe','Every call pays for the lock, though it is only needed the first time','It creates two instances','It cannot be lazy'], a:1, e:['It is thread safe.','Correct! The book warns it can slow the method by a factor of 100.','It prevents that.','It is still lazy.']},
+  {q:'How does eager instantiation stay thread safe?', o:['It uses volatile','The JVM creates the instance when the class loads, before any thread can access it','It locks every call','It uses an enum'], a:1, e:['No volatile needed.','Correct!','There is no lock at all.','That is a separate option.']},
+  {q:'In double-checked locking, why is uniqueInstance declared volatile?', o:['To make it final','So all threads handle the variable correctly while it is being initialized','To allow subclassing','To make getInstance() static'], a:1, e:['volatile is not final.','Correct! And it only works reliably on Java 5 or later.','Unrelated.','Unrelated.']},
+  {q:'Which approach also protects against reflection and serialization problems?', o:['synchronized getInstance()','Double-checked locking','An enum','A global variable'], a:2, e:['It does not.','It does not.','Correct! The book calls it the simplest Singleton ever.','Globals don\'t even guarantee one instance.']},
+  {q:'How can a Singleton end up with two instances even without threads?', o:['Calling getInstance() twice','Loading the class with two different class loaders','Making the constructor private','Using lazy instantiation'], a:1, e:['That returns the same instance.','Correct! Each class loader has its own namespace.','That is what protects it.','Lazy creation alone is fine single-threaded.']},
+  {q:'Which design principle is a Singleton most often criticized for violating?', o:['Encapsulate what varies','Strive for loosely coupled designs between objects that interact','Program to an interface','Favor composition over inheritance'], a:1, e:['Not the usual criticism.','Correct! Every client is tied to the concrete class. (Some also say it breaks Single Responsibility.)','Related, but loose coupling is the one the book names.','Not the usual criticism.']}
+];
+$('#quickQuiz').innerHTML = QUICK.map((q, i) => mkQuiz(q, i, 'k', false)).join('');
+$('#masterQuiz').innerHTML = MASTER.map((q, i) => mkQuiz(q, i, 'm', true)).join('');
+let score = 0, answered = 0;
+document.addEventListener('click', e => {
+  const b = e.target.closest('.quiz-option'); if (!b || b.disabled) return;
+  const card = b.closest('.quiz-card'), id = card.dataset.q, isM = id[0] === 'm';
+  const q = (isM ? MASTER : QUICK)[+id.slice(1)], j = +b.dataset.j;
+  card.querySelectorAll('.quiz-option').forEach(o => { o.disabled = true; if (+o.dataset.j === q.a) o.classList.add('correct'); });
+  if (j !== q.a) b.classList.add('wrong');
+  const ex = card.querySelector('.quiz-explanation'); ex.textContent = q.e[j]; ex.style.display = 'block';
+  if (isM) { answered++; if (j === q.a) score++; $('#score').textContent = `Score: ${score} / ${MASTER.length}` + (answered === MASTER.length ? (score === MASTER.length ? ' · perfect!' : ' · review the sections you missed') : ''); }
+});
+
+/* ---------- Animation ---------- */
+const svg = $('#animSvg');
+const BOX = {c1:[20,40], cls:[195,40], inst:[370,40], c2:[545,40]};
+const W = 155, H = 74;
+const LABELS = {
+  story: {c1:['Member A','needs the logbook'], cls:['Front desk','getLogbook()'], inst:['(no logbook yet)','nothing to share'], c2:['Member B','needs the logbook']},
+  structure: {c1:['Thread one','controller'], cls:['ChocolateBoiler','getInstance()'], inst:['uniqueInstance','null'], c2:['Thread two','controller']}
+};
+const MADE = {story:['The logbook','one shared copy'], structure:['boiler #1','the one instance']};
+const ROLES = {c1:'Client', cls:'Singleton class', inst:'Instance', c2:'Client'};
+const cx = k => BOX[k][0] + W / 2, top = BOX.c1[1], bot = BOX.c1[1] + H, mid = top + H / 2;
+const EDGES = {
+  call1: `M${BOX.c1[0] + W} ${mid} L${BOX.cls[0]} ${mid}`,
+  make: `M${BOX.cls[0] + W} ${mid} L${BOX.inst[0]} ${mid}`,
+  ret1: `M${cx('inst')} ${top} C ${cx('inst')} -10, ${cx('c1')} -10, ${cx('c1')} ${top}`,
+  call2: `M${cx('c2')} ${bot} C ${cx('c2')} 180, ${cx('cls')} 180, ${cx('cls')} ${bot}`,
+  ret2: `M${BOX.inst[0] + W} ${mid} L${BOX.c2[0]} ${mid}`
+};
+svg.innerHTML = `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--muted)"/></marker></defs>` +
+  Object.entries(EDGES).map(([k, d]) => `<path class="anim-edge" id="e-${k}" d="${d}" marker-end="url(#ah)"/>`).join('') +
+  Object.entries(BOX).map(([k, [x, y]]) => `<g><rect class="anim-box" id="b-${k}" x="${x}" y="${y}" width="${W}" height="${H}" rx="12"/>
+    <text class="anim-role" x="${x + 12}" y="${y + 19}">${ROLES[k]}</text>
+    <text class="anim-label" id="l-${k}" x="${x + 12}" y="${y + 42}"></text>
+    <text class="anim-sub" id="s-${k}" x="${x + 12}" y="${y + 60}"></text></g>`).join('') +
+  `<g class="anim-packet" id="pkt"><circle r="7"/><text id="pktTxt" y="-12" text-anchor="middle"></text></g>`;
+const setLabels = (mode, made) => Object.keys(BOX).forEach(k => {
+  const v = k === 'inst' && made ? MADE[mode] : LABELS[mode][k];
+  $('#l-' + k).textContent = v[0]; $('#s-' + k).textContent = v[1];
+});
+const STEPS = {
+  story: [
+    {box:['c1','cls'], edge:'call1', pkt:'ask', phase:'Ask', title:'Member A asks the desk for the logbook', cap:'Members can\'t make their own logbook. They have to ask the front desk.', code:'Logbook book = Logbook.getInstance();'},
+    {box:['cls','inst'], edge:'make', pkt:'new', made:true, phase:'Create', title:'No logbook yet, so the desk opens one', cap:'This is the first request, so the desk creates the one and only logbook and keeps it.', code:'if (uniqueInstance == null) uniqueInstance = new Logbook();'},
+    {box:['inst','c1'], edge:'ret1', pkt:'logbook', phase:'Return', title:'Member A gets the logbook', cap:'The desk hands over the book it keeps behind the counter.', code:'return uniqueInstance;'},
+    {box:['c2','cls'], edge:'call2', pkt:'ask', phase:'Ask again', title:'Member B asks for the logbook', cap:'A different member, the same question.', code:'Logbook other = Logbook.getInstance();'},
+    {box:['inst','c2'], edge:'ret2', pkt:'same book', phase:'Same object', title:'Member B gets the very same logbook', cap:'The desk already has one, so it skips creation. Every entry lands in one book.', code:'book == other   // true'}
+  ],
+  structure: [
+    {box:['c1','cls'], edge:'call1', pkt:'getInstance()', phase:'Ask', title:'Thread one calls getInstance()', cap:'The controller can\'t call new ChocolateBoiler(): the constructor is private.', code:'ChocolateBoiler boiler = ChocolateBoiler.getInstance();'},
+    {box:['cls','inst'], edge:'make', pkt:'new', made:true, phase:'Create', title:'uniqueInstance is null, so create it', cap:'Lazy instantiation: the boiler object is created on the first call only.', code:'uniqueInstance = new ChocolateBoiler();'},
+    {box:['inst','c1'], edge:'ret1', pkt:'boiler #1', phase:'Return', title:'Thread one receives boiler #1', cap:'The static field now holds the instance and returns it.', code:'return uniqueInstance;'},
+    {box:['c2','cls'], edge:'call2', pkt:'getInstance()', phase:'Ask again', title:'Thread two calls getInstance()', cap:'Run sequentially (or with a thread-safe version), the null check is now false.', code:'ChocolateBoiler other = ChocolateBoiler.getInstance();'},
+    {box:['inst','c2'], edge:'ret2', pkt:'boiler #1', phase:'Same object', title:'Thread two gets the same boiler', cap:'No second new. Both threads control the one physical boiler through one object.', code:'boiler == other   // true'}
+  ]
+};
+let mode = 'story', step = -1, timer = null, playing = false, made = false;
+const pkt = $('#pkt');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dots = () => { $('#animDots').innerHTML = STEPS[mode].map((_, i) => `<span class="${i <= step ? 'on' : ''}"></span>`).join(''); };
+const movePacket = (edge, label) => {
+  const p = $('#e-' + edge), len = p.getTotalLength();
+  $('#pktTxt').textContent = label; pkt.style.opacity = 1;
+  const t0 = performance.now(), dur = reduce ? 1 : 900;
+  const tick = now => {
+    const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    const pt = p.getPointAtLength(len * e);
+    pkt.setAttribute('transform', `translate(${pt.x},${pt.y})`);
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+};
+const render = () => {
+  const s = STEPS[mode][step];
+  document.querySelectorAll('.anim-box').forEach(b => b.classList.remove('active', 'made'));
+  document.querySelectorAll('.anim-edge').forEach(e => e.classList.remove('flash'));
+  if (s.made) made = true;
+  setLabels(mode, made);
+  if (made) $('#b-inst').classList.add('made');
+  s.box.forEach(b => $('#b-' + b).classList.add('active'));
+  $('#e-' + s.edge).classList.add('flash');
+  movePacket(s.edge, s.pkt);
+  $('#animPhase').textContent = s.phase;
+  $('#animNum').textContent = `Step ${step + 1} of ${STEPS[mode].length}`;
+  $('#animTitle').textContent = s.title;
+  $('#animCap').textContent = s.cap;
+  $('#animCode').textContent = 'In code: ' + s.code;
+  dots();
+};
+const reset = () => {
+  clearInterval(timer); playing = false; step = -1; made = false; pkt.style.opacity = 0;
+  document.querySelectorAll('.anim-box').forEach(b => b.classList.remove('active', 'made'));
+  document.querySelectorAll('.anim-edge').forEach(e => e.classList.remove('flash'));
+  $('#animPhase').textContent = 'Ready'; $('#animNum').textContent = '';
+  $('#animTitle').textContent = 'See it in action';
+  $('#animCap').textContent = 'Press Play. Watch the highlighted box, read the role labels, then the "In code" line.';
+  $('#animCode').textContent = '';
+  $('#animPlay').style.display = ''; $('#animPause').style.display = 'none'; $('#animReplay').style.display = 'none';
+  setLabels(mode, false); dots();
+};
+const finish = () => { clearInterval(timer); playing = false; $('#animPause').style.display = 'none'; $('#animReplay').style.display = ''; $('#animPlay').style.display = 'none'; };
+const advance = () => {
+  if (step >= STEPS[mode].length - 1) return finish();
+  step++; render();
+  if (step === STEPS[mode].length - 1) finish();
+};
+const play = () => {
+  playing = true; $('#animPlay').style.display = 'none'; $('#animPause').style.display = ''; $('#animPause').textContent = '❚❚ Pause'; $('#animPause').setAttribute('aria-pressed', 'false');
+  if (step < 0) advance();
+  clearInterval(timer); timer = setInterval(advance, 2800);
+};
+$('#animPlay').addEventListener('click', play);
+$('#animPause').addEventListener('click', () => {
+  if (playing) { clearInterval(timer); playing = false; $('#animPause').textContent = '▶ Resume'; $('#animPause').setAttribute('aria-pressed', 'true'); }
+  else play();
+});
+$('#animReplay').addEventListener('click', () => { reset(); play(); });
+$('#animMode').addEventListener('change', e => { mode = e.target.value; reset(); });
+reset();
+
+/* ---------- Thread race lab ---------- */
+// Shared state
+let S;
+const out = [];
+const log = (t, cls = '') => {
+  out.push(`<div class="${cls}">${esc(t)}</div>`); if (out.length > 160) out.shift();
+  const c = $('#console'); c.innerHTML = out.join(''); c.scrollTop = c.scrollHeight;
+};
+const newBoiler = t => {
+  const o = {id: S.objs.length + 1, empty: true, boiled: false, by: t};
+  S.objs.push(o); return o;
+};
+const lockOrWait = t => {
+  if (S.lock && S.lock !== t.n) { t.blocked = true; log(`Thread ${t.n} waits: thread ${S.lock} holds the lock`, 'u'); return false; }
+  S.lock = t.n; t.blocked = false; return true;
+};
+const release = t => { if (S.lock === t.n) S.lock = null; };
+// Boiler operations: the object's flags guard the physical boiler
+const OPS = [
+  {txt: 'boiler.fill();', run: t => {
+    const b = t.boiler;
+    if (!b.empty) { log(`Thread ${t.n}: boiler #${b.id}.fill() refused, it is already full`); return; }
+    b.empty = false; b.boiled = false;
+    if (S.phys.full) { S.phys.spill = true; log(`Thread ${t.n}: boiler #${b.id} thinks it's empty and fills… 500 gallons spill over!`, 'u'); }
+    else { S.phys.full = true; S.phys.boiled = false; log(`Thread ${t.n}: boiler #${b.id}.fill() — milk and chocolate in`); }
+  }},
+  {txt: 'boiler.boil();', run: t => {
+    const b = t.boiler;
+    if (!b.empty && !b.boiled) { b.boiled = true; S.phys.boiled = true; log(`Thread ${t.n}: boiler #${b.id}.boil() — bringing it to a boil`); }
+    else log(`Thread ${t.n}: boiler #${b.id}.boil() refused`);
+  }},
+  {txt: 'boiler.drain();', run: t => {
+    const b = t.boiler;
+    if (!b.empty && b.boiled) { b.empty = true; S.phys.full = false; S.phys.boiled = false; log(`Thread ${t.n}: boiler #${b.id}.drain() — off to make chocolate bars`); }
+    else log(`Thread ${t.n}: boiler #${b.id}.drain() refused, not boiled yet`);
+  }}
+];
+// Each line: txt, run(t) -> next index, or -1 to stay (blocked). 'ret' = leave getInstance
+const IMPL = {
+  lazy: {name: 'Classic lazy (unsynchronized)', eager: false, lines: [
+    {txt: 'getInstance() {', run: () => 1},
+    {txt: '  if (uniqueInstance == null) {', run: t => { const c = S.unique === null; log(`Thread ${t.n}: uniqueInstance == null → ${c}`); return c ? 2 : 3; }},
+    {txt: '    uniqueInstance = new ChocolateBoiler();', run: t => { S.unique = newBoiler(t.n); log(`Thread ${t.n}: new ChocolateBoiler() → boiler #${S.unique.id}`, 'm'); return 3; }},
+    {txt: '  return uniqueInstance;', run: t => { t.boiler = S.unique; log(`Thread ${t.n}: returns boiler #${t.boiler.id}`); return 'ret'; }}
+  ]},
+  sync: {name: 'synchronized getInstance()', eager: false, lines: [
+    {txt: 'synchronized getInstance() {', run: t => lockOrWait(t) ? (log(`Thread ${t.n}: acquires the lock`), 1) : -1},
+    {txt: '  if (uniqueInstance == null) {', run: t => { const c = S.unique === null; log(`Thread ${t.n}: uniqueInstance == null → ${c}`); return c ? 2 : 3; }},
+    {txt: '    uniqueInstance = new ChocolateBoiler();', run: t => { S.unique = newBoiler(t.n); log(`Thread ${t.n}: new ChocolateBoiler() → boiler #${S.unique.id}`, 'm'); return 3; }},
+    {txt: '  return uniqueInstance;  // releases lock', run: t => { t.boiler = S.unique; release(t); log(`Thread ${t.n}: returns boiler #${t.boiler.id} and releases the lock`); return 'ret'; }}
+  ]},
+  eager: {name: 'Eager instance (created at class load)', eager: true, lines: [
+    {txt: 'getInstance() {', run: () => 1},
+    {txt: '  return uniqueInstance;  // made at class load', run: t => { t.boiler = S.unique; log(`Thread ${t.n}: returns boiler #${t.boiler.id}`); return 'ret'; }}
+  ]},
+  dcl: {name: 'Double-checked locking (volatile)', eager: false, lines: [
+    {txt: 'getInstance() {', run: () => 1},
+    {txt: '  if (uniqueInstance == null) {', run: t => { const c = S.unique === null; log(`Thread ${t.n}: first check, uniqueInstance == null → ${c}`); return c ? 2 : 6; }},
+    {txt: '    synchronized (ChocolateBoiler.class) {', run: t => lockOrWait(t) ? (log(`Thread ${t.n}: acquires the lock`), 3) : -1},
+    {txt: '      if (uniqueInstance == null) {', run: t => { const c = S.unique === null; log(`Thread ${t.n}: second check, uniqueInstance == null → ${c}`); return c ? 4 : 5; }},
+    {txt: '        uniqueInstance = new ChocolateBoiler();', run: t => { S.unique = newBoiler(t.n); log(`Thread ${t.n}: new ChocolateBoiler() → boiler #${S.unique.id}`, 'm'); return 5; }},
+    {txt: '    }  // leave synchronized block', run: t => { release(t); log(`Thread ${t.n}: releases the lock`); return 6; }},
+    {txt: '  return uniqueInstance;', run: t => { t.boiler = S.unique; log(`Thread ${t.n}: returns boiler #${t.boiler.id}`); return 'ret'; }}
+  ]},
+  enum: {name: 'enum UNIQUE_INSTANCE', eager: true, lines: [
+    {txt: 'ChocolateBoiler.UNIQUE_INSTANCE', run: t => { t.boiler = S.unique; log(`Thread ${t.n}: gets boiler #${t.boiler.id} (the enum constant)`); return 'ret'; }}
+  ]}
+};
+$('#implSel').innerHTML = Object.entries(IMPL).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+let impl = 'lazy', autoT = null;
+const allLines = () => [...IMPL[impl].lines.map(l => l.txt), ...OPS.map(o => o.txt)];
+const resetLab = () => {
+  clearInterval(autoT); autoT = null;
+  S = {unique: null, lock: null, objs: [], phys: {full: false, boiled: false, spill: false},
+       th: [1, 2].map(n => ({n, pc: 0, inGet: true, op: 0, boiler: null, blocked: false, done: false, ran: new Set()}))};
+  out.length = 0;
+  if (IMPL[impl].eager) { S.unique = newBoiler(0); log(`Class loaded: JVM creates boiler #1 before any thread runs`, 'm'); }
+  log(`Implementation: ${IMPL[impl].name}. Step the threads.`);
+  drawLab();
+};
+const stepThread = n => {
+  const t = S.th[n - 1]; if (t.done) return;
+  const L = IMPL[impl].lines;
+  if (t.inGet) {
+    const idx = t.pc, r = L[idx].run(t);
+    if (r === -1) { drawLab(); return; }
+    t.ran.add(idx);
+    if (r === 'ret') { t.inGet = false; t.pc = L.length; } else t.pc = r;
+  } else {
+    const k = t.pc - L.length; OPS[k].run(t); t.ran.add(t.pc); t.pc++;
+    if (t.pc - L.length >= OPS.length) { t.done = true; log(`Thread ${t.n} finished`); }
+  }
+  drawLab();
+};
+const drawLab = () => {
+  const lines = allLines();
+  $('#threads').innerHTML = S.th.map(t => {
+    const st = t.done ? 'done' : t.blocked ? 'blocked: waiting for lock' : 'running';
+    return `<div class="thread-card ${t.done ? 'done' : t.blocked ? 'blocked' : ''}">
+      <div class="th-head"><span class="th-name">Thread ${t.n}</span><span class="th-status">${st}</span></div>
+      <div class="lines">${lines.map((l, i) => `<div class="ln ${!t.done && i === t.pc ? 'cur' : t.ran.has(i) ? 'ran' : ''}">${esc(l)}</div>`).join('')}</div>
+      <div class="th-holds">boiler = <b>${t.boiler ? 'boiler #' + t.boiler.id : 'null'}</b></div>
+      <div class="ctrl-row"><button data-step="${t.n}" ${t.done ? 'disabled' : ''}>Step thread ${t.n}</button></div></div>`;
+  }).join('');
+  const n = S.objs.length;
+  $('#shared').innerHTML = [
+    ['uniqueInstance', S.unique ? 'boiler #' + S.unique.id : 'null', ''],
+    ['Lock', S.lock ? 'thread ' + S.lock : 'free', ''],
+    ['Boilers created', String(n), n > 1 ? 'bad' : n === 1 ? 'good' : ''],
+    ['Physical boiler', S.phys.spill ? 'SPILLED' : S.phys.full ? (S.phys.boiled ? 'boiling' : 'full') : 'empty', S.phys.spill ? 'bad' : '']
+  ].map(([k, v, c]) => `<div class="stat ${c}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  const vf = $('#vatFill');
+  vf.className = 'vat-fill' + (S.phys.full ? ' full' : '') + (S.phys.boiled ? ' boil' : '');
+  $('#vat').classList.toggle('spill', S.phys.spill);
+  $('#vatTxt').textContent = S.phys.spill ? 'overflowing!' : S.phys.full ? (S.phys.boiled ? 'boiling' : 'full, not boiled') : 'empty';
+  $('#objs').innerHTML = S.objs.map(o => {
+    const users = S.th.filter(t => t.boiler === o).map(t => 'T' + t.n).join(', ') || 'nobody yet';
+    const orphan = S.unique !== o;
+    return `<div class="obj ${orphan ? 'ghost' : ''}"><b>ChocolateBoiler #${o.id}</b><br>empty=${o.empty} boiled=${o.boiled}<br>used by: ${users}${orphan ? '<br>(no longer in uniqueInstance)' : ''}</div>`;
+  }).join('') || '<div class="obj ghost">No ChocolateBoiler objects yet</div>';
+  const v = $('#verdict'), done = S.th.every(t => t.done);
+  if (n > 1) { v.className = 'verdict show bad'; v.innerHTML = `<b>${n} ChocolateBoiler objects exist.</b> The two threads hold different objects, so their <code>empty</code>/<code>boiled</code> flags disagree about the one physical boiler.${S.phys.spill ? ' That is how 500 gallons ended up on the floor.' : ''}`; }
+  else if (done) { v.className = 'verdict show good'; v.innerHTML = `<b>Exactly one ChocolateBoiler.</b> Both threads shared boiler #1${S.phys.spill ? ', but this ordering still spilled' : ' and the chocolate is safe'}.`; }
+  else { v.className = 'verdict'; v.textContent = ''; }
+};
+$('#threads').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) stepThread(+b.dataset.step); });
+// The book's interleaving: both threads pass the null check before either creates
+const BOOK = [1, 2, 1, 2, 1, 1, 2, 2, 1, 1, 2, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2];
+const runSchedule = sched => {
+  resetLab(); let i = 0;
+  const tick = () => {
+    if (S.th.every(t => t.done) || i > 80) { clearInterval(autoT); autoT = null; return; }
+    let n = i < sched.length ? sched[i] : (S.th[0].done ? 2 : S.th[1].done ? 1 : (i % 2) + 1);
+    if (S.th[n - 1].done) n = 3 - n;
+    i++; stepThread(n);
+  };
+  autoT = setInterval(tick, reduce ? 60 : 550);
+};
+$('#runBook').addEventListener('click', () => runSchedule(BOOK));
+$('#runSeq').addEventListener('click', () => runSchedule(Array(14).fill(1)));
+$('#resetLab').addEventListener('click', resetLab);
+$('#implSel').addEventListener('change', e => { impl = e.target.value; resetLab(); });
+resetLab();
+
+addEventListener('claude:export', e => e.detail?.setRows?.('#masterQuiz', MASTER.map((q, i) => ({Question: `${i + 1}. ${q.q}`, Answer: q.o[q.a], Why: q.e[q.a]}))));
+}
+</script>
+</body>
+</html>
