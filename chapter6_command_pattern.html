@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 6 · The Command Pattern</title>
+<meta name="claude:search" content="A study guide for Chapter 6 of Head First Design Patterns, the Command Pattern, laid out as a dark lesson page with a sidebar of sections. The reader steps through the remote control story, the diner analogy, an animated walkthrough, code in five languages, undo, macro commands, queuing, logging and quizzes. It includes a working remote control simulator with seven slots and an undo button.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sidebar-w:280px;
+  --void:#05060a;--bg:#0a0c12;--panel:#11141c;--panel-solid:#141822;
+  --ink:#f5f6f8;--body:#b4bac8;--muted:#7a8294;
+  --accent:#ff6a3d;--accent-2:#f5c15a;--accent-soft:rgba(255,106,61,.12);
+  --line:rgba(255,255,255,.075);--line-strong:rgba(255,255,255,.12);
+  --sidebar-bg:#080a10;--sidebar-text:#9aa3b5;
+  --code-bg:#0a0d14;--success:#3dd68c;--danger:#ff5d6a;--warning:#f5c15a;--info:#6cb6ff;
+  --behavioral:#3dd68c;
+  --display:'Syne',sans-serif;--main:'DM Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+  --radius:14px;--radius-sm:10px;
+  --shadow:0 0 0 1px rgba(255,255,255,.04),0 12px 40px rgba(0,0,0,.45);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --strong:#fff;--analogy-strong:#ffe7b0;
+  --k-kw:#ff8f6b;--k-cls:#7dd3fc;--k-fn:#86efac;--k-str:#fde68a;--k-cm:#6b7280;--k-num:#c4b5fd;--k-var:#e8e4dc;
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --void:#f4f2ee;--bg:#f4f2ee;--panel:#ffffff;--panel-solid:#ffffff;
+  --ink:#14161c;--body:#3b4150;--muted:#6a7180;
+  --accent:#d9481c;--accent-2:#b7791f;--accent-soft:rgba(217,72,28,.09);
+  --line:rgba(15,23,42,.09);--line-strong:rgba(15,23,42,.16);
+  --sidebar-bg:#ffffff;--sidebar-text:#4b5262;
+  --code-bg:#f7f6f3;--success:#15803d;--danger:#c81e2c;--warning:#b45309;--info:#0369a1;
+  --behavioral:#15803d;
+  --shadow:0 0 0 1px rgba(15,23,42,.06),0 10px 30px rgba(15,23,42,.07);
+  --strong:#14161c;--analogy-strong:#9a3412;
+  --k-kw:#c2410c;--k-cls:#0369a1;--k-fn:#15803d;--k-str:#a16207;--k-cm:#8a909c;--k-num:#7c3aed;--k-var:#1f2430;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:var(--main);background:var(--void);color:var(--ink);line-height:1.7;overflow-x:clip;font-size:16px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.86em;background:var(--accent-soft);color:var(--k-kw);padding:.08em .38em;border-radius:5px;overflow-wrap:anywhere}
+#space{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 55% at 15% -10%,rgba(255,106,61,.10),transparent 50%),
+  radial-gradient(ellipse 60% 45% at 90% 10%,rgba(108,182,255,.07),transparent 45%),
+  radial-gradient(ellipse 70% 50% at 50% 100%,rgba(61,214,140,.05),transparent 50%)}
+:root[data-theme=light] #space{opacity:.5}
+
+/* Sidebar */
+#sidebar{width:var(--sidebar-w);background:var(--sidebar-bg);color:var(--sidebar-text);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;display:flex;flex-direction:column;border-right:1px solid var(--line);transition:transform .35s var(--ease)}
+#sidebar::-webkit-scrollbar{width:3px}#sidebar::-webkit-scrollbar-thumb{background:rgba(128,128,128,.35)}
+.sb-head{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid var(--line)}
+.sb-kicker{font-size:.7rem;font-weight:700;color:var(--accent);margin-bottom:.35rem}
+.sb-title{font-family:var(--display);font-size:1.35rem;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
+.sb-sub{font-size:.8rem;color:var(--muted);margin-top:.25rem}
+.sb-tools{display:flex;gap:.4rem;margin-top:.9rem}
+.theme-btn{flex:1;font:600 .78rem var(--main);padding:.45rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--sidebar-text);cursor:pointer;min-height:36px}
+.theme-btn[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.progress{padding:.85rem 1.25rem;border-bottom:1px solid var(--line)}
+.progress-label{font-size:.72rem;color:var(--muted);margin-bottom:.4rem;display:flex;justify-content:space-between}
+.progress-track{background:var(--line-strong);border-radius:4px;height:3px;overflow:hidden}
+.progress-fill{background:linear-gradient(90deg,var(--accent),var(--accent-2));height:100%;width:0;transition:width .5s var(--ease)}
+#sidebar nav{padding:.4rem 0 2rem;flex:1}
+.nav-section{padding:.7rem 1.25rem .25rem;font-size:.72rem;font-weight:700;color:var(--muted);opacity:.75;margin-top:.55rem}
+.nav-link{display:flex;align-items:center;gap:.55rem;margin:1px .65rem;padding:.48rem .7rem;font-size:.84rem;color:var(--sidebar-text);text-decoration:none;border-radius:8px;line-height:1.35;transition:background .15s,color .15s}
+.nav-link:hover{background:var(--accent-soft);color:var(--ink)}
+.nav-link.active{color:var(--ink);background:linear-gradient(90deg,rgba(255,106,61,.16),rgba(255,106,61,.05));box-shadow:inset 2px 0 0 var(--accent)}
+.nav-dot{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;flex-shrink:0;opacity:.55}
+.nav-dot.visited{background:var(--accent);border-color:var(--accent);opacity:1}
+.nav-badge{margin-left:auto;font-size:.62rem;padding:1px 6px;border-radius:4px;font-weight:700}
+.b-bh{background:rgba(61,214,140,.16);color:var(--behavioral)}
+.b-st{background:rgba(108,182,255,.16);color:var(--info)}
+.b-ex{background:rgba(245,193,90,.16);color:var(--accent-2)}
+.b-qz{background:rgba(255,106,61,.16);color:var(--accent)}
+#menu{display:none;position:fixed;top:12px;left:12px;z-index:120;font:700 .9rem var(--main);padding:.6rem 1rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:44px;cursor:pointer;box-shadow:var(--shadow)}
+
+/* Main */
+#main{margin-left:var(--sidebar-w);position:relative;z-index:1;padding-bottom:5rem}
+.wrap{max-width:980px;padding:0 3rem}
+.hero{min-height:min(92vh,860px);display:flex;flex-direction:column;justify-content:center;padding:3rem 3rem 3.5rem;max-width:980px}
+.hero-kicker{font-size:.85rem;font-weight:700;color:var(--accent);margin-bottom:.85rem}
+.hero-chip{display:inline-flex;align-self:flex-start;margin-bottom:1rem;font:.74rem var(--mono);color:var(--body);padding:.42rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--accent-soft)}
+.hero-brand{font-family:var(--display);font-size:clamp(2.4rem,6.4vw,5.2rem);font-weight:800;letter-spacing:-.045em;line-height:.92;color:var(--strong);margin-bottom:1.2rem}
+.hero-brand span{background:linear-gradient(105deg,var(--strong) 15%,#ffb195 55%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-lead{font-size:clamp(1.02rem,1.5vw,1.18rem);color:var(--body);max-width:34rem;margin-bottom:1.9rem;line-height:1.6}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.85rem}
+.btn{font:700 .92rem var(--main);padding:.82rem 1.35rem;border-radius:999px;border:1px solid transparent;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;transition:transform .25s var(--ease),background .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--accent);color:#1a0b06}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+.btn-ghost:hover{border-color:var(--accent);background:var(--accent-soft)}
+.hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-top:3rem;max-width:720px}
+.hero-stats div{border-top:1px solid var(--line-strong);padding-top:.7rem}
+.hero-stats b{display:block;font-family:var(--display);font-size:1.6rem;color:var(--strong);line-height:1.1}
+.hero-stats span{font-size:.82rem;color:var(--muted)}
+@keyframes heroIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero>*{animation:heroIn .7s var(--ease) both}.hero>*:nth-child(2){animation-delay:.06s}.hero>*:nth-child(3){animation-delay:.12s}.hero>*:nth-child(4){animation-delay:.22s}.hero>*:nth-child(5){animation-delay:.32s}
+
+.guide-section,.pattern-section{margin-bottom:3.5rem;scroll-margin-top:24px}
+.section-eyebrow{font-size:.8rem;font-weight:700;color:var(--accent);margin-bottom:.4rem}
+.section-title{font-family:var(--display);font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:700;letter-spacing:-.03em;line-height:1.08;color:var(--strong);margin-bottom:.35rem}
+.section-rule{height:2px;width:64px;background:linear-gradient(90deg,var(--accent),transparent);margin:.8rem 0 1.4rem;border-radius:2px}
+.guide-section p,.pattern-body p{color:var(--body);margin-bottom:.9rem;max-width:70ch}
+.guide-section h3{font-family:var(--display);font-size:1.25rem;color:var(--strong);margin:1.8rem 0 .6rem;letter-spacing:-.01em}
+.guide-section ul{margin:0 0 1rem 1.2rem;color:var(--body)}
+.guide-section li{margin-bottom:.35rem}
+strong{color:var(--strong)}
+
+.card,.pattern-section,.anim-widget,.quiz-card,.remote-lab{background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card{padding:1.3rem 1.4rem;margin:1rem 0}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+
+/* Pattern section */
+.pattern-section{padding:0;overflow:hidden}
+.pattern-header{display:flex;gap:1.2rem;align-items:flex-start;padding:1.8rem 1.8rem 1.4rem;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(61,214,140,.06),transparent)}
+.pattern-icon{width:58px;height:58px;flex-shrink:0;border-radius:14px;display:grid;place-items:center;font:800 1.3rem var(--display);background:rgba(61,214,140,.14);color:var(--behavioral);border:1px solid rgba(61,214,140,.35)}
+.pattern-number{font-size:.8rem;font-weight:600;color:var(--muted)}
+.pattern-name{font-family:var(--display);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;letter-spacing:-.03em;color:var(--strong);line-height:1.1}
+.pattern-tagline{color:var(--body);margin-top:.3rem}
+.chip{display:inline-block;font-size:.74rem;font-weight:700;padding:.18rem .6rem;border-radius:999px;margin-right:.35rem}
+.badge-int{background:rgba(245,193,90,.14);color:var(--accent-2)}
+.badge-bh{background:rgba(61,214,140,.14);color:var(--behavioral)}
+.badge-ch{background:var(--accent-soft);color:var(--accent)}
+.pattern-body{padding:1.6rem 1.8rem .6rem}
+.pattern-step{margin-bottom:2rem}
+.step-label{display:flex;align-items:center;gap:.75rem;font-family:var(--display);font-size:1.12rem;font-weight:700;color:var(--strong);margin-bottom:.8rem}
+.step-label::after{content:'';flex:1;height:1px;background:var(--line)}
+
+.analogy{background:linear-gradient(135deg,rgba(245,193,90,.09),rgba(255,106,61,.05));border:1px solid rgba(245,193,90,.22);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:1rem;color:var(--body);font-style:italic}
+.analogy strong{font-style:normal;color:var(--analogy-strong)}
+.definition{font-family:var(--display);font-size:clamp(1.15rem,2vw,1.4rem);line-height:1.4;color:var(--strong);border-left:3px solid var(--accent);padding:.4rem 0 .4rem 1.1rem;margin:1rem 0 1.2rem;max-width:44rem}
+.callout{padding:1rem 1.2rem;border-radius:var(--radius-sm);margin:1rem 0;font-size:.93rem;max-width:72ch}
+.callout.info{background:rgba(108,182,255,.1);border-left:3px solid var(--info);color:var(--body)}
+.callout.warning{background:rgba(245,193,90,.1);border-left:3px solid var(--warning);color:var(--body)}
+.callout.danger{background:rgba(255,93,106,.09);border-left:3px solid var(--danger);color:var(--body)}
+.callout.success{background:rgba(61,214,140,.09);border-left:3px solid var(--success);color:var(--body)}
+.callout b{color:var(--strong)}
+
+.uml-diagram{font-family:var(--mono);font-size:.8rem;line-height:1.45;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-cls)}
+
+/* Code */
+.code-wrap{position:relative;margin:.6rem 0 1rem}
+.code-lang-bar{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.55rem}
+.cl-label{font-size:.78rem;color:var(--muted);margin-right:.3rem}
+.lang-tab{font:600 .8rem var(--main);padding:.4rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:36px}
+.lang-tab:hover{border-color:var(--accent)}
+.lang-tab.active{background:var(--accent);border-color:var(--accent);color:#1a0b06}
+.code-block{font-family:var(--mono);font-size:.82rem;line-height:1.6;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-var);tab-size:4}
+.code-block .kw{color:var(--k-kw)}.code-block .cls{color:var(--k-cls)}.code-block .fn{color:var(--k-fn)}
+.code-block .str{color:var(--k-str)}.code-block .cm{color:var(--k-cm);font-style:italic}.code-block .num{color:var(--k-num)}
+.code-title{font:600 .78rem var(--mono);color:var(--muted);margin-bottom:.35rem}
+.copy-btn{position:absolute;top:.5rem;right:.5rem;font:600 .74rem var(--main);padding:.3rem .7rem;border-radius:7px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--body);cursor:pointer;opacity:.85}
+.copy-btn:hover{color:var(--accent);border-color:var(--accent)}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.compare h4{font-size:.88rem;margin-bottom:.4rem}
+.bad h4{color:var(--danger)}.good h4{color:var(--success)}
+
+/* Tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:.75rem 0}
+th{padding:.6rem 1rem;text-align:left;font-weight:700;font-size:.8rem;border-bottom:2px solid var(--line-strong);color:var(--muted)}
+td{padding:.7rem 1rem;border-bottom:1px solid var(--line);vertical-align:top;color:var(--body)}
+tr:last-child td{border-bottom:none}
+.col-benefit{color:var(--success)!important}.col-cost{color:var(--warning)!important}.col-hurt{color:var(--danger)!important}
+td code{white-space:nowrap}
+.checklist{list-style:none;margin:0!important}
+.checklist li{position:relative;padding-left:1.7rem;margin-bottom:.55rem;color:var(--body)}
+.checklist li::before{content:'✓';position:absolute;left:0;top:0;color:var(--success);font-weight:700}
+
+/* Industry */
+.industry-box{border:1px solid rgba(108,182,255,.25);background:rgba(108,182,255,.06);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:.8rem}
+.industry-box .co{font-weight:700;color:var(--info);margin-bottom:.35rem}
+.industry-box p{margin:0}
+
+/* Flow rows */
+.flow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:stretch;margin:1rem 0}
+.flow-step{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem .95rem;position:relative}
+.flow-step .n{font:700 .8rem var(--mono);color:var(--accent)}
+.flow-step b{display:block;color:var(--strong);font-size:.95rem;line-height:1.3;margin:.15rem 0 .3rem}
+.flow-step span{font-size:.84rem;color:var(--body);line-height:1.45;display:block}
+.flow-step .role{margin-top:.5rem;font:600 .74rem var(--mono);color:var(--behavioral)}
+
+/* Vendor classes */
+.vendors{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;margin:1rem 0}
+.vendor{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:.65rem .75rem;font:.76rem/1.5 var(--mono);color:var(--body)}
+.vendor b{display:block;color:var(--k-cls);font-size:.84rem;border-bottom:1px solid var(--line);padding-bottom:.3rem;margin-bottom:.3rem}
+
+/* Animation */
+.anim-widget{padding:1.2rem 1.2rem .4rem;margin:.75rem 0;background:var(--panel)}
+.anim-mode-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem}
+.anim-mode-label{font-size:.8rem;color:var(--muted)}
+.anim-mode-select{font:600 1rem var(--main);padding:.45rem .7rem;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:40px}
+.anim-svg{width:100%;height:auto;display:block;user-select:none}
+.anim-box{fill:var(--panel-solid);stroke:var(--line-strong);stroke-width:1.5;transition:stroke .25s,fill .25s,opacity .25s}
+.anim-box.active{stroke:var(--accent);stroke-width:2.5;filter:drop-shadow(0 0 8px rgba(255,106,61,.45))}
+.anim-box.made{fill:rgba(61,214,140,.12);stroke:var(--success)}
+.anim-label{font:700 13px var(--main);fill:var(--ink)}
+.anim-sub{font:11px var(--main);fill:var(--muted)}
+.anim-role{font:600 10.5px var(--mono);fill:var(--behavioral)}
+.anim-edge{stroke:var(--line-strong);stroke-width:2;fill:none;stroke-linecap:round;transition:stroke .25s}
+.anim-edge.flash{stroke:var(--accent);stroke-width:2.8}
+.anim-packet{opacity:0;transition:opacity .2s}
+.anim-packet circle{fill:var(--accent)}
+.anim-packet text{font:700 11px var(--mono);fill:var(--accent-2)}
+.anim-teach{border-top:1px solid var(--line);padding:.85rem 0 .4rem;margin-top:.4rem;min-height:120px}
+.anim-teach-meta{display:flex;gap:.6rem;align-items:center;font-size:.76rem}
+.anim-phase{font-weight:700;padding:.12rem .55rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.anim-step-num{color:var(--muted)}
+.anim-teach-title{font-family:var(--display);font-weight:700;color:var(--strong);font-size:1.05rem;margin:.35rem 0 .15rem}
+.anim-caption{color:var(--body);font-size:.93rem}
+.anim-code-hint{font:.8rem var(--mono);color:var(--k-fn);margin-top:.35rem;min-height:1.2em}
+.anim-controls{display:flex;align-items:center;gap:.6rem;padding:.4rem 0 .9rem;flex-wrap:wrap}
+.anim-controls button{font:700 .85rem var(--main);padding:.55rem 1rem;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#1a0b06;cursor:pointer;min-height:40px}
+.anim-controls button.secondary{background:transparent;color:var(--accent)}
+.anim-step-dots{display:flex;gap:5px;margin-left:.25rem}
+.anim-step-dots span{width:7px;height:7px;border-radius:50%;background:var(--line-strong)}
+.anim-step-dots span.on{background:var(--accent)}
+
+/* Remote lab */
+.remote-lab{display:grid;grid-template-columns:280px minmax(0,1fr);gap:1.4rem;padding:1.3rem;margin:1rem 0}
+.remote{background:linear-gradient(180deg,#1c212d,#10131a);border:1px solid rgba(255,255,255,.1);border-radius:28px;padding:1.1rem .9rem 1.2rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 40px rgba(0,0,0,.4);color:#e8ebf2}
+.remote-top{display:flex;justify-content:space-between;align-items:center;font:600 .7rem var(--mono);color:#8b93a5;margin:0 .3rem .8rem}
+.remote-led{width:9px;height:9px;border-radius:50%;background:#2a2f3a;transition:background .1s,box-shadow .1s}
+.remote-led.on{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.slot{display:grid;grid-template-columns:22px minmax(0,1fr) 48px 48px;gap:.4rem;align-items:center;padding:.28rem .25rem;border-bottom:1px dashed rgba(255,255,255,.07)}
+.slot .num{font:700 .72rem var(--mono);color:#6b7385}
+.slot .lbl{font-size:.74rem;line-height:1.2;color:#c9cfdb;overflow:hidden;text-overflow:ellipsis}
+.slot .lbl.empty{color:#5d6475;font-style:italic}
+.rbtn{height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.12);font:700 .72rem var(--main);cursor:pointer;color:#fff;transition:transform .08s}
+.rbtn:active{transform:scale(.94)}
+.rbtn.on{background:#1f6b48}.rbtn.off{background:#7a2a30}
+.rbtn.undo{width:100%;margin-top:.9rem;background:#3a2a10;color:var(--accent-2);border-color:rgba(245,193,90,.35);font-size:.85rem}
+.undo-readout{font:.7rem var(--mono);color:#8b93a5;text-align:center;margin-top:.45rem}
+.house{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;align-content:start}
+.device{border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem;background:var(--panel);transition:border-color .3s,background .3s,box-shadow .3s}
+.device.live{border-color:rgba(61,214,140,.45);background:rgba(61,214,140,.07)}
+.device.flash{box-shadow:0 0 0 2px var(--accent)}
+.device .dn{font-weight:700;color:var(--strong);font-size:.9rem;line-height:1.25}
+.device .dc{font:.72rem var(--mono);color:var(--muted)}
+.device .ds{font-size:.85rem;color:var(--body);margin-top:.3rem;display:flex;align-items:center;gap:.4rem}
+.device .ds i{width:9px;height:9px;border-radius:50%;background:var(--line-strong);flex-shrink:0}
+.device.live .ds i{background:var(--success);box-shadow:0 0 8px var(--success)}
+.console{margin-top:.9rem;background:#07090e;color:#b9f5d0;font:.78rem/1.55 var(--mono);border-radius:10px;border:1px solid rgba(255,255,255,.08);padding:.7rem .9rem;height:170px;overflow-y:auto}
+.console .u{color:#f5c15a}.console .m{color:#7dd3fc}
+.lab-tools{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.lab-tools button{font:600 .8rem var(--main);padding:.45rem .85rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:40px}
+.lab-tools button:hover{border-color:var(--accent);color:var(--accent)}
+.lab-note{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+
+/* Queue */
+.queue{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1rem}
+.job{font:600 .76rem var(--mono);padding:.4rem .65rem;border-radius:8px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(255,106,61,.3)}
+.arrow{color:var(--muted);font-weight:700}
+.thread{font:600 .76rem var(--mono);padding:.4rem .65rem;border-radius:8px;background:rgba(61,214,140,.1);color:var(--behavioral);border:1px solid rgba(61,214,140,.3)}
+
+/* Quiz */
+.quiz-card{padding:1.35rem;margin-top:1rem;background:var(--panel)}
+.quiz-q{font-weight:600;font-size:1rem;color:var(--strong);margin-bottom:1rem}
+.quiz-options{display:flex;flex-direction:column;gap:.5rem}
+.quiz-option{text-align:left;font:500 .92rem var(--main);padding:.7rem 1rem;border-radius:var(--radius-sm);border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:44px;transition:border-color .15s,background .15s}
+.quiz-option:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft);color:var(--strong)}
+.quiz-option.correct{background:rgba(61,214,140,.12);border-color:var(--success);color:var(--success)}
+.quiz-option.wrong{background:rgba(255,93,106,.1);border-color:var(--danger);color:var(--danger)}
+.quiz-option:disabled{cursor:default}
+.quiz-explanation{margin-top:.75rem;padding:.75rem 1rem;background:var(--accent-soft);border-radius:var(--radius-sm);font-size:.88rem;color:var(--body);display:none}
+.quiz-score{font-family:var(--display);font-size:1.3rem;color:var(--strong);margin-top:1rem}
+
+.bullets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;list-style:none;margin:1rem 0!important}
+.bullets li{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem 1rem;font-size:.92rem;color:var(--body);margin:0}
+.toolbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.toolbox .card{margin:0}
+.toolbox h4{font-family:var(--display);color:var(--strong);margin-bottom:.4rem}
+.toolbox ul{margin:0 0 0 1.1rem;font-size:.9rem}
+footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padding-top:1.2rem;margin-top:3rem}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:1100px){.remote-lab{grid-template-columns:minmax(0,1fr)}.remote{max-width:360px;width:100%;margin:0 auto}}
+@media (max-width:900px){
+  #sidebar{transform:translateX(-100%);box-shadow:var(--shadow)}
+  body.nav-open #sidebar{transform:none}
+  #menu{display:block}
+  #main{margin-left:0}
+  .wrap{padding:0 1.1rem}
+  .hero{padding:5rem 1.1rem 2.5rem;min-height:auto}
+  .pattern-header,.pattern-body{padding-left:1.1rem;padding-right:1.1rem}
+  .grid-2,.grid-3,.compare,.bullets,.toolbox{grid-template-columns:minmax(0,1fr)}
+  .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--muted)}.stack td:empty{display:none}.pattern-header{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="space"></div>
+<button id="menu" aria-controls="sidebar" aria-expanded="false">☰ Sections</button>
+
+<aside id="sidebar">
+  <div class="sb-head">
+    <div class="sb-kicker">Head First Design Patterns</div>
+    <div class="sb-title">Chapter 6 · Command</div>
+    <div class="sb-sub">Encapsulating invocation · one lesson, one page</div>
+    <div class="sb-tools">
+      <button class="theme-btn" data-t="dark" aria-pressed="false">Dark</button>
+      <button class="theme-btn" data-t="light" aria-pressed="false">Light</button>
+    </div>
+  </div>
+  <div class="progress">
+    <div class="progress-label"><span>Progress</span><span id="prog-txt">0%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+  </div>
+  <nav id="nav"></nav>
+</aside>
+
+<main id="main">
+  <header class="hero" id="top">
+    <div class="hero-kicker">Head First Design Patterns · Chapter 6</div>
+    <div class="hero-chip">execute() · undo() · store() · load()</div>
+    <h1 class="hero-brand">Encapsulating <span>Invocation</span></h1>
+    <p class="hero-lead">The Command Pattern turns a method call into an object. Once a request is an object you can hand it to a remote control, put it in a queue, write it to a log, or run it backwards to undo it.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#s1">Start learning</a>
+      <a class="btn btn-ghost" href="#s4">Try the remote</a>
+    </div>
+    <div class="hero-stats">
+      <div><b>4</b><span>roles: client, invoker, command, receiver</span></div>
+      <div><b>7</b><span>programmable slots on the remote</span></div>
+      <div><b>1</b><span>method the invoker knows: execute()</span></div>
+      <div><b>3</b><span>extras: undo, macros, logging</span></div>
+    </div>
+  </header>
+
+  <div class="wrap">
+
+  <!-- S1 STORY -->
+  <section class="guide-section" id="s1">
+    <div class="section-eyebrow">Section 1 · The story</div>
+    <h2 class="section-title">Home Automation or Bust, Inc.</h2>
+    <div class="section-rule"></div>
+    <p>The CEO of Home Automation or Bust wants an API for a new remote control. The remote has <strong>seven programmable slots</strong>, each with an <strong>on</strong> and an <strong>off</strong> button, plus one <strong>global undo</strong> button that reverses the last button pressed. Each slot can be assigned to a different household device.</p>
+    <p>The catch is the vendor classes. Every manufacturer shipped its own Java class, and they share almost nothing. Some have <code>on()</code> and <code>off()</code>, but others have <code>dim()</code>, <code>setTemperature()</code>, <code>jetsOn()</code> or <code>waterOn()</code>. More vendors will arrive later.</p>
+    <div class="vendors" id="vendors"></div>
+    <h3>The cubicle conversation</h3>
+    <p>Mary frames it as a <strong>separation of concerns</strong>. The remote should know how to interpret button presses and make requests, but it should know nothing about how to turn on a hot tub.</p>
+    <div class="compare">
+      <div class="bad"><h4>✗ What they want to avoid</h4>
+        <div class="code-wrap"><div class="code-block" data-code="ifchain" data-lang="java"></div></div>
+      </div>
+      <div class="good"><h4>✓ What Joe suggests</h4>
+        <div class="code-wrap"><div class="code-block" data-code="joe" data-lang="java"></div></div>
+      </div>
+    </div>
+    <div class="callout warning"><b>Why the if-chain is bad:</b> every new vendor class forces you to open the remote's code and edit it. That breaks the Open-Closed Principle from Chapter 3 and couples the invoker to every concrete device.</div>
+  </section>
+
+  <!-- S2 DINER -->
+  <section class="guide-section" id="s2">
+    <div class="section-eyebrow">Section 2 · A detour to the Objectville Diner</div>
+    <h2 class="section-title">The order slip is the command</h2>
+    <div class="section-rule"></div>
+    <p>The book explains the pattern through a diner. The customer, waitress and cook never need to know much about each other, because the <strong>Order slip</strong> carries the request between them.</p>
+    <div class="flow" id="dinerFlow"></div>
+    <div class="callout info"><b>The key insight:</b> the Waitress has no idea what is on the order or who cooks it. She only knows that every order slip has an <code>orderUp()</code> method. That one method is what decouples her from the cook.</div>
+    <h3>Diner to Command Pattern mapping</h3>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Diner</th><th>Command Pattern</th><th>Remote control</th><th>Its job</th></tr></thead>
+      <tbody id="mapRows"></tbody>
+    </table></div>
+  </section>
+
+  <!-- PATTERN SECTION -->
+  <section class="pattern-section" id="p-command">
+    <div class="pattern-header">
+      <div class="pattern-icon">Cm</div>
+      <div>
+        <div class="pattern-number">Behavioral Pattern · Chapter 6</div>
+        <h2 class="pattern-name">Command Pattern</h2>
+        <div class="pattern-tagline">Wrap a request in an object, so you can pass it around, queue it, log it and undo it.</div>
+        <div style="margin-top:.55rem">
+          <span class="chip badge-int">Intermediate</span><span class="chip badge-bh">Behavioral</span><span class="chip badge-ch">Also known as Action, Transaction</span>
+        </div>
+      </div>
+    </div>
+    <div class="pattern-body">
+      <div class="pattern-step">
+        <div class="step-label">① What Is It?</div>
+        <div class="analogy"><strong>An order slip at a diner.</strong> You don't walk into the kitchen and tell the cook how to fry a burger. You write your order on a slip. The waitress carries it to the counter and calls "Order up!". The slip carries everything the cook needs, and the waitress never has to know how to cook.</div>
+        <div class="definition">The Command Pattern encapsulates a request as an object, thereby letting you parameterize other objects with different requests, queue or log requests, and support undoable operations.</div>
+        <p>A command object binds together a <strong>receiver</strong> and a set of <strong>actions</strong>, and exposes a single method, <code>execute()</code>. Anyone holding the command can trigger the request without knowing what it does or who does it.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">② The Problem It Solves</div>
+        <p>An object that makes requests (a remote, a menu item, a button, a scheduler) gets tangled up with the objects that do the work. Every new receiver means editing the requester. You also can't store, delay, repeat or reverse a request, because a plain method call vanishes the moment it runs.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">③ The Solution</div>
+        <p>Make each request a first-class object that implements a common <code>Command</code> interface. The invoker holds commands and calls <code>execute()</code>. A concrete command knows its receiver and calls the right vendor method. Add <code>undo()</code> to the interface and each command can also reverse itself.</p>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">④ Structure</div>
+<div class="uml-diagram">+----------+        +-------------------+       +----------------------+
+|  Client  |        |     Invoker       |       |   &lt;&lt;interface&gt;&gt;      |
+|----------|        |-------------------|  has  |      Command         |
+| creates  |        | setCommand(cmd)   |------>|----------------------|
+| commands |        | buttonPressed()   |       | execute()            |
++----+-----+        +-------------------+       | undo()               |
+     |                                          +----------+-----------+
+     | creates                                             ^ implements
+     |                                                     |
+     |           +-------------+   receiver    +-----------+-----------+
+     +---------->|  Receiver   |&lt;--------------|   ConcreteCommand     |
+     |           |-------------|               |-----------------------|
+     |           | action()    |               | receiver, state       |
+     |           +-------------+               | execute(){            |
+     +---------------------------------------->|   receiver.action() } |
+                                               | undo()                |
+                                               +-----------------------+</div>
+        <div class="scroll"><table class="stack" style="margin-top:1rem">
+          <thead><tr><th>Participant</th><th>Responsibility</th><th>In the book</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Client</strong></td><td>Creates a concrete command and sets its receiver</td><td><code>RemoteLoader</code></td></tr>
+            <tr><td><strong>Invoker</strong></td><td>Holds a command and at some point asks it to carry out the request by calling <code>execute()</code></td><td><code>RemoteControl</code></td></tr>
+            <tr><td><strong>Command</strong></td><td>Declares the interface for all commands</td><td><code>Command</code></td></tr>
+            <tr><td><strong>ConcreteCommand</strong></td><td>Binds an action to a receiver; <code>execute()</code> calls the receiver's methods</td><td><code>LightOnCommand</code></td></tr>
+            <tr><td><strong>Receiver</strong></td><td>Knows how to do the actual work. Any class can be a receiver.</td><td><code>Light</code>, <code>GarageDoor</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">▶ See It In Action</div>
+        <div class="anim-widget" id="anim">
+          <div class="anim-mode-bar">
+            <label class="anim-mode-label" for="animMode">Animation</label>
+            <select class="anim-mode-select" id="animMode" aria-label="Choose animation type">
+              <option value="story">Real-life problem &amp; solution (the diner)</option>
+              <option value="structure">Structure walkthrough (the remote)</option>
+            </select>
+          </div>
+          <svg class="anim-svg" id="animSvg" viewBox="0 0 720 140" role="img" aria-label="Client, Invoker, Command and Receiver boxes with messages moving between them"></svg>
+          <div class="anim-teach">
+            <div class="anim-teach-meta"><span class="anim-phase" id="animPhase">Ready</span><span class="anim-step-num" id="animNum"></span></div>
+            <div class="anim-teach-title" id="animTitle">See it in action</div>
+            <div class="anim-caption" id="animCap">Press Play. Watch the highlighted box, read the role labels, then the "In code" line.</div>
+            <div class="anim-code-hint" id="animCode"></div>
+          </div>
+          <div class="anim-controls">
+            <button id="animPlay">▶ Play animation</button>
+            <button class="secondary" id="animPause" style="display:none" aria-pressed="false">❚❚ Pause</button>
+            <button class="secondary" id="animReplay" style="display:none">↻ Replay</button>
+            <div class="anim-step-dots" id="animDots"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑤ Code</div>
+        <div class="code-lang-bar" id="langBar">
+          <span class="cl-label">Language:</span>
+        </div>
+        <div class="code-wrap"><button class="copy-btn" data-copy="core">Copy</button><div class="code-block" id="coreCode"></div></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑥ Real Industry Example</div>
+        <div class="industry-box"><div class="co">Java Swing: ActionListener (from the book)</div>
+          <p>Every <code>JButton</code> is an invoker. Each <code>ActionListener</code> you attach is a concrete command, and its <code>actionPerformed()</code> is <code>execute()</code>. The book notes that these listeners are both Observers (Chapter 2) and Commands.</p></div>
+        <div class="industry-box"><div class="co">Text editors and design tools</div>
+          <p>Every edit in an editor (type, delete, move a shape) is pushed as a command object onto an undo stack. Ctrl+Z pops it and calls <code>undo()</code>; Ctrl+Shift+Z replays it.</p></div>
+        <div class="industry-box"><div class="co">Job queues and databases</div>
+          <p>Celery tasks, Sidekiq jobs and Java's <code>Runnable</code> passed to an <code>ExecutorService</code> are commands placed on a queue and executed later by worker threads. A database's write-ahead log stores operations so it can replay them after a crash.</p></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑦ Trade-offs</div>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th class="col-benefit">✓ Benefit</th><th class="col-cost">⚠ Cost</th><th class="col-hurt">When it hurts</th></tr></thead>
+          <tbody>
+            <tr><td>Decouples the invoker from the receiver: the remote never learns vendor APIs</td><td>One small class per action (LightOn, LightOff, FanHigh…)</td><td>A single call site with one fixed action; a direct method call is clearer</td></tr>
+            <tr><td>Commands are objects, so you can store, queue, log and replay them</td><td>Indirection makes the call path harder to trace in a debugger</td><td>Hot paths where allocating an object per call matters</td></tr>
+            <tr><td>Undo and redo follow naturally from <code>undo()</code> plus saved state</td><td>Undo needs each command to capture prior state correctly</td><td>Actions with side effects you cannot reverse, like sending an email</td></tr>
+            <tr><td>Macro commands combine others without new invoker code</td><td>Macro undo must run in reverse order</td><td>Long-lived commands holding stale receiver references</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑧ When to Use It</div>
+        <ul class="checklist">
+          <li>You want to parameterize objects (buttons, menu items, slots) with actions to perform</li>
+          <li>You need to queue requests, schedule them, or run them on another thread</li>
+          <li>You need undo, redo, or a history of operations</li>
+          <li>You need to log changes so you can replay them after a crash</li>
+          <li>You want to build high-level operations (macros, transactions) from primitive ones</li>
+        </ul>
+      </div>
+
+      <div class="pattern-step">
+        <div class="step-label">⑨ Quick Quiz</div>
+        <div id="quickQuiz"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S3 BUILD -->
+  <section class="guide-section" id="s3" style="margin-top:3.5rem">
+    <div class="section-eyebrow">Section 3 · Building the API</div>
+    <h2 class="section-title">From one button to seven slots</h2>
+    <div class="section-rule"></div>
+    <h3>Step 1: The Command interface and the first command</h3>
+    <p>All command objects implement one interface with one method. The first concrete command wraps a <code>Light</code> receiver.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="first">Copy</button><div class="code-block" data-code="first" data-lang="java"></div></div>
+    <h3>Step 2: A simple remote with one slot</h3>
+    <p>The <code>SimpleRemoteControl</code> holds one command. Pressing the button calls <code>execute()</code> and nothing else. Load a <code>GarageDoorOpenCommand</code> into the same slot and the remote's code does not change.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="simple">Copy</button><div class="code-block" data-code="simple" data-lang="java"></div></div>
+    <h3>Step 3: The full remote and the null object</h3>
+    <p>The real remote holds two arrays of seven commands. To avoid checking for <code>null</code> every time a button is pressed, every slot starts with a <code>NoCommand</code>.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="remote">Copy</button><div class="code-block" data-code="remote" data-lang="java"></div></div>
+    <div class="callout success"><b>Null Object:</b> <code>NoCommand</code> is a null object, one that does nothing when <code>execute()</code> is called. Use one when there is no meaningful object to return but you don't want clients to handle <code>null</code>. The book notes some people count it as a design pattern of its own.</div>
+  </section>
+
+  <!-- S4 LAB -->
+  <section class="guide-section" id="s4">
+    <div class="section-eyebrow">Section 4 · Put the remote through its paces</div>
+    <h2 class="section-title">Remote control lab</h2>
+    <div class="section-rule"></div>
+    <p>This is the remote from the chapter, loaded the way <code>RemoteLoader</code> loads it. Press the buttons and watch which receiver reacts. The console prints what the vendor classes print in the book. Undo reverses only the <strong>last</strong> command, exactly like <code>RemoteControlWithUndo</code>.</p>
+    <div class="remote-lab">
+      <div>
+        <div class="remote" aria-label="Remote control">
+          <div class="remote-top"><span>HOME AUTOMATION OR BUST</span><span class="remote-led" id="led"></span></div>
+          <div id="slots"></div>
+          <button class="rbtn undo" id="undoBtn">↶ Undo</button>
+          <div class="undo-readout" id="undoTxt">undoCommand = NoCommand</div>
+        </div>
+      </div>
+      <div>
+        <div class="house" id="house"></div>
+        <div class="console" id="console" aria-live="polite"></div>
+        <div class="lab-tools">
+          <button id="printRemote">Print remote (toString)</button>
+          <button id="resetLab">Reset house</button>
+        </div>
+        <div class="lab-note">Slot 6 holds the Party Mode macro: one button runs four commands. Slot 2 and slot 3 share the same ceiling fan to show state-based undo.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S5 UNDO -->
+  <section class="guide-section" id="s5">
+    <div class="section-eyebrow">Section 5 · The undo button</div>
+    <h2 class="section-title">Commands that reverse themselves</h2>
+    <div class="section-rule"></div>
+    <p>Undo is three small changes. Add <code>undo()</code> to the interface. Make each command do the opposite of its <code>execute()</code>. Have the remote remember the last command it ran.</p>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">LightOnCommand.java</div><div class="code-block" data-code="lightUndo" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">RemoteControlWithUndo.java (excerpt)</div><div class="code-block" data-code="remoteUndo" data-lang="java"></div></div>
+    </div>
+    <h3>Using state to implement undo</h3>
+    <p>For a light, the opposite of <code>on()</code> is simply <code>off()</code>. A ceiling fan has four speeds, so its commands have to <strong>remember the previous speed</strong> before changing it.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="fan">Copy</button><div class="code-block" data-code="fan" data-lang="java"></div></div>
+    <div class="callout info"><b>Multi-level undo:</b> the book's remote remembers one command. To undo many steps, push every executed command onto a <strong>stack</strong>. Each undo press pops the top command and calls its <code>undo()</code>.</div>
+  </section>
+
+  <!-- S6 MACRO -->
+  <section class="guide-section" id="s6">
+    <div class="section-eyebrow">Section 6 · Every remote needs a Party Mode</div>
+    <h2 class="section-title">Macro commands</h2>
+    <div class="section-rule"></div>
+    <p>One button should dim the lights, turn on the stereo and TV, and start the hot tub. Instead of writing a <code>PartyCommand</code> that hard-codes four devices, the book builds a <code>MacroCommand</code> that holds an array of other commands.</p>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">MacroCommand.java</div><div class="code-block" data-code="macro" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">Loading it into a slot</div><div class="code-block" data-code="macroLoad" data-lang="java"></div></div>
+    </div>
+    <div class="callout warning"><b>Undo order matters:</b> a macro's <code>undo()</code> walks its commands <strong>backwards</strong>. The last thing switched on is the first thing switched off, the same way you would unwind a transaction.</div>
+  </section>
+
+  <!-- S7 LAMBDA -->
+  <section class="guide-section" id="s7">
+    <div class="section-eyebrow">Section 7 · Simplifying with lambdas</div>
+    <h2 class="section-title">Commands as lambda expressions</h2>
+    <div class="section-rule"></div>
+    <p>When <code>Command</code> has a single abstract method, Java treats it as a functional interface. You can then skip the concrete command classes and pass a lambda or method reference straight into the slot.</p>
+    <div class="compare">
+      <div class="bad"><h4>Before: a class per action</h4><div class="code-wrap"><div class="code-block" data-code="lambdaBefore" data-lang="java"></div></div></div>
+      <div class="good"><h4>After: a method reference</h4><div class="code-wrap"><div class="code-block" data-code="lambdaAfter" data-lang="java"></div></div></div>
+    </div>
+    <div class="callout danger"><b>The catch:</b> a lambda can only stand in for a single method. Once <code>Command</code> also declares <code>undo()</code>, it is no longer a functional interface and lambdas won't work. Undo needs real command classes, or a pair of lambdas wrapped in one object.</div>
+  </section>
+
+  <!-- S8 QUEUE -->
+  <section class="guide-section" id="s8">
+    <div class="section-eyebrow">Section 8 · More uses: queuing requests</div>
+    <h2 class="section-title">Commands on a job queue</h2>
+    <div class="section-rule"></div>
+    <p>A command packages a piece of computation (a receiver plus a set of actions) as a first-class object. The client creates it now, and something else can run it much later, maybe on a different thread. The book's examples are schedulers, thread pools and job queues.</p>
+    <div class="queue" aria-label="Job queue diagram">
+      <span class="job">CompilerTask</span><span class="job">NetworkFetch</span><span class="job">FinancialCalc</span><span class="job">RayTrace</span><span class="job">DistributedCompute</span>
+      <span class="arrow">→ queue →</span>
+      <span class="thread">Thread 1: job.execute()</span><span class="thread">Thread 2: job.execute()</span><span class="thread">Thread 3: job.execute()</span>
+    </div>
+    <p style="margin-top:1rem">Each worker thread removes a command from the queue, calls <code>execute()</code>, waits for it to finish, then takes the next one. The queue and threads know nothing about what the jobs compute. They only know the <code>Command</code> interface.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="queue">Copy</button><div class="code-block" data-code="queue" data-lang="java"></div></div>
+  </section>
+
+  <!-- S9 LOG -->
+  <section class="guide-section" id="s9">
+    <div class="section-eyebrow">Section 9 · More uses: logging requests</div>
+    <h2 class="section-title">Crash recovery with a command log</h2>
+    <div class="section-rule"></div>
+    <p>Some applications must log every action and recover after a crash by running those actions again. Add two methods to the interface, <code>store()</code> and <code>load()</code>. As each command runs, store it to disk. After a crash, load the commands and call <code>execute()</code> on each in order.</p>
+    <div class="flow">
+      <div class="flow-step"><span class="n">1</span><b>Execute and store</b><span>Each command runs, then <code>store()</code> appends it to the log on disk.</span></div>
+      <div class="flow-step"><span class="n">2</span><b>Checkpoint</b><span>Save the full data structure only now and then, because it is too big to save on every change.</span></div>
+      <div class="flow-step"><span class="n">3</span><b>Crash</b><span>The system fails. Changes since the checkpoint exist only in the log.</span></div>
+      <div class="flow-step"><span class="n">4</span><b>Load and replay</b><span><code>load()</code> restores the commands, and each one's <code>execute()</code> runs in order on top of the checkpoint.</span></div>
+    </div>
+    <div class="callout info"><b>The book's example:</b> a spreadsheet logs each operation instead of writing the whole sheet to disk on every edit. Extend the idea to groups of operations and you get <strong>transactions</strong>, where either all the operations complete or none of them do.</div>
+  </section>
+
+  <!-- S10 WRAP -->
+  <section class="guide-section" id="s10">
+    <div class="section-eyebrow">Section 10 · Tools for your design toolbox</div>
+    <h2 class="section-title">Bullet points</h2>
+    <div class="section-rule"></div>
+    <ul class="bullets" id="bullets"></ul>
+    <h3>Where Command sits in your toolbox</h3>
+    <div class="toolbox">
+      <div class="card"><h4>OO basics</h4><ul><li>Abstraction</li><li>Encapsulation</li><li>Polymorphism</li><li>Inheritance</li></ul></div>
+      <div class="card"><h4>OO principles used here</h4><ul><li>Encapsulate what varies</li><li>Program to interfaces, not implementations</li><li>Strive for loosely coupled designs</li><li>Classes open for extension, closed for modification</li></ul></div>
+      <div class="card"><h4>Related patterns</h4><ul><li><b>Observer</b>: Swing listeners are both</li><li><b>Strategy</b>: also wraps behavior, but chooses how, not what</li><li><b>Composite</b>: a macro is a composite command</li><li><b>Memento</b>: stores state for undo</li></ul></div>
+    </div>
+  </section>
+
+  <!-- S11 QUIZ -->
+  <section class="guide-section" id="s11">
+    <div class="section-eyebrow">Section 11 · Practice</div>
+    <h2 class="section-title">Chapter quiz</h2>
+    <div class="section-rule"></div>
+    <p>Eight questions covering the whole chapter. Your score updates as you answer.</p>
+    <div id="masterQuiz"></div>
+    <div class="quiz-score" id="score">Score: 0 / 8</div>
+    <footer>Study notes for Chapter 6 of <em>Head First Design Patterns</em>, 2nd edition, by Eric Freeman and Elisabeth Robson (O'Reilly, 2020). Java examples follow the book; the Python, C++ and JavaScript versions are translations.</footer>
+  </section>
+  </div>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Theme ---------- */
+const root = document.documentElement;
+const setTheme = t => {
+  root.dataset.theme = t;
+  document.querySelectorAll('.theme-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+  try { localStorage.setItem('ch6-theme', t); } catch (e) {}
+};
+let saved = null; try { saved = localStorage.getItem('ch6-theme'); } catch (e) {}
+setTheme(saved || root.dataset.theme || 'dark');
+document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)));
+
+/* ---------- Nav ---------- */
+const NAV = [
+  ['Start', [['top','Overview','']]],
+  ['The story', [['s1','Home Automation or Bust','st'],['s2','The Objectville Diner','st']]],
+  ['The pattern', [['p-command','Command Pattern','bh']]],
+  ['Building it', [['s3','From one slot to seven','st'],['s4','Remote control lab','ex'],['s5','Undo','bh'],['s6','Macro commands','bh'],['s7','Lambdas','st']]],
+  ['More uses', [['s8','Queuing requests','bh'],['s9','Logging requests','bh']]],
+  ['Wrap-up', [['s10','Bullet points & toolbox','st'],['s11','Chapter quiz','qz']]]
+];
+const tag = {st:['b-st','HF'],bh:['b-bh','BH'],ex:['b-ex','LAB'],qz:['b-qz','QZ']};
+$('#nav').innerHTML = NAV.map(([g, items]) => `<div class="nav-section">${g}</div>` + items.map(([id, t, k]) =>
+  `<a class="nav-link" href="#${id}" data-id="${id}"><span class="nav-dot"></span>${t}${k ? `<span class="nav-badge ${tag[k][0]}">${tag[k][1]}</span>` : ''}</a>`).join('')).join('');
+const ids = NAV.flatMap(g => g[1].map(i => i[0]));
+let visited = new Set();
+try { visited = new Set(JSON.parse(localStorage.getItem('ch6-visited') || '[]')); } catch (e) {}
+const paint = () => {
+  document.querySelectorAll('.nav-link').forEach(a => a.querySelector('.nav-dot').classList.toggle('visited', visited.has(a.dataset.id)));
+  const pct = Math.round(100 * ids.filter(i => visited.has(i)).length / ids.length);
+  $('#prog').style.width = pct + '%'; $('#prog-txt').textContent = pct + '%';
+};
+const navObs = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const id = e.target.id;
+    document.querySelectorAll('.nav-link').forEach(a => a.classList.toggle('active', a.dataset.id === id));
+    visited.add(id);
+    try { localStorage.setItem('ch6-visited', JSON.stringify([...visited])); } catch (err) {}
+    paint();
+  });
+}, {rootMargin: '-35% 0px -55% 0px'});
+ids.forEach(i => { const el = document.getElementById(i); if (el) navObs.observe(el); });
+paint();
+const menu = $('#menu');
+menu.addEventListener('click', () => { const o = document.body.classList.toggle('nav-open'); menu.setAttribute('aria-expanded', o); });
+$('#nav').addEventListener('click', e => { if (e.target.closest('a')) { document.body.classList.remove('nav-open'); menu.setAttribute('aria-expanded', false); } });
+
+/* ---------- Highlighter ---------- */
+const KW = {
+  java: 'public private protected class interface implements extends void new return if else for int static final null this import throws try catch while',
+  pseudo: 'interface class implements new return if else for each in',
+  python: 'from import class def return if else elif for in None self pass and not or lambda True False',
+  cpp: 'include class public private protected virtual void override return if else for int new const auto std using struct nullptr default',
+  js: 'class constructor return if else for of new const let this extends null'
+};
+const kwSets = Object.fromEntries(Object.entries(KW).map(([k, v]) => [k, new Set(v.split(' '))]));
+const hl = (src, lang) => {
+  const kws = kwSets[lang] || kwSets.java;
+  const cm = lang === 'python' ? '#.*' : '\\/\\/.*';
+  const re = new RegExp(`(${cm})|("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')|(\\b\\d+\\b)|([A-Za-z_]\\w*)|([\\s\\S])`, 'g');
+  let out = '', m;
+  while ((m = re.exec(src))) {
+    if (m[1]) out += `<span class="cm">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="str">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="num">${m[3]}</span>`;
+    else if (m[4]) {
+      const w = m[4], next = src.slice(re.lastIndex).match(/^\s*\(/);
+      if (kws.has(w)) out += `<span class="kw">${w}</span>`;
+      else if (/^[A-Z]/.test(w)) out += `<span class="cls">${w}</span>`;
+      else if (next) out += `<span class="fn">${w}</span>`;
+      else out += w;
+    } else out += esc(m[5]);
+  }
+  return out;
+};
+
+/* ---------- Code samples ---------- */
+const CODE = {
+ifchain: `// RemoteControl knows every vendor class
+void onButtonPressed(int slot) {
+    if (slots[slot] instanceof Light) {
+        ((Light) slots[slot]).on();
+    } else if (slots[slot] instanceof Hottub) {
+        ((Hottub) slots[slot]).jetsOn();
+    } else if (slots[slot] instanceof GarageDoor) {
+        ((GarageDoor) slots[slot]).up();
+    } // ...edit me for every new vendor
+}`,
+joe: `// RemoteControl knows only Command
+void onButtonPressed(int slot) {
+    onCommands[slot].execute();
+}
+
+// Vendor knowledge lives in the command
+class LightOnCommand implements Command {
+    Light light;
+    public void execute() { light.on(); }
+}`,
+first: `public interface Command {
+    public void execute();
+}
+
+public class LightOnCommand implements Command {
+    Light light;
+
+    public LightOnCommand(Light light) {
+        this.light = light;      // the receiver
+    }
+
+    public void execute() {
+        light.on();              // the action
+    }
+}`,
+simple: `public class SimpleRemoteControl {
+    Command slot;
+
+    public void setCommand(Command command) {
+        slot = command;
+    }
+
+    public void buttonWasPressed() {
+        slot.execute();
+    }
+}
+
+public class RemoteControlTest {
+    public static void main(String[] args) {
+        SimpleRemoteControl remote = new SimpleRemoteControl();
+        Light light = new Light();
+        GarageDoor garageDoor = new GarageDoor();
+
+        remote.setCommand(new LightOnCommand(light));
+        remote.buttonWasPressed();     // Light is on
+        remote.setCommand(new GarageDoorOpenCommand(garageDoor));
+        remote.buttonWasPressed();     // Garage Door is Open
+    }
+}`,
+remote: `public class RemoteControl {
+    Command[] onCommands;
+    Command[] offCommands;
+
+    public RemoteControl() {
+        onCommands = new Command[7];
+        offCommands = new Command[7];
+        Command noCommand = new NoCommand();
+        for (int i = 0; i < 7; i++) {
+            onCommands[i] = noCommand;
+            offCommands[i] = noCommand;
+        }
+    }
+
+    public void setCommand(int slot, Command onCommand, Command offCommand) {
+        onCommands[slot] = onCommand;
+        offCommands[slot] = offCommand;
+    }
+
+    public void onButtonWasPushed(int slot)  { onCommands[slot].execute(); }
+    public void offButtonWasPushed(int slot) { offCommands[slot].execute(); }
+}
+
+public class NoCommand implements Command {
+    public void execute() { }    // does nothing, on purpose
+}`,
+lightUndo: `public interface Command {
+    public void execute();
+    public void undo();
+}
+
+public class LightOnCommand implements Command {
+    Light light;
+
+    public LightOnCommand(Light light) {
+        this.light = light;
+    }
+    public void execute() {
+        light.on();
+    }
+    public void undo() {
+        light.off();     // opposite of execute()
+    }
+}`,
+remoteUndo: `Command undoCommand;   // last command run
+
+public RemoteControlWithUndo() {
+    // ...fill slots with NoCommand...
+    undoCommand = noCommand;
+}
+
+public void onButtonWasPushed(int slot) {
+    onCommands[slot].execute();
+    undoCommand = onCommands[slot];
+}
+
+public void offButtonWasPushed(int slot) {
+    offCommands[slot].execute();
+    undoCommand = offCommands[slot];
+}
+
+public void undoButtonWasPushed() {
+    undoCommand.undo();
+}`,
+fan: `public class CeilingFanHighCommand implements Command {
+    CeilingFan ceilingFan;
+    int prevSpeed;                      // local state for undo
+
+    public CeilingFanHighCommand(CeilingFan ceilingFan) {
+        this.ceilingFan = ceilingFan;
+    }
+
+    public void execute() {
+        prevSpeed = ceilingFan.getSpeed();   // remember first
+        ceilingFan.high();
+    }
+
+    public void undo() {
+        if (prevSpeed == CeilingFan.HIGH) {
+            ceilingFan.high();
+        } else if (prevSpeed == CeilingFan.MEDIUM) {
+            ceilingFan.medium();
+        } else if (prevSpeed == CeilingFan.LOW) {
+            ceilingFan.low();
+        } else if (prevSpeed == CeilingFan.OFF) {
+            ceilingFan.off();
+        }
+    }
+}`,
+macro: `public class MacroCommand implements Command {
+    Command[] commands;
+
+    public MacroCommand(Command[] commands) {
+        this.commands = commands;
+    }
+
+    public void execute() {
+        for (int i = 0; i < commands.length; i++) {
+            commands[i].execute();
+        }
+    }
+
+    public void undo() {
+        for (int i = commands.length - 1; i >= 0; i--) {
+            commands[i].undo();
+        }
+    }
+}`,
+macroLoad: `Light light = new Light("Living Room");
+TV tv = new TV("Living Room");
+Stereo stereo = new Stereo("Living Room");
+Hottub hottub = new Hottub();
+
+Command[] partyOn  = { new LightOnCommand(light),
+                       new StereoOnCommand(stereo),
+                       new TVOnCommand(tv),
+                       new HottubOnCommand(hottub) };
+Command[] partyOff = { new LightOffCommand(light),
+                       new StereoOffCommand(stereo),
+                       new TVOffCommand(tv),
+                       new HottubOffCommand(hottub) };
+
+MacroCommand partyOnMacro  = new MacroCommand(partyOn);
+MacroCommand partyOffMacro = new MacroCommand(partyOff);
+
+remoteControl.setCommand(0, partyOnMacro, partyOffMacro);`,
+lambdaBefore: `LightOnCommand livingRoomLightOn =
+    new LightOnCommand(livingRoomLight);
+LightOffCommand livingRoomLightOff =
+    new LightOffCommand(livingRoomLight);
+
+remoteControl.setCommand(0,
+    livingRoomLightOn, livingRoomLightOff);`,
+lambdaAfter: `// No LightOnCommand class needed
+remoteControl.setCommand(0,
+    () -> livingRoomLight.on(),
+    () -> livingRoomLight.off());
+
+// or with method references
+remoteControl.setCommand(0,
+    livingRoomLight::on,
+    livingRoomLight::off);`,
+queue: `// Any object that implements Command can go on the queue
+BlockingQueue<Command> jobQueue = new LinkedBlockingQueue<>();
+
+jobQueue.put(new CompilerTaskCommand(project));
+jobQueue.put(new NetworkFetchCommand(url));
+
+// each worker thread runs this loop
+while (true) {
+    Command job = jobQueue.take();   // wait for the next job
+    job.execute();                   // worker has no idea what it does
+}`
+};
+
+const CORE = {
+pseudo: `interface Command {
+  execute()
+  undo()
+}
+
+class Light {                          // Receiver
+  on()  { print "Light is on" }
+  off() { print "Light is off" }
+}
+
+class LightOnCommand implements Command {
+  light
+  execute() { light.on() }
+  undo()    { light.off() }
+}
+
+class NoCommand implements Command {   // null object
+  execute() { }
+  undo()    { }
+}
+
+class RemoteControl {                  // Invoker
+  onCommands[7], offCommands[7] = NoCommand
+  undoCommand = NoCommand
+
+  setCommand(slot, on, off) { onCommands[slot] = on; offCommands[slot] = off }
+  onButtonWasPushed(slot) {
+    onCommands[slot].execute()
+    undoCommand = onCommands[slot]
+  }
+  undoButtonWasPushed() { undoCommand.undo() }
+}
+
+// Client (RemoteLoader)
+light  = new Light()
+remote = new RemoteControl()
+remote.setCommand(0, new LightOnCommand(light), new LightOffCommand(light))
+remote.onButtonWasPushed(0)     // Light is on
+remote.undoButtonWasPushed()    // Light is off`,
+java: `public interface Command {
+    void execute();
+    void undo();
+}
+
+public class Light {                                // Receiver
+    public void on()  { System.out.println("Light is on"); }
+    public void off() { System.out.println("Light is off"); }
+}
+
+public class LightOnCommand implements Command {    // ConcreteCommand
+    Light light;
+    public LightOnCommand(Light light) { this.light = light; }
+    public void execute() { light.on(); }
+    public void undo()    { light.off(); }
+}
+
+public class NoCommand implements Command {
+    public void execute() { }
+    public void undo() { }
+}
+
+public class RemoteControlWithUndo {                // Invoker
+    Command[] onCommands = new Command[7];
+    Command[] offCommands = new Command[7];
+    Command undoCommand;
+
+    public RemoteControlWithUndo() {
+        Command noCommand = new NoCommand();
+        for (int i = 0; i < 7; i++) {
+            onCommands[i] = noCommand;
+            offCommands[i] = noCommand;
+        }
+        undoCommand = noCommand;
+    }
+    public void setCommand(int slot, Command on, Command off) {
+        onCommands[slot] = on;
+        offCommands[slot] = off;
+    }
+    public void onButtonWasPushed(int slot) {
+        onCommands[slot].execute();
+        undoCommand = onCommands[slot];
+    }
+    public void undoButtonWasPushed() { undoCommand.undo(); }
+}
+
+public class RemoteLoader {                         // Client
+    public static void main(String[] args) {
+        RemoteControlWithUndo remote = new RemoteControlWithUndo();
+        Light light = new Light();
+        remote.setCommand(0, new LightOnCommand(light), new LightOffCommand(light));
+        remote.onButtonWasPushed(0);     // Light is on
+        remote.undoButtonWasPushed();    // Light is off
+    }
+}`,
+python: `from abc import ABC, abstractmethod
+
+class Command(ABC):
+    @abstractmethod
+    def execute(self): ...
+    @abstractmethod
+    def undo(self): ...
+
+class Light:                                  # Receiver
+    def on(self):  print("Light is on")
+    def off(self): print("Light is off")
+
+class LightOnCommand(Command):                # ConcreteCommand
+    def __init__(self, light): self.light = light
+    def execute(self): self.light.on()
+    def undo(self):    self.light.off()
+
+class LightOffCommand(Command):
+    def __init__(self, light): self.light = light
+    def execute(self): self.light.off()
+    def undo(self):    self.light.on()
+
+class NoCommand(Command):                     # null object
+    def execute(self): pass
+    def undo(self): pass
+
+class RemoteControl:                          # Invoker
+    def __init__(self, slots=7):
+        self.on_commands = [NoCommand()] * slots
+        self.off_commands = [NoCommand()] * slots
+        self.undo_command = NoCommand()
+
+    def set_command(self, slot, on_cmd, off_cmd):
+        self.on_commands[slot] = on_cmd
+        self.off_commands[slot] = off_cmd
+
+    def on_button_was_pushed(self, slot):
+        self.on_commands[slot].execute()
+        self.undo_command = self.on_commands[slot]
+
+    def undo_button_was_pushed(self):
+        self.undo_command.undo()
+
+# Client
+light = Light()
+remote = RemoteControl()
+remote.set_command(0, LightOnCommand(light), LightOffCommand(light))
+remote.on_button_was_pushed(0)    # Light is on
+remote.undo_button_was_pushed()   # Light is off`,
+cpp: `#include <array>
+#include <iostream>
+#include <memory>
+
+struct Command {                                   // Command
+    virtual void execute() = 0;
+    virtual void undo() = 0;
+    virtual ~Command() = default;
+};
+
+struct Light {                                     // Receiver
+    void on()  { std::cout << "Light is on\\n"; }
+    void off() { std::cout << "Light is off\\n"; }
+};
+
+struct LightOnCommand : Command {                  // ConcreteCommand
+    Light& light;
+    explicit LightOnCommand(Light& l) : light(l) {}
+    void execute() override { light.on(); }
+    void undo() override { light.off(); }
+};
+
+struct NoCommand : Command {
+    void execute() override {}
+    void undo() override {}
+};
+
+class RemoteControl {                              // Invoker
+    std::shared_ptr<Command> none = std::make_shared<NoCommand>();
+    std::array<std::shared_ptr<Command>, 7> onCmds, offCmds;
+    std::shared_ptr<Command> undoCmd = none;
+public:
+    RemoteControl() { onCmds.fill(none); offCmds.fill(none); }
+    void setCommand(int slot, std::shared_ptr<Command> on, std::shared_ptr<Command> off) {
+        onCmds[slot] = on; offCmds[slot] = off;
+    }
+    void onButtonWasPushed(int slot) { onCmds[slot]->execute(); undoCmd = onCmds[slot]; }
+    void undoButtonWasPushed() { undoCmd->undo(); }
+};
+
+int main() {                                       // Client
+    Light light;
+    RemoteControl remote;
+    remote.setCommand(0, std::make_shared<LightOnCommand>(light), nullptr);
+    remote.onButtonWasPushed(0);    // Light is on
+    remote.undoButtonWasPushed();   // Light is off
+}`,
+js: `// Receiver
+class Light {
+  on()  { console.log("Light is on"); }
+  off() { console.log("Light is off"); }
+}
+
+// ConcreteCommands share the shape { execute, undo }
+class LightOnCommand {
+  constructor(light) { this.light = light; }
+  execute() { this.light.on(); }
+  undo()    { this.light.off(); }
+}
+class LightOffCommand {
+  constructor(light) { this.light = light; }
+  execute() { this.light.off(); }
+  undo()    { this.light.on(); }
+}
+const noCommand = { execute() {}, undo() {} };   // null object
+
+// Invoker
+class RemoteControl {
+  constructor(slots = 7) {
+    this.onCommands = Array(slots).fill(noCommand);
+    this.offCommands = Array(slots).fill(noCommand);
+    this.undoCommand = noCommand;
+  }
+  setCommand(slot, on, off) {
+    this.onCommands[slot] = on;
+    this.offCommands[slot] = off;
+  }
+  onButtonWasPushed(slot) {
+    this.onCommands[slot].execute();
+    this.undoCommand = this.onCommands[slot];
+  }
+  undoButtonWasPushed() { this.undoCommand.undo(); }
+}
+
+// Client
+const light = new Light();
+const remote = new RemoteControl();
+remote.setCommand(0, new LightOnCommand(light), new LightOffCommand(light));
+remote.onButtonWasPushed(0);   // Light is on
+remote.undoButtonWasPushed();  // Light is off`
+};
+// fix C++ sample: the off command placeholder
+CORE.cpp = CORE.cpp.replace('std::make_shared<LightOnCommand>(light), nullptr', 'std::make_shared<LightOnCommand>(light), std::make_shared<NoCommand>()');
+
+document.querySelectorAll('.code-block[data-code]').forEach(el => { el.innerHTML = hl(CODE[el.dataset.code], el.dataset.lang); });
+
+const LANGS = [['pseudo','Pseudocode'],['java','Java'],['python','Python'],['cpp','C++'],['js','JavaScript']];
+let curLang = 'java';
+try { curLang = localStorage.getItem('ch6-lang') || 'java'; } catch (e) {}
+const langBar = $('#langBar');
+langBar.insertAdjacentHTML('beforeend', LANGS.map(([k, n]) => `<button class="lang-tab" data-lang="${k}">${n}</button>`).join(''));
+const showLang = k => {
+  curLang = k;
+  $('#coreCode').innerHTML = hl(CORE[k], k);
+  langBar.querySelectorAll('.lang-tab').forEach(b => b.classList.toggle('active', b.dataset.lang === k));
+  try { localStorage.setItem('ch6-lang', k); } catch (e) {}
+};
+langBar.addEventListener('click', e => { const b = e.target.closest('.lang-tab'); if (b) showLang(b.dataset.lang); });
+showLang(CORE[curLang] ? curLang : 'java');
+
+document.querySelectorAll('.copy-btn').forEach(b => b.addEventListener('click', async () => {
+  const k = b.dataset.copy;
+  const txt = k === 'core' ? CORE[curLang] : CODE[k];
+  try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; }
+  catch (e) { b.textContent = 'Copy blocked'; }
+  setTimeout(() => b.textContent = 'Copy', 1400);
+}));
+
+/* ---------- Static content ---------- */
+const VENDORS = [
+  ['Light','on()\noff()'],['CeilingLight','on()\noff()\ndim()'],['OutdoorLight','on()\noff()'],
+  ['CeilingFan','high()\nmedium()\nlow()\noff()\ngetSpeed()'],['GarageDoor','up()\ndown()\nstop()\nlightOn()\nlightOff()'],
+  ['Stereo','on()\noff()\nsetCd()\nsetRadio()\nsetVolume()'],['TV','on()\noff()\nsetInputChannel()\nsetVolume()'],
+  ['Hottub','circulate()\njetsOn()\njetsOff()\nsetTemperature()'],['Sprinkler','waterOn()\nwaterOff()'],
+  ['FaucetControl','openValve()\ncloseValve()'],['SecurityControl','arm()\ndisarm()'],['Thermostat','setTemperature()'],
+  ['GardenLight','setDuskTime()\nsetDawnTime()\nmanualOn()\nmanualOff()'],['ApplianceControl','on()\noff()']
+];
+$('#vendors').innerHTML = VENDORS.map(([n, m]) => `<div class="vendor"><b>${n}</b>${m.replace(/\n/g, '<br>')}</div>`).join('');
+
+const DINER = [
+  ['The Customer gives the Waitress an Order','"A burger with cheese and a malt shake." The order is written on a slip.','createOrder()  ·  Client'],
+  ['The Waitress takes the Order','She doesn\'t read it or care what is on it. She just carries it.','takeOrder()  ·  Invoker.setCommand()'],
+  ['"Order up!"','She places the slip on the counter and calls its one method.','orderUp()  ·  execute()'],
+  ['The Cook follows the slip','The slip tells him what to make: makeBurger(), makeShake().','Receiver actions'],
+];
+$('#dinerFlow').innerHTML = DINER.map(([b, s, r], i) => `<div class="flow-step"><span class="n">${i + 1}</span><b>${b}</b><span>${s}</span><div class="role">${r}</div></div>`).join('');
+
+const MAP = [
+  ['Customer','Client','RemoteLoader','Creates the command and chooses its receiver'],
+  ['Waitress','Invoker','RemoteControl slot','Holds the command and triggers it later'],
+  ['Order slip','Command','LightOnCommand','Packages the receiver with the actions'],
+  ['orderUp()','execute()','onButtonWasPushed()','The single method the invoker calls'],
+  ['Short-order cook','Receiver','Light, GarageDoor','Knows how to do the real work'],
+  ['takeOrder()','setCommand()','setCommand(slot, on, off)','Loads a command into the invoker'],
+];
+$('#mapRows').innerHTML = MAP.map(r => `<tr>${r.map((c, i) => `<td>${i === 3 ? c : `<code>${c}</code>`}</td>`).join('')}</tr>`).join('');
+
+const BULLETS = [
+  'The Command Pattern decouples an object making a request from the one that knows how to perform it.',
+  'A Command object is at the center of this decoupling and encapsulates a receiver with an action, or a set of actions.',
+  'An invoker makes a request of a Command object by calling its execute() method, which invokes those actions on the receiver.',
+  'Invokers can be parameterized with Commands, even dynamically at runtime.',
+  'Commands may support undo by implementing an undo() method that restores the object to its state before execute() was last called.',
+  'MacroCommands are a simple extension of Command that let several commands run at once. MacroCommands can easily support undo() too.',
+  'In practice, it is not uncommon for "smart" Command objects to implement the request themselves rather than delegating to a receiver.',
+  'Commands may also be used to implement logging and transactional systems.'
+];
+$('#bullets').innerHTML = BULLETS.map(b => `<li>${esc(b).replace(/(execute\(\)|undo\(\))/g, '<code>$1</code>')}</li>`).join('');
+
+/* ---------- Quizzes ---------- */
+const mkQuiz = (q, i, prefix) => `<div class="quiz-card" data-q="${prefix}${i}"><div class="quiz-q">${i + 1}. ${q.q}</div><div class="quiz-options">${
+  q.o.map((o, j) => `<button class="quiz-option" data-j="${j}">${'ABCD'[j]}) ${o}</button>`).join('')}</div><div class="quiz-explanation"></div></div>`;
+const QUICK = [{q:'In the Command Pattern, the invoker…', o:['Knows every concrete receiver class','Calls execute() on a command without knowing what it does','Creates the receiver objects','Stores a snapshot of the receiver\'s state'], a:1, e:['That coupling is exactly what the pattern removes.','Correct! The remote only knows the Command interface.','The client creates and wires objects, not the invoker.','That is closer to Memento.']}];
+const MASTER = [
+  {q:'Match the diner: the Waitress plays which role?', o:['Receiver','Client','Invoker','Command'], a:2, e:['The Cook is the receiver.','The Customer is the client.','Correct! She holds the order and calls orderUp() later.','The Order slip is the command.']},
+  {q:'Why does RemoteControl fill every slot with a NoCommand?', o:['To save memory','So it never has to check for null before calling execute()','Because Java arrays cannot be empty','To support logging'], a:1, e:['A shared NoCommand saves little memory; that isn\'t the reason.','Correct! It\'s the Null Object idea: an object that does nothing.','Java arrays default to null, which is the problem being avoided.','Logging uses store() and load().']},
+  {q:'How does CeilingFanHighCommand support undo?', o:['It calls ceilingFan.off()','It saves the fan\'s previous speed in execute() and restores it in undo()','It asks the remote for the last speed','It cannot be undone'], a:1, e:['Off is wrong if the fan was on low before.','Correct! Commands can hold state to reverse their effect.','The remote only knows the last command, not fan speeds.','It can: the book implements it with prevSpeed.']},
+  {q:'In which order does MacroCommand.undo() run its commands?', o:['Same order as execute()','Reverse order','Random order','Only the last one'], a:1, e:['Undo walks the array backwards.','Correct! The last command executed is the first undone.','Order matters for undo.','Every command is undone.']},
+  {q:'Why can\'t lambdas replace commands once undo() is added?', o:['Lambdas are slower','Command is no longer a functional interface, since it has two abstract methods','Lambdas cannot call receiver methods','Java forbids lambdas in arrays'], a:1, e:['Speed isn\'t the issue.','Correct! A lambda implements exactly one abstract method.','They can call receiver methods; that\'s how the book uses them.','That isn\'t a Java rule.']},
+  {q:'Which two methods does the book add to Command to support logging?', o:['save() and restore()','store() and load()','push() and pop()','log() and replay()'], a:1, e:['Close, but not the book\'s names.','Correct! store() writes to disk, load() restores after a crash.','Those are stack operations for multi-level undo.','Not the names used in the chapter.']},
+  {q:'A thread pool pulling jobs off a queue and calling execute() is an example of…', o:['Queuing requests','Logging requests','Macro commands','Lambdas'], a:0, e:['Correct! The workers don\'t know what each job computes.','Logging persists commands for crash recovery.','Macros group commands under one button.','Lambdas are a way to write commands, not a use of them.']},
+  {q:'In Java Swing, an ActionListener attached to a button is…', o:['Only an Observer','Only a Command','Both an Observer and a Command','A Receiver'], a:2, e:['The book shows it is also a command.','It is also an observer of the button.','Correct! actionPerformed() plays the role of execute().','The listener holds the action; it isn\'t the receiver.']}
+];
+$('#quickQuiz').innerHTML = QUICK.map((q, i) => mkQuiz(q, i, 'k')).join('').replace('1. ', '');
+$('#masterQuiz').innerHTML = MASTER.map((q, i) => mkQuiz(q, i, 'm')).join('');
+let score = 0, answered = 0;
+document.addEventListener('click', e => {
+  const b = e.target.closest('.quiz-option'); if (!b || b.disabled) return;
+  const card = b.closest('.quiz-card'), id = card.dataset.q, isM = id[0] === 'm';
+  const q = (isM ? MASTER : QUICK)[+id.slice(1)], j = +b.dataset.j;
+  card.querySelectorAll('.quiz-option').forEach(o => { o.disabled = true; if (+o.dataset.j === q.a) o.classList.add('correct'); });
+  if (j !== q.a) b.classList.add('wrong');
+  const ex = card.querySelector('.quiz-explanation'); ex.textContent = q.e[j]; ex.style.display = 'block';
+  if (isM) { answered++; if (j === q.a) score++; $('#score').textContent = `Score: ${score} / ${MASTER.length}` + (answered === MASTER.length ? (score === MASTER.length ? ' · perfect!' : ' · review the sections you missed') : ''); }
+});
+
+/* ---------- Animation ---------- */
+const svg = $('#animSvg');
+const BOX = {client:[20,40], invoker:[195,40], command:[370,40], receiver:[545,40]};
+const W = 155, H = 74;
+const LABELS = {
+  story: {client:['Customer','writes the order'], invoker:['Waitress','takes & calls it'], command:['Order slip','burger + shake'], receiver:['Short-order cook','makes the meal']},
+  structure: {client:['RemoteLoader','wires things up'], invoker:['RemoteControl','slot 0'], command:['LightOnCommand','light + on()'], receiver:['Light','vendor class']}
+};
+const ROLES = {client:'Client', invoker:'Invoker', command:'Command', receiver:'Receiver'};
+const cx = k => BOX[k][0] + W / 2, mid = BOX.client[1] + H / 2;
+const EDGES = {
+  create: `M${cx('client')} ${BOX.client[1]} C ${cx('client')} -10, ${cx('command')} -10, ${cx('command')} ${BOX.command[1]}`,
+  give: `M${BOX.client[0] + W} ${mid} L${BOX.invoker[0]} ${mid}`,
+  exec: `M${BOX.invoker[0] + W} ${mid} L${BOX.command[0]} ${mid}`,
+  act: `M${BOX.command[0] + W} ${mid} L${BOX.receiver[0]} ${mid}`
+};
+svg.innerHTML = `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--muted)"/></marker></defs>` +
+  Object.entries(EDGES).map(([k, d]) => `<path class="anim-edge" id="e-${k}" d="${d}" marker-end="url(#ah)"/>`).join('') +
+  Object.entries(BOX).map(([k, [x, y]]) => `<g><rect class="anim-box" id="b-${k}" x="${x}" y="${y}" width="${W}" height="${H}" rx="12"/>
+    <text class="anim-role" x="${x + 12}" y="${y + 19}">${ROLES[k]}</text>
+    <text class="anim-label" id="l-${k}" x="${x + 12}" y="${y + 42}"></text>
+    <text class="anim-sub" id="s-${k}" x="${x + 12}" y="${y + 60}"></text></g>`).join('') +
+  `<text class="anim-sub" x="${cx('client')}" y="${mid + H / 2 + 40}" text-anchor="middle" id="footA"></text>
+   <text class="anim-sub" x="${cx('receiver')}" y="${mid + H / 2 + 40}" text-anchor="middle" id="footB"></text>
+   <g class="anim-packet" id="pkt"><circle r="7"/><text id="pktTxt" y="-12" text-anchor="middle"></text></g>`;
+const setLabels = mode => Object.keys(BOX).forEach(k => { $('#l-' + k).textContent = LABELS[mode][k][0]; $('#s-' + k).textContent = LABELS[mode][k][1]; });
+
+const STEPS = {
+  story: [
+    {box:['client'], edge:'create', pkt:'Order', made:['command'], phase:'Create', title:'The customer writes an order', cap:'The order slip captures the whole request: what to make and, implicitly, who will make it.', code:'Order order = new Order(cook, "burger", "shake");'},
+    {box:['client','invoker'], edge:'give', pkt:'takeOrder', phase:'Hand off', title:'The waitress takes the order', cap:'She stores the slip. She never reads it, so new menu items need no change to how she works.', code:'waitress.takeOrder(order);   // setCommand()'},
+    {box:['invoker','command'], edge:'exec', pkt:'orderUp()', phase:'Invoke', title:'"Order up!"', cap:'Later, she calls the slip\'s one method. That single call is all she knows about the request.', code:'order.orderUp();             // execute()'},
+    {box:['command','receiver'], edge:'act', pkt:'makeBurger()', made:['receiver'], phase:'Act', title:'The cook follows the slip', cap:'The slip directs the cook. Only the slip knows the receiver and the exact actions.', code:'cook.makeBurger(); cook.makeShake();'},
+    {box:['invoker','command','receiver'], edge:'act', pkt:'undo', phase:'Undo', title:'Sent back to the kitchen', cap:'Because the request is an object, it can carry its own reversal. The waitress just says "undo".', code:'order.undo();                // reverses the actions'}
+  ],
+  structure: [
+    {box:['client'], edge:'create', pkt:'new', made:['command'], phase:'Create', title:'Client creates a ConcreteCommand', cap:'RemoteLoader builds a LightOnCommand and hands it the receiver it should control.', code:'Command lightOn = new LightOnCommand(livingRoomLight);'},
+    {box:['client','invoker'], edge:'give', pkt:'setCommand', phase:'Hand off', title:'Client loads the invoker', cap:'The command goes into slot 0. The remote stores it as a plain Command.', code:'remote.setCommand(0, lightOn, lightOff);'},
+    {box:['invoker','command'], edge:'exec', pkt:'execute()', phase:'Invoke', title:'Button pressed: invoker calls execute()', cap:'The remote doesn\'t know it is a light. It calls execute() and remembers the command for undo.', code:'onCommands[0].execute(); undoCommand = onCommands[0];'},
+    {box:['command','receiver'], edge:'act', pkt:'on()', made:['receiver'], phase:'Act', title:'Command calls the receiver', cap:'LightOnCommand turns the request into the vendor\'s own method.', code:'light.on();   // "Living Room light is on"'},
+    {box:['invoker','command','receiver'], edge:'act', pkt:'off()', phase:'Undo', title:'Undo button: undoCommand.undo()', cap:'The remote calls undo() on the last command, which calls the opposite receiver method.', code:'undoCommand.undo();  →  light.off();'}
+  ]
+};
+let mode = 'story', step = -1, timer = null, playing = false;
+const pkt = $('#pkt');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dots = () => { $('#animDots').innerHTML = STEPS[mode].map((_, i) => `<span class="${i <= step ? 'on' : ''}"></span>`).join(''); };
+const movePacket = (edge, label) => {
+  const p = $('#e-' + edge), len = p.getTotalLength();
+  $('#pktTxt').textContent = label; pkt.style.opacity = 1;
+  const rev = label === 'off()' || label === 'undo';
+  const t0 = performance.now(), dur = reduce ? 1 : 900;
+  const tick = now => {
+    const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    const pt = p.getPointAtLength(len * e);
+    pkt.setAttribute('transform', `translate(${pt.x},${pt.y})`);
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+};
+const render = () => {
+  const s = STEPS[mode][step];
+  document.querySelectorAll('.anim-box').forEach(b => b.classList.remove('active', 'made'));
+  document.querySelectorAll('.anim-edge').forEach(e => e.classList.remove('flash'));
+  STEPS[mode].slice(0, step + 1).forEach(x => (x.made || []).forEach(m => $('#b-' + m).classList.add('made')));
+  if (s.phase === 'Undo') $('#b-receiver').classList.remove('made');
+  s.box.forEach(b => $('#b-' + b).classList.add('active'));
+  $('#e-' + s.edge).classList.add('flash');
+  if (s.phase === 'Undo') $('#e-exec').classList.add('flash');
+  movePacket(s.edge, s.pkt);
+  $('#animPhase').textContent = s.phase;
+  $('#animNum').textContent = `Step ${step + 1} of ${STEPS[mode].length}`;
+  $('#animTitle').textContent = s.title;
+  $('#animCap').textContent = s.cap;
+  $('#animCode').textContent = 'In code: ' + s.code;
+  dots();
+};
+const reset = () => {
+  clearInterval(timer); playing = false; step = -1; pkt.style.opacity = 0;
+  document.querySelectorAll('.anim-box').forEach(b => b.classList.remove('active', 'made'));
+  document.querySelectorAll('.anim-edge').forEach(e => e.classList.remove('flash'));
+  $('#animPhase').textContent = 'Ready'; $('#animNum').textContent = '';
+  $('#animTitle').textContent = 'See it in action';
+  $('#animCap').textContent = 'Press Play. Watch the highlighted box, read the role labels, then the "In code" line.';
+  $('#animCode').textContent = '';
+  $('#animPlay').style.display = ''; $('#animPause').style.display = 'none'; $('#animReplay').style.display = 'none';
+  setLabels(mode); dots();
+};
+const advance = () => {
+  if (step >= STEPS[mode].length - 1) { clearInterval(timer); playing = false; $('#animPause').style.display = 'none'; $('#animReplay').style.display = ''; $('#animPlay').style.display = 'none'; return; }
+  step++; render();
+  if (step === STEPS[mode].length - 1) advance();
+};
+const play = () => {
+  playing = true; $('#animPlay').style.display = 'none'; $('#animPause').style.display = ''; $('#animPause').textContent = '❚❚ Pause'; $('#animPause').setAttribute('aria-pressed', 'false');
+  if (step < 0) advance();
+  clearInterval(timer); timer = setInterval(advance, 2800);
+};
+$('#animPlay').addEventListener('click', play);
+$('#animPause').addEventListener('click', () => {
+  if (playing) { clearInterval(timer); playing = false; $('#animPause').textContent = '▶ Resume'; $('#animPause').setAttribute('aria-pressed', 'true'); }
+  else play();
+});
+$('#animReplay').addEventListener('click', () => { reset(); play(); });
+$('#animMode').addEventListener('change', e => { mode = e.target.value; reset(); });
+reset();
+
+/* ---------- Remote control lab ---------- */
+const SPEED = ['off','low','medium','high'];
+const DEV = {
+  lr:   {n:'Living Room Light', c:'Light', s:false},
+  kit:  {n:'Kitchen Light', c:'Light', s:false},
+  fan:  {n:'Living Room Ceiling Fan', c:'CeilingFan', s:0},
+  gar:  {n:'Garage Door', c:'GarageDoor', s:false},
+  st:   {n:'Living Room Stereo', c:'Stereo', s:false},
+  tv:   {n:'Living Room TV', c:'TV', s:false},
+  tub:  {n:'Hot Tub', c:'Hottub', s:false}
+};
+const initial = JSON.stringify(Object.fromEntries(Object.entries(DEV).map(([k, d]) => [k, d.s])));
+const out = [];
+const log = (t, cls = '') => {
+  out.push(`<div class="${cls}">${esc(t)}</div>`); if (out.length > 120) out.shift();
+  const c = $('#console'); c.innerHTML = out.join(''); c.scrollTop = c.scrollHeight;
+};
+const flash = k => { const el = document.getElementById('d-' + k); if (el) { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 500); } };
+const set = (k, v, msg) => { DEV[k].s = v; log(msg); drawHouse(); flash(k); };
+// Receivers' vendor methods
+const R = {
+  lightOn: k => set(k, true, `${DEV[k].n.replace(' Light', '')} light is on`),
+  lightOff: k => set(k, false, `${DEV[k].n.replace(' Light', '')} light is off`),
+  fan: v => set('fan', v, `Living Room ceiling fan is ${v ? 'on ' + SPEED[v] : 'off'}`),
+  garUp: () => set('gar', true, 'Garage Door is Open'),
+  garDown: () => set('gar', false, 'Garage Door is Closed'),
+  stOn: () => { set('st', true, 'Living Room stereo is on'); log('Living Room stereo is set for CD input'); log('Living Room stereo volume set to 11'); },
+  stOff: () => set('st', false, 'Living Room stereo is off'),
+  tvOn: () => { set('tv', true, 'Living Room TV is on'); log('Living Room TV channel is set for DVD'); },
+  tvOff: () => set('tv', false, 'Living Room TV is off'),
+  tubOn: () => { set('tub', true, 'Hottub is heating to a steaming 104 degrees'); log('Hottub is bubbling!'); },
+  tubOff: () => set('tub', false, 'Hottub is cooling to 98 degrees')
+};
+// Concrete commands: {name, execute, undo}
+const simple = (name, ex, un) => ({name, execute: ex, undo: un});
+const fanCmd = (name, speed) => { const c = {name, prev: 0}; c.execute = () => { c.prev = DEV.fan.s; R.fan(speed); }; c.undo = () => R.fan(c.prev); return c; };
+const macro = (name, cmds) => ({name, execute: () => cmds.forEach(c => c.execute()), undo: () => [...cmds].reverse().forEach(c => c.undo())});
+const C = {
+  lrOn: simple('LightOnCommand', () => R.lightOn('lr'), () => R.lightOff('lr')),
+  lrOff: simple('LightOffCommand', () => R.lightOff('lr'), () => R.lightOn('lr')),
+  kitOn: simple('LightOnCommand', () => R.lightOn('kit'), () => R.lightOff('kit')),
+  kitOff: simple('LightOffCommand', () => R.lightOff('kit'), () => R.lightOn('kit')),
+  garUp: simple('GarageDoorUpCommand', R.garUp, R.garDown),
+  garDown: simple('GarageDoorDownCommand', R.garDown, R.garUp),
+  stOn: simple('StereoOnWithCDCommand', R.stOn, R.stOff),
+  stOff: simple('StereoOffCommand', R.stOff, R.stOn),
+  tvOn: simple('TVOnCommand', R.tvOn, R.tvOff),
+  tvOff: simple('TVOffCommand', R.tvOff, R.tvOn),
+  tubOn: simple('HottubOnCommand', R.tubOn, R.tubOff),
+  tubOff: simple('HottubOffCommand', R.tubOff, R.tubOn)
+};
+const noCommand = {name: 'NoCommand', execute() {}, undo() {}};
+const SLOTS = [
+  ['Living Room Light', C.lrOn, C.lrOff],
+  ['Kitchen Light', C.kitOn, C.kitOff],
+  ['Ceiling Fan · high', fanCmd('CeilingFanHighCommand', 3), fanCmd('CeilingFanOffCommand', 0)],
+  ['Ceiling Fan · medium', fanCmd('CeilingFanMediumCommand', 2), fanCmd('CeilingFanOffCommand', 0)],
+  ['Garage Door', C.garUp, C.garDown],
+  ['Stereo (CD)', C.stOn, C.stOff],
+  ['Party Mode (macro)', macro('MacroCommand', [C.lrOn, C.stOn, C.tvOn, C.tubOn]), macro('MacroCommand', [C.lrOff, C.stOff, C.tvOff, C.tubOff])]
+];
+let undoCommand = noCommand;
+$('#slots').innerHTML = SLOTS.map(([l], i) => `<div class="slot"><span class="num">${i}</span><span class="lbl">${l}</span>
+  <button class="rbtn on" data-slot="${i}" data-w="on" aria-label="Slot ${i} on: ${l}">ON</button>
+  <button class="rbtn off" data-slot="${i}" data-w="off" aria-label="Slot ${i} off: ${l}">OFF</button></div>`).join('');
+const blink = () => { const l = $('#led'); l.classList.add('on'); setTimeout(() => l.classList.remove('on'), 160); };
+const drawUndo = () => { $('#undoTxt').textContent = 'undoCommand = ' + undoCommand.name; };
+$('#slots').addEventListener('click', e => {
+  const b = e.target.closest('.rbtn'); if (!b) return;
+  const i = +b.dataset.slot, cmd = SLOTS[i][b.dataset.w === 'on' ? 1 : 2];
+  blink();
+  log(`> ${b.dataset.w}ButtonWasPushed(${i})  → ${cmd.name}.execute()`, 'm');
+  cmd.execute(); undoCommand = cmd; drawUndo();
+});
+$('#undoBtn').addEventListener('click', () => {
+  blink();
+  log(`> undoButtonWasPushed()  → ${undoCommand.name}.undo()`, 'u');
+  undoCommand.undo();
+  if (undoCommand === noCommand) log('(nothing to undo)');
+});
+const drawHouse = () => {
+  $('#house').innerHTML = Object.entries(DEV).map(([k, d]) => {
+    const live = k === 'fan' ? d.s > 0 : d.s;
+    const txt = k === 'fan' ? (d.s ? 'Spinning · ' + SPEED[d.s] : 'Off') : k === 'gar' ? (d.s ? 'Open' : 'Closed') : k === 'tub' ? (d.s ? 'Jets on · 104°' : 'Off') : (d.s ? 'On' : 'Off');
+    return `<div class="device ${live ? 'live' : ''}" id="d-${k}"><div class="dn">${d.n}</div><div class="dc">${d.c}</div><div class="ds"><i></i>${txt}</div></div>`;
+  }).join('');
+};
+$('#printRemote').addEventListener('click', () => {
+  log('------ Remote Control -------', 'm');
+  SLOTS.forEach(([, on, off], i) => log(`[slot ${i}] ${on.name.padEnd(24)} ${off.name}`));
+  log(`[undo] ${undoCommand.name}`);
+});
+$('#resetLab').addEventListener('click', () => {
+  const init = JSON.parse(initial); Object.keys(DEV).forEach(k => DEV[k].s = init[k]);
+  undoCommand = noCommand; drawUndo(); out.length = 0; drawHouse(); log('House reset. All devices off.');
+});
+drawHouse(); drawUndo();
+log('Remote loaded by RemoteLoader. Press a button.');
+
+/* claude:export rows for the quiz */
+addEventListener('claude:export', e => e.detail?.setRows?.('#masterQuiz', MASTER.map((q, i) => ({Question: `${i + 1}. ${q.q}`, Answer: q.o[q.a], Why: q.e[q.a]}))));
+}
+</script>
+</body>
+</html>
