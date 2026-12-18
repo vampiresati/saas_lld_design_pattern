@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 1 · The Strategy Pattern</title>
+<meta name="claude:search" content="A study guide for Chapter 1 of Head First Design Patterns, Welcome to Design Patterns, which teaches the Strategy Pattern through the SimUDuck duck simulator. It is a dark lesson page with a sidebar of sections, three design principles, an animated walkthrough, code in five languages, a design puzzle and quizzes. It includes a duck pond lab where you swap fly and quack behaviors at runtime.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sidebar-w:280px;
+  --void:#05060a;--bg:#0a0c12;--panel:#11141c;--panel-solid:#141822;
+  --ink:#f5f6f8;--body:#b4bac8;--muted:#7a8294;
+  --accent:#ff6a3d;--accent-2:#f5c15a;--accent-soft:rgba(255,106,61,.12);
+  --line:rgba(255,255,255,.075);--line-strong:rgba(255,255,255,.12);
+  --sidebar-bg:#080a10;--sidebar-text:#9aa3b5;
+  --code-bg:#0a0d14;--success:#3dd68c;--danger:#ff5d6a;--warning:#f5c15a;--info:#6cb6ff;
+  --behavioral:#3dd68c;
+  --display:'Syne',sans-serif;--main:'DM Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+  --radius:14px;--radius-sm:10px;
+  --shadow:0 0 0 1px rgba(255,255,255,.04),0 12px 40px rgba(0,0,0,.45);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --strong:#fff;--analogy-strong:#ffe7b0;
+  --k-kw:#ff8f6b;--k-cls:#7dd3fc;--k-fn:#86efac;--k-str:#fde68a;--k-cm:#6b7280;--k-num:#c4b5fd;--k-var:#e8e4dc;
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --void:#f4f2ee;--bg:#f4f2ee;--panel:#ffffff;--panel-solid:#ffffff;
+  --ink:#14161c;--body:#3b4150;--muted:#6a7180;
+  --accent:#d9481c;--accent-2:#b7791f;--accent-soft:rgba(217,72,28,.09);
+  --line:rgba(15,23,42,.09);--line-strong:rgba(15,23,42,.16);
+  --sidebar-bg:#ffffff;--sidebar-text:#4b5262;
+  --code-bg:#f7f6f3;--success:#15803d;--danger:#c81e2c;--warning:#b45309;--info:#0369a1;
+  --behavioral:#15803d;
+  --shadow:0 0 0 1px rgba(15,23,42,.06),0 10px 30px rgba(15,23,42,.07);
+  --strong:#14161c;--analogy-strong:#9a3412;
+  --k-kw:#c2410c;--k-cls:#0369a1;--k-fn:#15803d;--k-str:#a16207;--k-cm:#8a909c;--k-num:#7c3aed;--k-var:#1f2430;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{font-family:var(--main);background:var(--void);color:var(--ink);line-height:1.7;overflow-x:clip;font-size:16px}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.86em;background:var(--accent-soft);color:var(--k-kw);padding:.08em .38em;border-radius:5px;overflow-wrap:anywhere}
+#space{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 55% at 15% -10%,rgba(255,106,61,.10),transparent 50%),
+  radial-gradient(ellipse 60% 45% at 90% 10%,rgba(108,182,255,.07),transparent 45%),
+  radial-gradient(ellipse 70% 50% at 50% 100%,rgba(61,214,140,.05),transparent 50%)}
+:root[data-theme=light] #space{opacity:.5}
+
+/* Sidebar */
+#sidebar{width:var(--sidebar-w);background:var(--sidebar-bg);color:var(--sidebar-text);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;display:flex;flex-direction:column;border-right:1px solid var(--line);transition:transform .35s var(--ease)}
+#sidebar::-webkit-scrollbar{width:3px}#sidebar::-webkit-scrollbar-thumb{background:rgba(128,128,128,.35)}
+.sb-head{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid var(--line)}
+.sb-kicker{font-size:.7rem;font-weight:700;color:var(--accent);margin-bottom:.35rem}
+.sb-title{font-family:var(--display);font-size:1.35rem;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
+.sb-sub{font-size:.8rem;color:var(--muted);margin-top:.25rem}
+.sb-tools{display:flex;gap:.4rem;margin-top:.9rem}
+.theme-btn{flex:1;font:600 .78rem var(--main);padding:.45rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--sidebar-text);cursor:pointer;min-height:36px}
+.theme-btn[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.progress{padding:.85rem 1.25rem;border-bottom:1px solid var(--line)}
+.progress-label{font-size:.72rem;color:var(--muted);margin-bottom:.4rem;display:flex;justify-content:space-between}
+.progress-track{background:var(--line-strong);border-radius:4px;height:3px;overflow:hidden}
+.progress-fill{background:linear-gradient(90deg,var(--accent),var(--accent-2));height:100%;width:0;transition:width .5s var(--ease)}
+#sidebar nav{padding:.4rem 0 2rem;flex:1}
+.nav-section{padding:.7rem 1.25rem .25rem;font-size:.72rem;font-weight:700;color:var(--muted);opacity:.75;margin-top:.55rem}
+.nav-link{display:flex;align-items:center;gap:.55rem;margin:1px .65rem;padding:.48rem .7rem;font-size:.84rem;color:var(--sidebar-text);text-decoration:none;border-radius:8px;line-height:1.35;transition:background .15s,color .15s}
+.nav-link:hover{background:var(--accent-soft);color:var(--ink)}
+.nav-link.active{color:var(--ink);background:linear-gradient(90deg,rgba(255,106,61,.16),rgba(255,106,61,.05));box-shadow:inset 2px 0 0 var(--accent)}
+.nav-dot{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;flex-shrink:0;opacity:.55}
+.nav-dot.visited{background:var(--accent);border-color:var(--accent);opacity:1}
+.nav-badge{margin-left:auto;font-size:.62rem;padding:1px 6px;border-radius:4px;font-weight:700}
+.b-bh{background:rgba(61,214,140,.16);color:var(--behavioral)}
+.b-st{background:rgba(108,182,255,.16);color:var(--info)}
+.b-ex{background:rgba(245,193,90,.16);color:var(--accent-2)}
+.b-qz{background:rgba(255,106,61,.16);color:var(--accent)}
+#menu{display:none;position:fixed;top:12px;left:12px;z-index:120;font:700 .9rem var(--main);padding:.6rem 1rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:44px;cursor:pointer;box-shadow:var(--shadow)}
+
+/* Main */
+#main{margin-left:var(--sidebar-w);position:relative;z-index:1;padding-bottom:5rem}
+.wrap{max-width:980px;padding:0 3rem}
+.hero{min-height:min(92vh,860px);display:flex;flex-direction:column;justify-content:center;padding:3rem 3rem 3.5rem;max-width:980px}
+.hero-kicker{font-size:.85rem;font-weight:700;color:var(--accent);margin-bottom:.85rem}
+.hero-chip{display:inline-flex;align-self:flex-start;margin-bottom:1rem;font:.74rem var(--mono);color:var(--body);padding:.42rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:var(--accent-soft)}
+.hero-brand{font-family:var(--display);font-size:clamp(2.4rem,6.4vw,5.2rem);font-weight:800;letter-spacing:-.045em;line-height:.92;color:var(--strong);margin-bottom:1.2rem}
+.hero-brand span{background:linear-gradient(105deg,var(--strong) 15%,#ffb195 55%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-lead{font-size:clamp(1.02rem,1.5vw,1.18rem);color:var(--body);max-width:34rem;margin-bottom:1.9rem;line-height:1.6}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.85rem}
+.btn{font:700 .92rem var(--main);padding:.82rem 1.35rem;border-radius:999px;border:1px solid transparent;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;transition:transform .25s var(--ease),background .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--accent);color:#1a0b06}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+.btn-ghost:hover{border-color:var(--accent);background:var(--accent-soft)}
+.hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-top:3rem;max-width:720px}
+.hero-stats div{border-top:1px solid var(--line-strong);padding-top:.7rem}
+.hero-stats b{display:block;font-family:var(--display);font-size:1.6rem;color:var(--strong);line-height:1.1}
+.hero-stats span{font-size:.82rem;color:var(--muted)}
+@keyframes heroIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero>*{animation:heroIn .7s var(--ease) both}.hero>*:nth-child(2){animation-delay:.06s}.hero>*:nth-child(3){animation-delay:.12s}.hero>*:nth-child(4){animation-delay:.22s}.hero>*:nth-child(5){animation-delay:.32s}
+
+.guide-section,.pattern-section{margin-bottom:3.5rem;scroll-margin-top:24px}
+.section-eyebrow{font-size:.8rem;font-weight:700;color:var(--accent);margin-bottom:.4rem}
+.section-title{font-family:var(--display);font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:700;letter-spacing:-.03em;line-height:1.08;color:var(--strong);margin-bottom:.35rem}
+.section-rule{height:2px;width:64px;background:linear-gradient(90deg,var(--accent),transparent);margin:.8rem 0 1.4rem;border-radius:2px}
+.guide-section p,.pattern-body p{color:var(--body);margin-bottom:.9rem;max-width:70ch}
+.guide-section h3{font-family:var(--display);font-size:1.25rem;color:var(--strong);margin:1.8rem 0 .6rem;letter-spacing:-.01em}
+.guide-section ul{margin:0 0 1rem 1.2rem;color:var(--body)}
+.guide-section li{margin-bottom:.35rem}
+strong{color:var(--strong)}
+
+.card,.pattern-section,.anim-widget,.quiz-card,.remote-lab{background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card{padding:1.3rem 1.4rem;margin:1rem 0}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+
+/* Pattern section */
+.pattern-section{padding:0;overflow:hidden}
+.pattern-header{display:flex;gap:1.2rem;align-items:flex-start;padding:1.8rem 1.8rem 1.4rem;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(61,214,140,.06),transparent)}
+.pattern-icon{width:58px;height:58px;flex-shrink:0;border-radius:14px;display:grid;place-items:center;font:800 1.3rem var(--display);background:rgba(61,214,140,.14);color:var(--behavioral);border:1px solid rgba(61,214,140,.35)}
+.pattern-number{font-size:.8rem;font-weight:600;color:var(--muted)}
+.pattern-name{font-family:var(--display);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;letter-spacing:-.03em;color:var(--strong);line-height:1.1}
+.pattern-tagline{color:var(--body);margin-top:.3rem}
+.chip{display:inline-block;font-size:.74rem;font-weight:700;padding:.18rem .6rem;border-radius:999px;margin-right:.35rem}
+.badge-int{background:rgba(245,193,90,.14);color:var(--accent-2)}
+.badge-bh{background:rgba(61,214,140,.14);color:var(--behavioral)}
+.badge-ch{background:var(--accent-soft);color:var(--accent)}
+.pattern-body{padding:1.6rem 1.8rem .6rem}
+.pattern-step{margin-bottom:2rem}
+.step-label{display:flex;align-items:center;gap:.75rem;font-family:var(--display);font-size:1.12rem;font-weight:700;color:var(--strong);margin-bottom:.8rem}
+.step-label::after{content:'';flex:1;height:1px;background:var(--line)}
+
+.analogy{background:linear-gradient(135deg,rgba(245,193,90,.09),rgba(255,106,61,.05));border:1px solid rgba(245,193,90,.22);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:1rem;color:var(--body);font-style:italic}
+.analogy strong{font-style:normal;color:var(--analogy-strong)}
+.definition{font-family:var(--display);font-size:clamp(1.15rem,2vw,1.4rem);line-height:1.4;color:var(--strong);border-left:3px solid var(--accent);padding:.4rem 0 .4rem 1.1rem;margin:1rem 0 1.2rem;max-width:44rem}
+.callout{padding:1rem 1.2rem;border-radius:var(--radius-sm);margin:1rem 0;font-size:.93rem;max-width:72ch}
+.callout.info{background:rgba(108,182,255,.1);border-left:3px solid var(--info);color:var(--body)}
+.callout.warning{background:rgba(245,193,90,.1);border-left:3px solid var(--warning);color:var(--body)}
+.callout.danger{background:rgba(255,93,106,.09);border-left:3px solid var(--danger);color:var(--body)}
+.callout.success{background:rgba(61,214,140,.09);border-left:3px solid var(--success);color:var(--body)}
+.callout b{color:var(--strong)}
+
+.uml-diagram{font-family:var(--mono);font-size:.8rem;line-height:1.45;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-cls)}
+
+/* Code */
+.code-wrap{position:relative;margin:.6rem 0 1rem}
+.code-lang-bar{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.55rem}
+.cl-label{font-size:.78rem;color:var(--muted);margin-right:.3rem}
+.lang-tab{font:600 .8rem var(--main);padding:.4rem .8rem;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:36px}
+.lang-tab:hover{border-color:var(--accent)}
+.lang-tab.active{background:var(--accent);border-color:var(--accent);color:#1a0b06}
+.code-block{font-family:var(--mono);font-size:.82rem;line-height:1.6;white-space:pre;overflow-x:auto;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1.1rem 1.2rem;color:var(--k-var);tab-size:4}
+.code-block .kw{color:var(--k-kw)}.code-block .cls{color:var(--k-cls)}.code-block .fn{color:var(--k-fn)}
+.code-block .str{color:var(--k-str)}.code-block .cm{color:var(--k-cm);font-style:italic}.code-block .num{color:var(--k-num)}
+.code-title{font:600 .78rem var(--mono);color:var(--muted);margin-bottom:.35rem}
+.copy-btn{position:absolute;top:.5rem;right:.5rem;font:600 .74rem var(--main);padding:.3rem .7rem;border-radius:7px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--body);cursor:pointer;opacity:.85}
+.copy-btn:hover{color:var(--accent);border-color:var(--accent)}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.compare h4{font-size:.88rem;margin-bottom:.4rem}
+.bad h4{color:var(--danger)}.good h4{color:var(--success)}
+
+/* Tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:.75rem 0}
+th{padding:.6rem 1rem;text-align:left;font-weight:700;font-size:.8rem;border-bottom:2px solid var(--line-strong);color:var(--muted)}
+td{padding:.7rem 1rem;border-bottom:1px solid var(--line);vertical-align:top;color:var(--body)}
+tr:last-child td{border-bottom:none}
+.col-benefit{color:var(--success)!important}.col-cost{color:var(--warning)!important}.col-hurt{color:var(--danger)!important}
+td code{white-space:nowrap}
+.checklist{list-style:none;margin:0!important}
+.checklist li{position:relative;padding-left:1.7rem;margin-bottom:.55rem;color:var(--body)}
+.checklist li::before{content:'✓';position:absolute;left:0;top:0;color:var(--success);font-weight:700}
+
+/* Industry */
+.industry-box{border:1px solid rgba(108,182,255,.25);background:rgba(108,182,255,.06);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:.8rem}
+.industry-box .co{font-weight:700;color:var(--info);margin-bottom:.35rem}
+.industry-box p{margin:0}
+
+/* Flow rows */
+.flow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:stretch;margin:1rem 0}
+.flow-step{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem .95rem;position:relative}
+.flow-step .n{font:700 .8rem var(--mono);color:var(--accent)}
+.flow-step b{display:block;color:var(--strong);font-size:.95rem;line-height:1.3;margin:.15rem 0 .3rem}
+.flow-step span{font-size:.84rem;color:var(--body);line-height:1.45;display:block}
+.flow-step .role{margin-top:.5rem;font:600 .74rem var(--mono);color:var(--behavioral)}
+
+/* Vendor classes */
+.vendors{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;margin:1rem 0}
+.vendor{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:.65rem .75rem;font:.76rem/1.5 var(--mono);color:var(--body)}
+.vendor b{display:block;color:var(--k-cls);font-size:.84rem;border-bottom:1px solid var(--line);padding-bottom:.3rem;margin-bottom:.3rem}
+
+/* Animation */
+.anim-widget{padding:1.2rem 1.2rem .4rem;margin:.75rem 0;background:var(--panel)}
+.anim-mode-bar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem}
+.anim-mode-label{font-size:.8rem;color:var(--muted)}
+.anim-mode-select{font:600 1rem var(--main);padding:.45rem .7rem;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);min-height:40px}
+.anim-svg{width:100%;height:auto;display:block;user-select:none}
+.anim-box{fill:var(--panel-solid);stroke:var(--line-strong);stroke-width:1.5;transition:stroke .25s,fill .25s,opacity .25s}
+.anim-box.active{stroke:var(--accent);stroke-width:2.5;filter:drop-shadow(0 0 8px rgba(255,106,61,.45))}
+.anim-box.made{fill:rgba(61,214,140,.12);stroke:var(--success)}
+.anim-label{font:700 13px var(--main);fill:var(--ink)}
+.anim-sub{font:11px var(--main);fill:var(--muted)}
+.anim-role{font:600 10.5px var(--mono);fill:var(--behavioral)}
+.anim-edge{stroke:var(--line-strong);stroke-width:2;fill:none;stroke-linecap:round;transition:stroke .25s}
+.anim-edge.flash{stroke:var(--accent);stroke-width:2.8}
+.anim-packet{opacity:0;transition:opacity .2s}
+.anim-packet circle{fill:var(--accent)}
+.anim-packet text{font:700 11px var(--mono);fill:var(--accent-2)}
+.anim-teach{border-top:1px solid var(--line);padding:.85rem 0 .4rem;margin-top:.4rem;min-height:120px}
+.anim-teach-meta{display:flex;gap:.6rem;align-items:center;font-size:.76rem}
+.anim-phase{font-weight:700;padding:.12rem .55rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.anim-step-num{color:var(--muted)}
+.anim-teach-title{font-family:var(--display);font-weight:700;color:var(--strong);font-size:1.05rem;margin:.35rem 0 .15rem}
+.anim-caption{color:var(--body);font-size:.93rem}
+.anim-code-hint{font:.8rem var(--mono);color:var(--k-fn);margin-top:.35rem;min-height:1.2em}
+.anim-controls{display:flex;align-items:center;gap:.6rem;padding:.4rem 0 .9rem;flex-wrap:wrap}
+.anim-controls button{font:700 .85rem var(--main);padding:.55rem 1rem;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#1a0b06;cursor:pointer;min-height:40px}
+.anim-controls button.secondary{background:transparent;color:var(--accent)}
+.anim-step-dots{display:flex;gap:5px;margin-left:.25rem}
+.anim-step-dots span{width:7px;height:7px;border-radius:50%;background:var(--line-strong)}
+.anim-step-dots span.on{background:var(--accent)}
+
+/* Remote lab */
+.remote-lab{display:grid;grid-template-columns:280px minmax(0,1fr);gap:1.4rem;padding:1.3rem;margin:1rem 0}
+.remote{background:linear-gradient(180deg,#1c212d,#10131a);border:1px solid rgba(255,255,255,.1);border-radius:28px;padding:1.1rem .9rem 1.2rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 40px rgba(0,0,0,.4);color:#e8ebf2}
+.remote-top{display:flex;justify-content:space-between;align-items:center;font:600 .7rem var(--mono);color:#8b93a5;margin:0 .3rem .8rem}
+.remote-led{width:9px;height:9px;border-radius:50%;background:#2a2f3a;transition:background .1s,box-shadow .1s}
+.remote-led.on{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.slot{display:grid;grid-template-columns:22px minmax(0,1fr) 48px 48px;gap:.4rem;align-items:center;padding:.28rem .25rem;border-bottom:1px dashed rgba(255,255,255,.07)}
+.slot .num{font:700 .72rem var(--mono);color:#6b7385}
+.slot .lbl{font-size:.74rem;line-height:1.2;color:#c9cfdb;overflow:hidden;text-overflow:ellipsis}
+.slot .lbl.empty{color:#5d6475;font-style:italic}
+.rbtn{height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.12);font:700 .72rem var(--main);cursor:pointer;color:#fff;transition:transform .08s}
+.rbtn:active{transform:scale(.94)}
+.rbtn.on{background:#1f6b48}.rbtn.off{background:#7a2a30}
+.rbtn.undo{width:100%;margin-top:.9rem;background:#3a2a10;color:var(--accent-2);border-color:rgba(245,193,90,.35);font-size:.85rem}
+.undo-readout{font:.7rem var(--mono);color:#8b93a5;text-align:center;margin-top:.45rem}
+.house{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;align-content:start}
+.device{border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem;background:var(--panel);transition:border-color .3s,background .3s,box-shadow .3s}
+.device.live{border-color:rgba(61,214,140,.45);background:rgba(61,214,140,.07)}
+.device.flash{box-shadow:0 0 0 2px var(--accent)}
+.device .dn{font-weight:700;color:var(--strong);font-size:.9rem;line-height:1.25}
+.device .dc{font:.72rem var(--mono);color:var(--muted)}
+.device .ds{font-size:.85rem;color:var(--body);margin-top:.3rem;display:flex;align-items:center;gap:.4rem}
+.device .ds i{width:9px;height:9px;border-radius:50%;background:var(--line-strong);flex-shrink:0}
+.device.live .ds i{background:var(--success);box-shadow:0 0 8px var(--success)}
+.console{margin-top:.9rem;background:#07090e;color:#b9f5d0;font:.78rem/1.55 var(--mono);border-radius:10px;border:1px solid rgba(255,255,255,.08);padding:.7rem .9rem;height:170px;overflow-y:auto}
+.console .u{color:#f5c15a}.console .m{color:#7dd3fc}
+.lab-tools{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.lab-tools button{font:600 .8rem var(--main);padding:.45rem .85rem;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:40px}
+.lab-tools button:hover{border-color:var(--accent);color:var(--accent)}
+.lab-note{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+
+/* Queue */
+.queue{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:1rem}
+.job{font:600 .76rem var(--mono);padding:.4rem .65rem;border-radius:8px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(255,106,61,.3)}
+.arrow{color:var(--muted);font-weight:700}
+.thread{font:600 .76rem var(--mono);padding:.4rem .65rem;border-radius:8px;background:rgba(61,214,140,.1);color:var(--behavioral);border:1px solid rgba(61,214,140,.3)}
+
+/* Quiz */
+.quiz-card{padding:1.35rem;margin-top:1rem;background:var(--panel)}
+.quiz-q{font-weight:600;font-size:1rem;color:var(--strong);margin-bottom:1rem}
+.quiz-options{display:flex;flex-direction:column;gap:.5rem}
+.quiz-option{text-align:left;font:500 .92rem var(--main);padding:.7rem 1rem;border-radius:var(--radius-sm);border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:44px;transition:border-color .15s,background .15s}
+.quiz-option:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft);color:var(--strong)}
+.quiz-option.correct{background:rgba(61,214,140,.12);border-color:var(--success);color:var(--success)}
+.quiz-option.wrong{background:rgba(255,93,106,.1);border-color:var(--danger);color:var(--danger)}
+.quiz-option:disabled{cursor:default}
+.quiz-explanation{margin-top:.75rem;padding:.75rem 1rem;background:var(--accent-soft);border-radius:var(--radius-sm);font-size:.88rem;color:var(--body);display:none}
+.quiz-score{font-family:var(--display);font-size:1.3rem;color:var(--strong);margin-top:1rem}
+
+.bullets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;list-style:none;margin:1rem 0!important}
+.bullets li{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem 1rem;font-size:.92rem;color:var(--body);margin:0}
+.toolbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.toolbox .card{margin:0}
+.toolbox h4{font-family:var(--display);color:var(--strong);margin-bottom:.4rem}
+.toolbox ul{margin:0 0 0 1.1rem;font-size:.9rem}
+footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padding-top:1.2rem;margin-top:3rem}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:1100px){.remote-lab{grid-template-columns:minmax(0,1fr)}.remote{max-width:360px;width:100%;margin:0 auto}}
+@media (max-width:900px){
+  #sidebar{transform:translateX(-100%);box-shadow:var(--shadow)}
+  body.nav-open #sidebar{transform:none}
+  #menu{display:block}
+  #main{margin-left:0}
+  .wrap{padding:0 1.1rem}
+  .hero{padding:5rem 1.1rem 2.5rem;min-height:auto}
+  .pattern-header,.pattern-body{padding-left:1.1rem;padding-right:1.1rem}
+  .grid-2,.grid-3,.compare,.bullets,.toolbox{grid-template-columns:minmax(0,1fr)}
+  .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--muted)}.stack td:empty{display:none}.pattern-header{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+.principle{display:grid;grid-template-columns:56px minmax(0,1fr);gap:1rem;align-items:start;background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem 1.3rem;margin:1rem 0;box-shadow:var(--shadow)}
+.principle .pn{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font:800 1.4rem var(--display);background:var(--accent-soft);color:var(--accent);border:1px solid rgba(255,106,61,.3)}
+.principle h4{font-family:var(--display);font-size:1.2rem;color:var(--strong);line-height:1.25;margin-bottom:.3rem}
+.principle p{margin:0!important}
+.exercise{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.8rem 0}
+.ex-opt{display:flex;gap:.6rem;align-items:center;text-align:left;font:500 .92rem var(--main);padding:.7rem 1rem;border-radius:var(--radius-sm);border:1px solid var(--line-strong);background:transparent;color:var(--body);cursor:pointer;min-height:44px}
+.ex-opt .box{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--muted);flex-shrink:0;display:grid;place-items:center;font-size:.75rem}
+.ex-opt[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--strong)}
+.ex-opt[aria-pressed=true] .box{background:var(--accent);border-color:var(--accent);color:#1a0b06}
+.ex-opt.correct{border-color:var(--success);background:rgba(61,214,140,.1)}
+.ex-opt.wrong{border-color:var(--danger);background:rgba(255,93,106,.08)}
+.ex-btn{font:700 .88rem var(--main);padding:.6rem 1.1rem;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#1a0b06;cursor:pointer;min-height:44px}
+.ex-btn.secondary{background:transparent;color:var(--accent)}
+.ex-result{margin-top:.7rem;font-size:.92rem;color:var(--body)}
+.mirror{display:inline-block;transform:scaleX(-1);font-family:var(--display);font-weight:700;color:var(--accent);font-size:1.3rem;cursor:pointer;padding:.2rem .6rem;border-radius:8px;border:1px dashed var(--line-strong);background:none}
+.mirror.flip{transform:none}
+/* Duck lab */
+.duck-lab{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.3rem;padding:1.3rem;margin:1rem 0;background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.pond{position:relative;border-radius:14px;overflow:hidden;height:300px;background:linear-gradient(180deg,#14233a 0%,#1b3350 58%,#1d4a5e 58%,#123444 100%);border:1px solid var(--line)}
+:root[data-theme=light] .pond{background:linear-gradient(180deg,#cfe6f7 0%,#e8f3fb 58%,#7fb8cf 58%,#5c9ab3 100%)}
+.pond .ripple{position:absolute;left:0;right:0;top:58%;height:2px;background:rgba(255,255,255,.18)}
+#duckSvg{position:absolute;left:50%;bottom:22%;width:170px;margin-left:-85px;transition:transform 1.1s var(--ease)}
+#duckSvg.fly{transform:translate(40px,-120px) rotate(-8deg)}
+#duckSvg.rocket{transform:translate(120px,-150px) rotate(-18deg)}
+#duckSvg.swim{animation:swim 1.6s ease-in-out}
+@keyframes swim{0%,100%{transform:translateX(0)}50%{transform:translateX(-50px)}}
+.flame{opacity:0;transition:opacity .2s}
+#duckSvg.rocket .flame{opacity:1}
+.wings{transform-origin:85px 82px}
+#duckSvg.fly .wings,#duckSvg.rocket .wings{animation:flap .25s ease-in-out infinite alternate}
+@keyframes flap{from{transform:rotate(0)}to{transform:rotate(-28deg)}}
+.bubble{position:absolute;left:58%;top:14%;background:#fff;color:#14161c;font:700 1rem var(--main);padding:.45rem .85rem;border-radius:14px;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none;max-width:60%}
+.bubble.show{opacity:1;transform:none}
+.bubble::after{content:'';position:absolute;left:14px;bottom:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+.pond-tag{position:absolute;left:12px;top:10px;font:600 .74rem var(--mono);color:#cfd6e4;background:rgba(0,0,0,.35);padding:.25rem .55rem;border-radius:6px}
+.ctrl-row{display:flex;flex-wrap:wrap;gap:.5rem;margin:.7rem 0}
+.ctrl-row button{font:700 .84rem var(--main);padding:.55rem .95rem;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#1a0b06;cursor:pointer;min-height:44px}
+.ctrl-row button.secondary{background:transparent;color:var(--accent)}
+.field{display:grid;gap:.25rem;margin-bottom:.7rem}
+.field label{font-size:.8rem;font-weight:600;color:var(--muted)}
+.field select{font:500 1rem var(--main);padding:.55rem .7rem;border-radius:9px;border:1px solid var(--line-strong);background:var(--panel);color:var(--ink);min-height:44px}
+.compose{font:.8rem/1.7 var(--mono);background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:.75rem .9rem;color:var(--body)}
+.compose b{color:var(--k-cls);font-weight:500}.compose i{color:var(--k-fn);font-style:normal}
+.puzzle{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+.puzzle span{font:600 .8rem var(--mono);padding:.4rem .7rem;border-radius:8px;border:1px solid var(--line-strong);background:var(--code-bg);color:var(--k-cls)}
+.reveal{display:none}.reveal.show{display:block}
+.talk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.talk .card p{margin:0 0 .4rem!important;font-size:.92rem}
+.talk .who{font-family:var(--display);font-weight:700;color:var(--strong);margin-bottom:.4rem}
+@media (max-width:1000px){.duck-lab{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.exercise,.talk{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div id="space"></div>
+<button id="menu" aria-controls="sidebar" aria-expanded="false">☰ Sections</button>
+
+<aside id="sidebar">
+  <div class="sb-head">
+    <div class="sb-kicker">Head First Design Patterns</div>
+    <div class="sb-title">Chapter 1 · Strategy</div>
+    <div class="sb-sub">Welcome to Design Patterns · one lesson, one page</div>
+    <div class="sb-tools">
+      <button class="theme-btn" data-t="dark" aria-pressed="false">Dark</button>
+      <button class="theme-btn" data-t="light" aria-pressed="false">Light</button>
+    </div>
+  </div>
+  <div class="progress">
+    <div class="progress-label"><span>Progress</span><span id="prog-txt">0%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+  </div>
+  <nav id="nav"></nav>
+</aside>
+
+<main id="main">
+  <header class="hero" id="top">
+    <div class="hero-kicker">Head First Design Patterns · Chapter 1</div>
+    <div class="hero-chip">FlyBehavior · QuackBehavior · setFlyBehavior()</div>
+    <h1 class="hero-brand">Welcome to <span>Design Patterns</span></h1>
+    <p class="hero-lead">Someone has already solved your problems. This chapter follows one duck simulator from a broken inheritance tree to your first pattern, Strategy. Instead of code reuse, with patterns you get experience reuse.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#s1">Start learning</a>
+      <a class="btn btn-ghost" href="#s5">Try the duck lab</a>
+    </div>
+    <div class="hero-stats">
+      <div><b>3</b><span>design principles introduced</span></div>
+      <div><b>1</b><span>pattern: Strategy</span></div>
+      <div><b>2</b><span>behavior families: fly and quack</span></div>
+      <div><b>0</b><span>Duck classes changed to add rocket flight</span></div>
+    </div>
+  </header>
+
+  <div class="wrap">
+
+  <!-- S1 -->
+  <section class="guide-section" id="s1">
+    <div class="section-eyebrow">Section 1 · The story</div>
+    <h2 class="section-title">It started with a simple SimUDuck app</h2>
+    <div class="section-rule"></div>
+    <p>Joe works for a company that makes <strong>SimUDuck</strong>, a duck pond simulation game. Ducks of many species swim and quack. The original designers used standard OO techniques: one <code>Duck</code> superclass that every duck type inherits from.</p>
+<div class="uml-diagram">                     +---------------------------+
+                     |           Duck            |
+                     |---------------------------|
+                     | quack()                   |   all ducks quack and swim,
+                     | swim()                    |   so the superclass implements them
+                     | display()   {abstract}    |   each subtype draws itself
+                     | // other duck-like methods|
+                     +-------------+-------------+
+                                   ^
+                 +-----------------+------------------+
+                 |                                    |
+        +--------+--------+                  +--------+--------+
+        |   MallardDuck   |                  |   RedheadDuck   |
+        | display(){...}  |                  | display(){...}  |
+        +-----------------+                  +-----------------+</div>
+    <h3>"Now we need the ducks to FLY"</h3>
+    <p>To impress shareholders at a meeting in Maui, the executives want flying ducks. Joe's plan is easy: add <code>fly()</code> to <code>Duck</code> and every duck inherits it. Then a call comes in from the shareholders meeting: <strong>rubber duckies are flying around the screen.</strong></p>
+    <div class="compare">
+      <div class="bad"><h4>✗ Joe's first fix: put fly() in the superclass</h4>
+        <div class="code-wrap"><div class="code-block" data-code="flyInDuck" data-lang="java"></div></div>
+      </div>
+      <div class="good" style="--x:0"><h4 style="color:var(--warning)">⚠ His patch: override in every odd duck</h4>
+        <div class="code-wrap"><div class="code-block" data-code="override" data-lang="java"></div></div>
+      </div>
+    </div>
+    <div class="callout danger"><b>A localized update caused a non-local side effect.</b> What looked like a great use of inheritance for reuse turned into a maintenance problem. Every new duck type (a wooden <code>DecoyDuck</code> that neither flies nor quacks) means checking and overriding <code>fly()</code> and <code>quack()</code> again.</div>
+
+    <h3>Sharpen your pencil: what's wrong with inheritance here?</h3>
+    <p>Which of the following are disadvantages of using inheritance to provide Duck behavior? Choose all that apply, then check.</p>
+    <div class="exercise" id="exercise"></div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="ex-btn" id="exCheck">Check answers</button><button class="ex-btn secondary" id="exReset">Reset</button></div>
+    <div class="ex-result" id="exResult" aria-live="polite"></div>
+  </section>
+
+  <!-- S2 -->
+  <section class="guide-section" id="s2">
+    <div class="section-eyebrow">Section 2 · Inheritance is not the answer</div>
+    <h2 class="section-title">How about an interface?</h2>
+    <div class="section-rule"></div>
+    <p>A memo says the executives will update the product every six months. Joe now plans to take <code>fly()</code> out of <code>Duck</code> and add <code>Flyable</code> and <code>Quackable</code> interfaces, so only ducks that fly implement <code>fly()</code>.</p>
+    <div class="compare">
+      <div class="bad"><h4>✗ Flyable and Quackable interfaces</h4>
+        <div class="code-wrap"><div class="code-block" data-code="flyable" data-lang="java"></div></div>
+      </div>
+      <div><h4 style="color:var(--strong)">Why the team hates it</h4>
+        <ul class="checklist" style="margin-top:.4rem">
+          <li style="--c:0">No more flying rubber ducks, which fixes part of the problem</li>
+          <li>Java interfaces carry no implementation, so the flying code is <strong>duplicated</strong> in every flying duck</li>
+          <li>Changing how ducks fly means editing <strong>all 48</strong> flying Duck subclasses</li>
+          <li>There may be several kinds of flying even among ducks that fly</li>
+        </ul>
+      </div>
+    </div>
+    <h3>The one constant in software development</h3>
+    <p>What is the one thing you can always count on, no matter where you work or what language you use? Click the mirror to read it.</p>
+    <p><button class="mirror" id="mirror" aria-label="Reveal the answer">EGNAHC</button></p>
+    <p>No matter how well you design an application, over time it must grow and change or it will die. Customers want new features, a company switches database vendors, data formats change. The goal is to build software so that a change has the <strong>least possible impact</strong> on existing code.</p>
+  </section>
+
+  <!-- S3 -->
+  <section class="guide-section" id="s3">
+    <div class="section-eyebrow">Section 3 · Design principles</div>
+    <h2 class="section-title">Three principles that fix the ducks</h2>
+    <div class="section-rule"></div>
+    <p>Instead of waiting for a pattern to ride in on a white horse, the book solves the problem with good OO design principles. The Strategy Pattern falls out of them.</p>
+    <div class="principle"><div class="pn">1</div><div><h4>Identify the aspects of your application that vary and separate them from what stays the same.</h4>
+      <p>Take the parts that vary and encapsulate them, so you can later alter or extend them without affecting the parts that don't. For SimUDuck, <code>fly()</code> and <code>quack()</code> vary across ducks, so they move out of <code>Duck</code> into their own sets of classes. This idea is the basis of almost every design pattern: let some part of a system vary independently of all the others.</p></div></div>
+    <div class="principle"><div class="pn">2</div><div><h4>Program to an interface, not an implementation.</h4>
+      <p>"Interface" here really means <strong>supertype</strong>: an abstract class or interface. Declare variables with the supertype so any concrete implementation can be assigned at runtime, and the code using it never needs to know the actual type.</p>
+      <div class="grid-2" style="margin-top:.8rem">
+        <div class="code-wrap"><div class="code-title">Programming to an implementation</div><div class="code-block" data-code="impl" data-lang="java"></div></div>
+        <div class="code-wrap"><div class="code-title">Programming to a supertype</div><div class="code-block" data-code="iface" data-lang="java"></div></div>
+      </div></div></div>
+    <div class="principle"><div class="pn">3</div><div><h4>Favor composition over inheritance.</h4>
+      <p>Each duck <strong>HAS-A</strong> <code>FlyBehavior</code> and a <code>QuackBehavior</code> and delegates to them. Putting classes together like this is composition. It lets you encapsulate a family of algorithms in their own classes, and it lets you <strong>change behavior at runtime</strong>. HAS-A can be better than IS-A.</p></div></div>
+    <div class="callout info"><b>Guru and student:</b> the student says the promise of OO is reuse through inheritance. The guru asks whether more time is spent on code before or after it ships. After, the student admits, since maintenance takes longer than the first build. So reuse should not come before maintainability and extensibility, and inheritance is not the only way to reuse code.</div>
+  </section>
+
+  <!-- PATTERN -->
+  <section class="pattern-section" id="p-strategy">
+    <div class="pattern-header">
+      <div class="pattern-icon">St</div>
+      <div>
+        <div class="pattern-number">Behavioral Pattern · Chapter 1</div>
+        <h2 class="pattern-name">Strategy Pattern</h2>
+        <div class="pattern-tagline">Put each interchangeable algorithm in its own class, and let the object that uses it swap them at runtime.</div>
+        <div style="margin-top:.55rem">
+          <span class="chip badge-int" style="background:rgba(61,214,140,.14);color:var(--behavioral)">Beginner</span><span class="chip badge-bh">Behavioral</span><span class="chip badge-ch">Also known as Policy</span>
+        </div>
+      </div>
+    </div>
+    <div class="pattern-body">
+      <div class="pattern-step">
+        <div class="step-label">① What Is It?</div>
+        <div class="analogy"><strong>Getting to the airport.</strong> You can take a taxi, the train or your bike. Each gets you there in its own way. You choose one based on time, cost and traffic, and you can switch at the last minute without changing who you are or where you're going.</div>
+        <div class="definition">The Strategy Pattern defines a family of algorithms, encapsulates each one, and makes them interchangeable. Strategy lets the algorithm vary independently from clients that use it.</div>
+        <p>In SimUDuck, the algorithms are ways to fly and ways to quack. <code>FlyWithWings</code>, <code>FlyNoWay</code> and <code>FlyRocketPowered</code> are one family. <code>Quack</code>, <code>Squeak</code> and <code>MuteQuack</code> are another. Each duck holds one of each and delegates to it.</p>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">② The Problem It Solves</div>
+        <p>Behavior placed in a superclass leaks into subclasses that shouldn't have it. Behavior placed in each subclass or interface gets copied everywhere. Either way, changing one behavior means hunting through many classes, and a duck can't change how it behaves while the program runs.</p>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">③ The Solution</div>
+        <p>Pull each varying behavior out behind an interface, write one class per variation, and give the context object (the <code>Duck</code>) a field of the interface type. The duck calls <code>flyBehavior.fly()</code> and doesn't care which class is behind it. A setter swaps the behavior at runtime.</p>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">④ Structure</div>
+<div class="uml-diagram">+----------------------------+          +------------------------+
+|        Duck (Context)      |   HAS-A  |    &lt;&lt;interface&gt;&gt;      |
+|----------------------------|--------->|      FlyBehavior       |
+| FlyBehavior   flyBehavior  |          |------------------------|
+| QuackBehavior quackBehavior|          | fly()                  |
+|----------------------------|          +-----------+------------+
+| performFly()               |                      ^ implements
+|   { flyBehavior.fly(); }   |       +--------------+-----------------+
+| performQuack()             |       |              |                 |
+| setFlyBehavior(fb)         |  FlyWithWings    FlyNoWay    FlyRocketPowered
+| swim()  display()          |
++-------------+--------------+          +------------------------+
+              ^                         |    &lt;&lt;interface&gt;&gt;      |
+     +--------+---------+   ---HAS-A--->|     QuackBehavior      |
+     |        |         |               | quack()                |
+ MallardDuck RubberDuck ModelDuck       +-----------+------------+
+                                                    ^
+                                        +-----------+-----------+
+                                      Quack       Squeak     MuteQuack</div>
+        <div class="scroll"><table class="stack" style="margin-top:1rem">
+          <thead><tr><th>Participant</th><th>Responsibility</th><th>In the book</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Context</strong></td><td>Holds a reference to a strategy and delegates the varying work to it</td><td><code>Duck</code></td></tr>
+            <tr><td><strong>Strategy</strong></td><td>Common interface for every algorithm in the family</td><td><code>FlyBehavior</code>, <code>QuackBehavior</code></td></tr>
+            <tr><td><strong>ConcreteStrategy</strong></td><td>One implementation of the algorithm</td><td><code>FlyWithWings</code>, <code>Squeak</code></td></tr>
+            <tr><td><strong>Client</strong></td><td>Picks the strategy for the context, at construction or at runtime</td><td><code>MiniDuckSimulator</code></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">▶ See It In Action</div>
+        <div class="anim-widget" id="anim">
+          <div class="anim-mode-bar">
+            <label class="anim-mode-label" for="animMode">Animation</label>
+            <select class="anim-mode-select" id="animMode" aria-label="Choose animation type">
+              <option value="story">Real-life problem &amp; solution (the airport)</option>
+              <option value="structure">Structure walkthrough (the model duck)</option>
+            </select>
+          </div>
+          <svg class="anim-svg" id="animSvg" viewBox="0 0 720 140" role="img" aria-label="Client, Context, Strategy and ConcreteStrategy boxes with messages moving between them"></svg>
+          <div class="anim-teach">
+            <div class="anim-teach-meta"><span class="anim-phase" id="animPhase">Ready</span><span class="anim-step-num" id="animNum"></span></div>
+            <div class="anim-teach-title" id="animTitle">See it in action</div>
+            <div class="anim-caption" id="animCap">Press Play. Watch the highlighted box, read the role labels, then the "In code" line.</div>
+            <div class="anim-code-hint" id="animCode"></div>
+          </div>
+          <div class="anim-controls">
+            <button id="animPlay">▶ Play animation</button>
+            <button class="secondary" id="animPause" style="display:none" aria-pressed="false">❚❚ Pause</button>
+            <button class="secondary" id="animReplay" style="display:none">↻ Replay</button>
+            <div class="anim-step-dots" id="animDots"></div>
+          </div>
+        </div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑤ Code</div>
+        <div class="code-lang-bar" id="langBar"><span class="cl-label">Language:</span></div>
+        <div class="code-wrap"><button class="copy-btn" data-copy="core">Copy</button><div class="code-block" id="coreCode"></div></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑥ Real Industry Example</div>
+        <div class="industry-box"><div class="co">Java's Comparator</div>
+          <p><code>Collections.sort(list, comparator)</code> keeps the sorting algorithm fixed and takes the comparison rule as a strategy. Pass <code>Comparator.comparing(User::getAge)</code> or a lambda to change the order without touching the sort.</p></div>
+        <div class="industry-box"><div class="co">Payments, routing and compression</div>
+          <p>A checkout picks a <code>PaymentStrategy</code> (card, wallet, bank transfer). A maps app picks a route strategy (drive, walk, transit). An archiver picks a compression strategy (zip, gzip, zstd). Each is chosen at runtime behind one interface.</p></div>
+        <div class="industry-box"><div class="co">Spring and Python's sorted()</div>
+          <p>Spring injects different implementations of the same interface by configuration, which is Strategy wired at startup. In Python, <code>sorted(items, key=...)</code> takes the strategy as a plain function.</p></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑦ Trade-offs</div>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th class="col-benefit">✓ Benefit</th><th class="col-cost">⚠ Cost</th><th class="col-hurt">When it hurts</th></tr></thead>
+          <tbody>
+            <tr><td>Add a new behavior (rocket flight) without editing any Duck or existing behavior class</td><td>More classes: one per behavior variant</td><td>Only one or two variants that never change; an <code>if</code> is simpler</td></tr>
+            <tr><td>Behaviors are reusable by non-ducks, such as a duck call</td><td>Clients must know the strategies exist in order to pick one</td><td>Strategies need lots of the context's private data to work</td></tr>
+            <tr><td>Swap behavior at runtime with a setter</td><td>Extra indirection on each call</td><td>Variants differ in tiny ways that a parameter would capture</td></tr>
+            <tr><td>Each algorithm is tested on its own</td><td>Context and strategy must agree on one interface</td><td>Algorithms need very different inputs, which forces an awkward common signature</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑧ When to Use It</div>
+        <ul class="checklist">
+          <li>Many related classes differ only in their behavior</li>
+          <li>You need several variants of an algorithm and want to choose one at runtime</li>
+          <li>A class is full of conditionals that pick between versions of the same behavior</li>
+          <li>You want to hide an algorithm's data and details from the clients that use it</li>
+        </ul>
+      </div>
+      <div class="pattern-step">
+        <div class="step-label">⑨ Quick Quiz</div>
+        <div id="quickQuiz"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S4 -->
+  <section class="guide-section" id="s4" style="margin-top:3.5rem">
+    <div class="section-eyebrow">Section 4 · Building it</div>
+    <h2 class="section-title">Implementing and integrating the behaviors</h2>
+    <div class="section-rule"></div>
+    <h3>Step 1: The behavior interfaces and classes</h3>
+    <p>These classes exist only to represent a behavior. Other objects can now reuse them, since they're no longer hidden inside the Duck classes, and new behaviors can be added without touching existing ones.</p>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">Fly behaviors</div><div class="code-block" data-code="flyB" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">Quack behaviors</div><div class="code-block" data-code="quackB" data-lang="java"></div></div>
+    </div>
+    <h3>Step 2: Duck delegates instead of implementing</h3>
+    <p><code>fly()</code> and <code>quack()</code> leave <code>Duck</code>. In their place come two instance variables typed to the interfaces, and <code>performFly()</code> and <code>performQuack()</code> methods that delegate to them.</p>
+    <div class="code-wrap"><button class="copy-btn" data-copy="duck">Copy</button><div class="code-block" data-code="duck" data-lang="java"></div></div>
+    <h3>Step 3: Concrete ducks choose their behaviors</h3>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">MallardDuck.java</div><div class="code-block" data-code="mallard" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">MiniDuckSimulator.java · output</div><div class="code-block" data-code="sim" data-lang="java"></div></div>
+    </div>
+    <div class="callout warning"><b>Wait, isn't <code>new Quack()</code> programming to an implementation?</b> Yes, for now. The book admits the constructor still creates concrete classes, and later chapters show patterns (Factory) that fix this. But because the field is typed as <code>QuackBehavior</code>, the behavior can still be swapped at runtime.</div>
+  </section>
+
+  <!-- S5 LAB -->
+  <section class="guide-section" id="s5">
+    <div class="section-eyebrow">Section 5 · Setting behavior dynamically</div>
+    <h2 class="section-title">Duck pond lab</h2>
+    <div class="section-rule"></div>
+    <p>Pick a duck, then call its methods. Each duck starts with the behaviors its constructor assigns in the book. Use the setters to give it a new behavior <strong>while the program runs</strong>, and notice that no Duck class changes.</p>
+    <div class="duck-lab">
+      <div>
+        <div class="pond" aria-label="Duck pond">
+          <div class="pond-tag" id="pondTag">MallardDuck</div>
+          <div class="ripple"></div>
+          <svg id="duckSvg" viewBox="0 0 170 130" aria-hidden="true">
+            <g class="flame"><path d="M8 84 L-30 74 L-14 86 L-34 96 L8 92z" fill="#ff8a3d"/><path d="M8 86 L-14 82 L-6 88 L-16 94 L8 90z" fill="#ffd36a"/></g>
+            <rect class="flame" x="6" y="76" width="30" height="18" rx="5" fill="#8b93a5"/>
+            <ellipse id="dBody" cx="80" cy="88" rx="58" ry="30" fill="#8b6b4a"/>
+            <path class="wings" id="dWing" d="M60 80 Q85 55 112 78 Q92 98 60 80z" fill="#6b5236"/>
+            <circle id="dHead" cx="128" cy="50" r="24" fill="#2f7d4a"/>
+            <path id="dBeak" d="M148 50 L170 56 L148 62z" fill="#f0a020"/>
+            <circle cx="134" cy="44" r="4" fill="#111"/>
+            <path d="M22 84 L4 72 L14 92z" id="dTail" fill="#6b5236"/>
+          </svg>
+          <div class="bubble" id="bubble"></div>
+        </div>
+        <div class="ctrl-row">
+          <button id="bFly">performFly()</button>
+          <button id="bQuack">performQuack()</button>
+          <button class="secondary" id="bSwim">swim()</button>
+          <button class="secondary" id="bDisplay">display()</button>
+        </div>
+      </div>
+      <div>
+        <div class="field"><label for="duckSel">Duck (new …)</label><select id="duckSel"></select></div>
+        <div class="field"><label for="flySel">setFlyBehavior(…)</label><select id="flySel"></select></div>
+        <div class="field"><label for="quackSel">setQuackBehavior(…)</label><select id="quackSel"></select></div>
+        <div class="compose" id="compose"></div>
+        <div class="console" id="console" aria-live="polite"></div>
+      </div>
+    </div>
+    <p>The book's own runtime example is <code>ModelDuck</code>. It starts with <code>FlyNoWay</code>, then gets a rocket:</p>
+    <div class="grid-2">
+      <div class="code-wrap"><div class="code-title">ModelDuck.java + FlyRocketPowered.java</div><div class="code-block" data-code="model" data-lang="java"></div></div>
+      <div class="code-wrap"><div class="code-title">MiniDuckSimulator.java · output</div><div class="code-block" data-code="modelSim" data-lang="java"></div></div>
+    </div>
+  </section>
+
+  <!-- S6 -->
+  <section class="guide-section" id="s6">
+    <div class="section-eyebrow">Section 6 · The big picture</div>
+    <h2 class="section-title">Think of behaviors as a family of algorithms</h2>
+    <div class="section-rule"></div>
+    <p>Step back and the redesign has two parts. The ducks still use inheritance for what truly is shared (<code>swim()</code>, <code>display()</code>). The behaviors that vary are encapsulated in two families of algorithms, and each duck is <strong>composed</strong> with one member of each family.</p>
+    <div class="flow">
+      <div class="flow-step"><span class="n">IS-A</span><b>Client: the ducks</b><span><code>MallardDuck</code>, <code>RubberDuck</code>, <code>DecoyDuck</code> and <code>ModelDuck</code> extend <code>Duck</code> for shared state and methods.</span><div class="role">inheritance where it fits</div></div>
+      <div class="flow-step"><span class="n">HAS-A</span><b>Encapsulated fly behavior</b><span><code>FlyWithWings</code>, <code>FlyNoWay</code>, <code>FlyRocketPowered</code></span><div class="role">one family of algorithms</div></div>
+      <div class="flow-step"><span class="n">HAS-A</span><b>Encapsulated quack behavior</b><span><code>Quack</code>, <code>Squeak</code>, <code>MuteQuack</code></span><div class="role">another family</div></div>
+      <div class="flow-step"><span class="n">set</span><b>Swappable at runtime</b><span><code>setFlyBehavior()</code> and <code>setQuackBehavior()</code> plug in any member of a family.</span><div class="role">interchangeable</div></div>
+    </div>
+    <h3>Exercise: the duck call</h3>
+    <p>A duck call is a device hunters use to mimic duck quacks. How would you build one without inheriting from <code>Duck</code>? Compose it with a <code>QuackBehavior</code>:</p>
+    <div class="code-wrap"><div class="code-block" data-code="duckCall" data-lang="java"></div></div>
+  </section>
+
+  <!-- S7 PUZZLE -->
+  <section class="guide-section" id="s7">
+    <div class="section-eyebrow">Section 7 · Design puzzle</div>
+    <h2 class="section-title">Characters and weapons</h2>
+    <div class="section-rule"></div>
+    <p>An action adventure game has these classes. Each character uses one weapon at a time but can change weapons at any point in the game. Find <strong>one abstract class, one interface and eight classes</strong>, decide which arrows are IS-A, implements and HAS-A, and decide where <code>setWeapon()</code> goes.</p>
+    <div class="puzzle"><span>Character</span><span>King</span><span>Queen</span><span>Knight</span><span>Troll</span><span>WeaponBehavior</span><span>KnifeBehavior</span><span>BowAndArrowBehavior</span><span>AxeBehavior</span><span>SwordBehavior</span></div>
+    <button class="ex-btn" id="revealBtn" aria-expanded="false">Reveal solution</button>
+    <div class="reveal" id="reveal">
+<div class="uml-diagram" style="margin-top:1rem">            abstract                                   &lt;&lt;interface&gt;&gt;
+     +--------------------------+      HAS-A      +----------------------+
+     |        Character         |---------------->|    WeaponBehavior    |
+     |--------------------------|                 |----------------------|
+     | WeaponBehavior weapon    |                 | useWeapon()          |
+     | fight()                  |                 +----------+-----------+
+     | setWeapon(WeaponBehavior)|                            ^ implements
+     +------------+-------------+         +--------------+---+-----------+--------------+
+                  ^ extends               |              |               |              |
+      +--------+--+-----+-------+   KnifeBehavior  BowAndArrowBehavior  AxeBehavior  SwordBehavior
+      |        |        |       |
+    King     Queen   Knight   Troll</div>
+      <div class="code-wrap"><div class="code-block" data-code="puzzle" data-lang="java"></div></div>
+      <div class="callout success"><b>Same shape as SimUDuck:</b> <code>Character</code> is the context, <code>WeaponBehavior</code> is the strategy, and <code>setWeapon()</code> belongs in <code>Character</code> so every character can switch weapons at runtime. Any object can use a weapon behavior, not just a character.</div>
+    </div>
+  </section>
+
+  <!-- S8 -->
+  <section class="guide-section" id="s8">
+    <div class="section-eyebrow">Section 8 · Why patterns?</div>
+    <h2 class="section-title">The power of a shared vocabulary</h2>
+    <div class="section-rule"></div>
+    <div class="talk">
+      <div class="card"><div class="who">Alice</div><p>"I need a cream cheese with jelly on white bread, a chocolate soda with vanilla ice cream, a grilled cheese sandwich with bacon, a tuna fish salad on toast, a banana split with ice cream and sliced bananas, and a coffee with cream and two sugars… oh, and put a hamburger on the grill!"</p></div>
+      <div class="card"><div class="who">Flo</div><p>"Give me a C.J. White, a black &amp; white, a Jack Benny, a radio, a house boat, a coffee regular, and burn one!"</p></div>
+    </div>
+    <p style="margin-top:1rem">Same order. Flo has a <strong>shared vocabulary</strong> with the cook, so she uses half the words and the cook has less to remember. Saying "use the Strategy Pattern for duck behaviors" tells another developer that the behavior is encapsulated in a set of easily swapped classes, even at runtime.</p>
+    <ul>
+      <li><strong>Shared pattern vocabularies are powerful.</strong> One word carries the pattern's name and its whole set of qualities, characteristics and constraints.</li>
+      <li><strong>Patterns let you say more with less.</strong> Others know exactly which design you mean.</li>
+      <li><strong>Talking at the pattern level keeps you in the design longer</strong>, instead of dropping into objects and classes too early.</li>
+      <li><strong>Shared vocabularies speed up teams</strong> and help junior developers come up to speed.</li>
+    </ul>
+    <h3>How do I use design patterns?</h3>
+    <p>Patterns don't go into your code, they go into <strong>your brain</strong>. Libraries and frameworks hand you code. Patterns sit at a higher level: they tell you how to structure classes and objects to solve a problem, and it's your job to adapt them to your application. Load your brain with them, then recognize where they apply in new and existing designs.</p>
+    <div class="callout info"><b>Knowing OO basics doesn't make you a good OO designer.</b> Abstraction, encapsulation, polymorphism and inheritance are tools. Good designs are reusable, extensible and maintainable, and patterns show how to build systems with those qualities.</div>
+  </section>
+
+  <!-- S9 -->
+  <section class="guide-section" id="s9">
+    <div class="section-eyebrow">Section 9 · Tools for your design toolbox</div>
+    <h2 class="section-title">Bullet points</h2>
+    <div class="section-rule"></div>
+    <ul class="bullets" id="bullets"></ul>
+    <h3>Your toolbox after Chapter 1</h3>
+    <div class="toolbox">
+      <div class="card"><h4>OO basics</h4><ul><li>Abstraction</li><li>Encapsulation</li><li>Polymorphism</li><li>Inheritance</li></ul></div>
+      <div class="card"><h4>OO principles</h4><ul><li>Encapsulate what varies</li><li>Favor composition over inheritance</li><li>Program to interfaces, not implementations</li></ul></div>
+      <div class="card"><h4>OO patterns</h4><ul><li><b>Strategy</b>: defines a family of algorithms, encapsulates each one, and makes them interchangeable. Strategy lets the algorithm vary independently from clients that use it.</li></ul></div>
+    </div>
+  </section>
+
+  <!-- S10 -->
+  <section class="guide-section" id="s10">
+    <div class="section-eyebrow">Section 10 · Practice</div>
+    <h2 class="section-title">Chapter quiz</h2>
+    <div class="section-rule"></div>
+    <p>Eight questions covering the whole chapter. Your score updates as you answer.</p>
+    <div id="masterQuiz"></div>
+    <div class="quiz-score" id="score">Score: 0 / 8</div>
+    <footer>Study notes for Chapter 1 of <em>Head First Design Patterns</em>, 2nd edition, by Eric Freeman and Elisabeth Robson (O'Reilly, 2020). Java examples follow the book; the Python, C++ and JavaScript versions are translations.</footer>
+  </section>
+  </div>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'ch1';
+
+/* ---------- Theme ---------- */
+const root = document.documentElement;
+const setTheme = t => {
+  root.dataset.theme = t;
+  document.querySelectorAll('.theme-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+  try { localStorage.setItem(KEY + '-theme', t); } catch (e) {}
+};
+let saved = null; try { saved = localStorage.getItem(KEY + '-theme'); } catch (e) {}
+setTheme(saved || root.dataset.theme || 'dark');
+document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)));
+
+/* ---------- Nav ---------- */
+const NAV = [
+  ['Start', [['top','Overview','']]],
+  ['The story', [['s1','The SimUDuck app','st'],['s2','Inheritance is not the answer','st'],['s3','Three design principles','st']]],
+  ['The pattern', [['p-strategy','Strategy Pattern','bh']]],
+  ['Building it', [['s4','Implementing the behaviors','st'],['s5','Duck pond lab','ex'],['s6','The big picture','bh'],['s7','Design puzzle','ex']]],
+  ['Why patterns', [['s8','Shared vocabulary','st']]],
+  ['Wrap-up', [['s9','Bullet points & toolbox','st'],['s10','Chapter quiz','qz']]]
+];
+const tag = {st:['b-st','HF'],bh:['b-bh','BH'],ex:['b-ex','LAB'],qz:['b-qz','QZ']};
+$('#nav').innerHTML = NAV.map(([g, items]) => `<div class="nav-section">${g}</div>` + items.map(([id, t, k]) =>
+  `<a class="nav-link" href="#${id}" data-id="${id}"><span class="nav-dot"></span>${t}${k ? `<span class="nav-badge ${tag[k][0]}">${tag[k][1]}</span>` : ''}</a>`).join('')).join('');
+const ids = NAV.flatMap(g => g[1].map(i => i[0]));
+let visited = new Set();
+try { visited = new Set(JSON.parse(localStorage.getItem(KEY + '-visited') || '[]')); } catch (e) {}
+const paint = () => {
+  document.querySelectorAll('.nav-link').forEach(a => a.querySelector('.nav-dot').classList.toggle('visited', visited.has(a.dataset.id)));
+  const pct = Math.round(100 * ids.filter(i => visited.has(i)).length / ids.length);
+  $('#prog').style.width = pct + '%'; $('#prog-txt').textContent = pct + '%';
+};
+const navObs = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const id = e.target.id;
+    document.querySelectorAll('.nav-link').forEach(a => a.classList.toggle('active', a.dataset.id === id));
+    visited.add(id);
+    try { localStorage.setItem(KEY + '-visited', JSON.stringify([...visited])); } catch (err) {}
+    paint();
+  });
+}, {rootMargin: '-35% 0px -55% 0px'});
+ids.forEach(i => { const el = document.getElementById(i); if (el) navObs.observe(el); });
+paint();
+const menu = $('#menu');
+menu.addEventListener('click', () => { const o = document.body.classList.toggle('nav-open'); menu.setAttribute('aria-expanded', o); });
+$('#nav').addEventListener('click', e => { if (e.target.closest('a')) { document.body.classList.remove('nav-open'); menu.setAttribute('aria-expanded', false); } });
+
+/* ---------- Highlighter ---------- */
+const KW = {
+  java: 'public private protected abstract class interface implements extends void new return if else for int static final null this import throws try catch while',
+  pseudo: 'interface class implements extends abstract new return if else for each in',
+  python: 'from import class def return if else elif for in None self pass and not or lambda True False super',
+  cpp: 'include class public private protected virtual void override return if else for int new const auto std using struct nullptr default explicit',
+  js: 'class constructor return if else for of new const let this extends null super'
+};
+const kwSets = Object.fromEntries(Object.entries(KW).map(([k, v]) => [k, new Set(v.split(' '))]));
+const hl = (src, lang) => {
+  const kws = kwSets[lang] || kwSets.java;
+  const cm = lang === 'python' ? '#.*' : '\\/\\/.*';
+  const re = new RegExp(`(${cm})|("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')|(\\b\\d+\\b)|([A-Za-z_]\\w*)|([\\s\\S])`, 'g');
+  let out = '', m;
+  while ((m = re.exec(src))) {
+    if (m[1]) out += `<span class="cm">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="str">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="num">${m[3]}</span>`;
+    else if (m[4]) {
+      const w = m[4], next = src.slice(re.lastIndex).match(/^\s*\(/);
+      if (kws.has(w)) out += `<span class="kw">${w}</span>`;
+      else if (/^[A-Z]/.test(w)) out += `<span class="cls">${w}</span>`;
+      else if (next) out += `<span class="fn">${w}</span>`;
+      else out += w;
+    } else out += esc(m[5]);
+  }
+  return out;
+};
+
+/* ---------- Code samples ---------- */
+const CODE = {
+flyInDuck: `public abstract class Duck {
+    public void quack() { ... }
+    public void swim()  { ... }
+    public abstract void display();
+    public void fly()   { ... }   // added for the demo
+}
+
+// RubberDuck inherits fly() too...
+// rubber duckies now fly at the shareholders meeting`,
+override: `public class RubberDuck extends Duck {
+    public void quack() { /* overridden to Squeak */ }
+    public void fly()   { /* override to do nothing */ }
+    public void display() { /* rubber duck */ }
+}
+
+public class DecoyDuck extends Duck {
+    public void quack() { /* override to do nothing */ }
+    public void fly()   { /* override to do nothing */ }
+    public void display() { /* decoy duck */ }
+}`,
+flyable: `interface Flyable  { void fly(); }
+interface Quackable { void quack(); }
+
+class MallardDuck extends Duck implements Flyable, Quackable {
+    public void fly()   { /* flying code, copy #1 */ }
+    public void quack() { /* quacking code */ }
+}
+class RedheadDuck extends Duck implements Flyable, Quackable {
+    public void fly()   { /* flying code, copy #2 */ }
+    public void quack() { /* quacking code, again */ }
+}
+class RubberDuck extends Duck implements Quackable { ... }
+class DecoyDuck extends Duck { ... }`,
+impl: `Dog d = new Dog();
+d.bark();     // locked into Dog`,
+iface: `Animal animal = new Dog();
+animal.makeSound();
+
+// better still: assign at runtime
+Animal a = getAnimal();
+a.makeSound();   // we don't know or care which`,
+flyB: `public interface FlyBehavior {
+    public void fly();
+}
+
+public class FlyWithWings implements FlyBehavior {
+    public void fly() {
+        System.out.println("I'm flying!!");
+    }
+}
+
+public class FlyNoWay implements FlyBehavior {
+    public void fly() {
+        System.out.println("I can't fly");
+    }
+}`,
+quackB: `public interface QuackBehavior {
+    public void quack();
+}
+
+public class Quack implements QuackBehavior {
+    public void quack() { System.out.println("Quack"); }
+}
+
+public class MuteQuack implements QuackBehavior {
+    public void quack() { System.out.println("<< Silence >>"); }
+}
+
+public class Squeak implements QuackBehavior {
+    public void quack() { System.out.println("Squeak"); }
+}`,
+duck: `public abstract class Duck {
+    FlyBehavior flyBehavior;       // HAS-A fly behavior
+    QuackBehavior quackBehavior;   // HAS-A quack behavior
+
+    public Duck() { }
+
+    public abstract void display();
+
+    public void performFly() {
+        flyBehavior.fly();         // delegate
+    }
+
+    public void performQuack() {
+        quackBehavior.quack();     // delegate
+    }
+
+    public void swim() {
+        System.out.println("All ducks float, even decoys!");
+    }
+
+    public void setFlyBehavior(FlyBehavior fb) {
+        flyBehavior = fb;
+    }
+
+    public void setQuackBehavior(QuackBehavior qb) {
+        quackBehavior = qb;
+    }
+}`,
+mallard: `public class MallardDuck extends Duck {
+    public MallardDuck() {
+        quackBehavior = new Quack();
+        flyBehavior = new FlyWithWings();
+    }
+
+    public void display() {
+        System.out.println("I'm a real Mallard duck");
+    }
+}`,
+sim: `public class MiniDuckSimulator {
+    public static void main(String[] args) {
+        Duck mallard = new MallardDuck();
+        mallard.performQuack();
+        mallard.performFly();
+    }
+}
+
+// % java MiniDuckSimulator
+// Quack
+// I'm flying!!`,
+model: `public class ModelDuck extends Duck {
+    public ModelDuck() {
+        flyBehavior = new FlyNoWay();   // grounded at first
+        quackBehavior = new Quack();
+    }
+    public void display() {
+        System.out.println("I'm a model duck");
+    }
+}
+
+public class FlyRocketPowered implements FlyBehavior {
+    public void fly() {
+        System.out.println("I'm flying with a rocket!");
+    }
+}`,
+modelSim: `Duck model = new ModelDuck();
+model.performFly();                          // I can't fly
+model.setFlyBehavior(new FlyRocketPowered());
+model.performFly();                          // I'm flying with a rocket!
+
+// % java MiniDuckSimulator
+// Quack
+// I'm flying!!
+// I can't fly
+// I'm flying with a rocket!`,
+duckCall: `public class DuckCall {
+    QuackBehavior quackBehavior = new Quack();   // reuse, no Duck in sight
+
+    public void performQuack() {
+        quackBehavior.quack();
+    }
+}`,
+puzzle: `public abstract class Character {
+    WeaponBehavior weapon;
+    public abstract void fight();
+    public void setWeapon(WeaponBehavior w) {
+        this.weapon = w;
+    }
+}
+
+public interface WeaponBehavior {
+    void useWeapon();
+}
+
+public class KnifeBehavior implements WeaponBehavior {
+    public void useWeapon() { /* cutting with a knife */ }
+}
+
+public class King extends Character {
+    public void fight() { weapon.useWeapon(); }
+}`
+};
+
+const CORE = {
+pseudo: `interface FlyBehavior   { fly() }
+interface QuackBehavior { quack() }
+
+class FlyWithWings     implements FlyBehavior { fly() { print "I'm flying!!" } }
+class FlyNoWay         implements FlyBehavior { fly() { print "I can't fly" } }
+class FlyRocketPowered implements FlyBehavior { fly() { print "I'm flying with a rocket!" } }
+class Quack            implements QuackBehavior { quack() { print "Quack" } }
+
+abstract class Duck {                       // Context
+  flyBehavior: FlyBehavior
+  quackBehavior: QuackBehavior
+  performFly()   { flyBehavior.fly() }      // delegate
+  performQuack() { quackBehavior.quack() }
+  setFlyBehavior(fb) { flyBehavior = fb }
+}
+
+class ModelDuck extends Duck {
+  constructor() { flyBehavior = new FlyNoWay(); quackBehavior = new Quack() }
+}
+
+// Client
+model = new ModelDuck()
+model.performFly()                          // I can't fly
+model.setFlyBehavior(new FlyRocketPowered())
+model.performFly()                          // I'm flying with a rocket!`,
+java: `public interface FlyBehavior { void fly(); }
+public interface QuackBehavior { void quack(); }
+
+public class FlyWithWings implements FlyBehavior {
+    public void fly() { System.out.println("I'm flying!!"); }
+}
+public class FlyNoWay implements FlyBehavior {
+    public void fly() { System.out.println("I can't fly"); }
+}
+public class FlyRocketPowered implements FlyBehavior {
+    public void fly() { System.out.println("I'm flying with a rocket!"); }
+}
+public class Quack implements QuackBehavior {
+    public void quack() { System.out.println("Quack"); }
+}
+
+public abstract class Duck {                         // Context
+    FlyBehavior flyBehavior;
+    QuackBehavior quackBehavior;
+
+    public abstract void display();
+    public void performFly()   { flyBehavior.fly(); }
+    public void performQuack() { quackBehavior.quack(); }
+    public void setFlyBehavior(FlyBehavior fb)     { flyBehavior = fb; }
+    public void setQuackBehavior(QuackBehavior qb) { quackBehavior = qb; }
+}
+
+public class ModelDuck extends Duck {
+    public ModelDuck() {
+        flyBehavior = new FlyNoWay();
+        quackBehavior = new Quack();
+    }
+    public void display() { System.out.println("I'm a model duck"); }
+}
+
+public class MiniDuckSimulator {                     // Client
+    public static void main(String[] args) {
+        Duck model = new ModelDuck();
+        model.performFly();                          // I can't fly
+        model.setFlyBehavior(new FlyRocketPowered());
+        model.performFly();                          // I'm flying with a rocket!
+    }
+}`,
+python: `from abc import ABC, abstractmethod
+
+class FlyBehavior(ABC):
+    @abstractmethod
+    def fly(self): ...
+
+class QuackBehavior(ABC):
+    @abstractmethod
+    def quack(self): ...
+
+class FlyWithWings(FlyBehavior):
+    def fly(self): print("I'm flying!!")
+
+class FlyNoWay(FlyBehavior):
+    def fly(self): print("I can't fly")
+
+class FlyRocketPowered(FlyBehavior):
+    def fly(self): print("I'm flying with a rocket!")
+
+class Quack(QuackBehavior):
+    def quack(self): print("Quack")
+
+class Duck(ABC):                                  # Context
+    def __init__(self, fly_behavior, quack_behavior):
+        self.fly_behavior = fly_behavior
+        self.quack_behavior = quack_behavior
+
+    @abstractmethod
+    def display(self): ...
+
+    def perform_fly(self):   self.fly_behavior.fly()
+    def perform_quack(self): self.quack_behavior.quack()
+    def set_fly_behavior(self, fb): self.fly_behavior = fb
+
+class ModelDuck(Duck):
+    def __init__(self):
+        super().__init__(FlyNoWay(), Quack())
+    def display(self): print("I'm a model duck")
+
+# Client
+model = ModelDuck()
+model.perform_fly()                          # I can't fly
+model.set_fly_behavior(FlyRocketPowered())
+model.perform_fly()                          # I'm flying with a rocket!`,
+cpp: `#include <iostream>
+#include <memory>
+
+struct FlyBehavior {
+    virtual void fly() = 0;
+    virtual ~FlyBehavior() = default;
+};
+struct QuackBehavior {
+    virtual void quack() = 0;
+    virtual ~QuackBehavior() = default;
+};
+
+struct FlyNoWay : FlyBehavior {
+    void fly() override { std::cout << "I can't fly\\n"; }
+};
+struct FlyRocketPowered : FlyBehavior {
+    void fly() override { std::cout << "I'm flying with a rocket!\\n"; }
+};
+struct Quack : QuackBehavior {
+    void quack() override { std::cout << "Quack\\n"; }
+};
+
+class Duck {                                          // Context
+protected:
+    std::unique_ptr<FlyBehavior> flyBehavior;
+    std::unique_ptr<QuackBehavior> quackBehavior;
+public:
+    virtual void display() = 0;
+    virtual ~Duck() = default;
+    void performFly()   { flyBehavior->fly(); }
+    void performQuack() { quackBehavior->quack(); }
+    void setFlyBehavior(std::unique_ptr<FlyBehavior> fb) { flyBehavior = std::move(fb); }
+};
+
+class ModelDuck : public Duck {
+public:
+    ModelDuck() {
+        flyBehavior = std::make_unique<FlyNoWay>();
+        quackBehavior = std::make_unique<Quack>();
+    }
+    void display() override { std::cout << "I'm a model duck\\n"; }
+};
+
+int main() {                                          // Client
+    ModelDuck model;
+    model.performFly();                               // I can't fly
+    model.setFlyBehavior(std::make_unique<FlyRocketPowered>());
+    model.performFly();                               // I'm flying with a rocket!
+}`,
+js: `// Strategies: any object with fly() or quack() will do
+const FlyWithWings     = { fly: () => console.log("I'm flying!!") };
+const FlyNoWay         = { fly: () => console.log("I can't fly") };
+const FlyRocketPowered = { fly: () => console.log("I'm flying with a rocket!") };
+const Quack            = { quack: () => console.log("Quack") };
+
+// Context
+class Duck {
+  constructor(flyBehavior, quackBehavior) {
+    this.flyBehavior = flyBehavior;
+    this.quackBehavior = quackBehavior;
+  }
+  performFly()   { this.flyBehavior.fly(); }
+  performQuack() { this.quackBehavior.quack(); }
+  setFlyBehavior(fb) { this.flyBehavior = fb; }
+}
+
+class ModelDuck extends Duck {
+  constructor() { super(FlyNoWay, Quack); }
+  display() { console.log("I'm a model duck"); }
+}
+
+// Client
+const model = new ModelDuck();
+model.performFly();                      // I can't fly
+model.setFlyBehavior(FlyRocketPowered);
+model.performFly();                      // I'm flying with a rocket!`
+};
+
+document.querySelectorAll('.code-block[data-code]').forEach(el => { el.innerHTML = hl(CODE[el.dataset.code], el.dataset.lang); });
+
+const LANGS = [['pseudo','Pseudocode'],['java','Java'],['python','Python'],['cpp','C++'],['js','JavaScript']];
+let curLang = 'java';
+try { curLang = localStorage.getItem('ch6-lang') || 'java'; } catch (e) {}
+const langBar = $('#langBar');
+langBar.insertAdjacentHTML('beforeend', LANGS.map(([k, n]) => `<button class="lang-tab" data-lang="${k}">${n}</button>`).join(''));
+const showLang = k => {
+  curLang = k;
+  $('#coreCode').innerHTML = hl(CORE[k], k);
+  langBar.querySelectorAll('.lang-tab').forEach(b => b.classList.toggle('active', b.dataset.lang === k));
+  try { localStorage.setItem('ch6-lang', k); } catch (e) {}
+};
+langBar.addEventListener('click', e => { const b = e.target.closest('.lang-tab'); if (b) showLang(b.dataset.lang); });
+showLang(CORE[curLang] ? curLang : 'java');
+
+document.querySelectorAll('.copy-btn').forEach(b => b.addEventListener('click', async () => {
+  const k = b.dataset.copy;
+  const txt = k === 'core' ? CORE[curLang] : CODE[k];
+  try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; }
+  catch (e) { b.textContent = 'Copy blocked'; }
+  setTimeout(() => b.textContent = 'Copy', 1400);
+}));
+
+/* ---------- Sharpen your pencil ---------- */
+const EX = [
+  ['A','Code is duplicated across subclasses.',true],
+  ['B','Runtime behavior changes are difficult.',true],
+  ['C','We can\'t make ducks dance.',false],
+  ['D','It\'s hard to gain knowledge of all duck behaviors.',true],
+  ['E','Ducks can\'t fly and quack at the same time.',false],
+  ['F','Changes can unintentionally affect other ducks.',true]
+];
+$('#exercise').innerHTML = EX.map(([k, t], i) => `<button class="ex-opt" data-i="${i}" aria-pressed="false"><span class="box"></span>${k}. ${t}</button>`).join('');
+$('#exercise').addEventListener('click', e => {
+  const b = e.target.closest('.ex-opt'); if (!b || b.classList.contains('correct') || b.classList.contains('wrong') || $('#exercise').dataset.done) return;
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  b.setAttribute('aria-pressed', on); b.querySelector('.box').textContent = on ? '✓' : '';
+});
+$('#exCheck').addEventListener('click', () => {
+  let right = 0;
+  document.querySelectorAll('.ex-opt').forEach(b => {
+    const pick = b.getAttribute('aria-pressed') === 'true', ans = EX[+b.dataset.i][2];
+    if (pick === ans) right++;
+    if (ans) b.classList.add('correct'); else if (pick) b.classList.add('wrong');
+  });
+  $('#exercise').dataset.done = 1;
+  $('#exResult').innerHTML = `<strong>${right} of 6 judged correctly.</strong> The answers are A, B, D and F. Behavior is copied into subclasses (A), it's fixed at compile time (B), you have to read every subclass to know what ducks do (D), and a change to <code>Duck</code> reaches ducks it shouldn't (F).`;
+});
+$('#exReset').addEventListener('click', () => {
+  delete $('#exercise').dataset.done; $('#exResult').textContent = '';
+  document.querySelectorAll('.ex-opt').forEach(b => { b.classList.remove('correct', 'wrong'); b.setAttribute('aria-pressed', 'false'); b.querySelector('.box').textContent = ''; });
+});
+$('#mirror').addEventListener('click', e => { const m = e.currentTarget; const f = m.classList.toggle('flip'); m.textContent = f ? 'CHANGE' : 'EGNAHC'; });
+
+$('#revealBtn').addEventListener('click', e => {
+  const open = $('#reveal').classList.toggle('show');
+  e.currentTarget.textContent = open ? 'Hide solution' : 'Reveal solution';
+  e.currentTarget.setAttribute('aria-expanded', open);
+});
+
+const BULLETS = [
+  'Knowing the OO basics does not make you a good OO designer.',
+  'Good OO designs are reusable, extensible, and maintainable.',
+  'Patterns show you how to build systems with good OO design qualities.',
+  'Patterns are proven object-oriented experience.',
+  'Patterns don\'t give you code, they give you general solutions to design problems. You apply them to your specific application.',
+  'Patterns aren\'t invented, they are discovered.',
+  'Most patterns and principles address issues of change in software.',
+  'Most patterns allow some part of a system to vary independently of all other parts.',
+  'We often try to take what varies in a system and encapsulate it.',
+  'Patterns provide a shared language that can maximize the value of your communication with other developers.'
+];
+$('#bullets').innerHTML = BULLETS.map(b => `<li>${esc(b)}</li>`).join('');
+
+/* ---------- Quizzes ---------- */
+const mkQuiz = (q, i, prefix, num) => `<div class="quiz-card" data-q="${prefix}${i}"><div class="quiz-q">${num ? (i + 1) + '. ' : ''}${q.q}</div><div class="quiz-options">${
+  q.o.map((o, j) => `<button class="quiz-option" data-j="${j}">${'ABCD'[j]}) ${o}</button>`).join('')}</div><div class="quiz-explanation"></div></div>`;
+const QUICK = [{q:'In the Strategy Pattern, how does a Duck fly?', o:['It overrides fly() in each subclass','It delegates to whatever FlyBehavior object it holds','It implements a Flyable interface','It checks its type with if statements'], a:1, e:['That is the inheritance approach the chapter rejects.','Correct! performFly() just calls flyBehavior.fly().','That approach duplicates code across ducks.','That is what Strategy replaces.']}];
+const MASTER = [
+  {q:'Why did rubber ducks start flying in the demo?', o:['A bug in RubberDuck','fly() was added to the Duck superclass, so every subclass inherited it','The Flyable interface was misused','The executives asked for it'], a:1, e:['RubberDuck itself was not changed.','Correct! A localized change caused a non-local side effect.','Interfaces came later in the story.','They wanted flying ducks, not flying rubber ducks.']},
+  {q:'What was the main problem with Flyable and Quackable interfaces?', o:['Interfaces are slow','They destroy code reuse, since every flying duck re-implements fly()','Ducks cannot implement two interfaces','They make rubber ducks fly'], a:1, e:['Performance is not the issue.','Correct! A change to flying means editing all 48 flying subclasses.','Java classes can implement many interfaces.','They actually fix that part of the problem.']},
+  {q:'Which principle says to pull fly() and quack() out of Duck?', o:['Favor composition over inheritance','Program to an interface','Identify what varies and separate it from what stays the same','Single responsibility'], a:2, e:['That one explains the HAS-A relationship.','That one explains typing the fields as FlyBehavior.','Correct! The parts that vary are encapsulated on their own.','Not one of this chapter\'s principles.']},
+  {q:'"Program to an interface" really means program to a…', o:['Java interface only','Supertype','Concrete class','Abstract method'], a:1, e:['An abstract class works too.','Correct! Declare variables with a supertype so any implementation fits.','That is programming to an implementation.','Not quite.']},
+  {q:'How does ModelDuck get rocket-powered flight?', o:['A new ModelRocketDuck subclass','setFlyBehavior(new FlyRocketPowered()) at runtime','Editing the Duck class','Overriding performFly()'], a:1, e:['No new duck class is needed.','Correct! The behavior is swapped while the program runs.','Duck does not change at all.','performFly() stays the same and delegates.']},
+  {q:'Each duck HAS-A FlyBehavior. What is this technique called?', o:['Inheritance','Composition','Overloading','Encapsulation'], a:1, e:['That is IS-A.','Correct! Favor composition over inheritance.','Not related.','Behaviors are encapsulated, but the HAS-A link is composition.']},
+  {q:'In the design puzzle, where does setWeapon() belong?', o:['WeaponBehavior','King','Character','SwordBehavior'], a:2, e:['Weapons don\'t set themselves.','Then only the King could change weapons.','Correct! Every character can switch weapons at runtime.','A weapon does not hold a weapon.']},
+  {q:'According to the chapter, where do design patterns go?', o:['Into your code, as a library','Into your brain','Into a framework','Into the compiler'], a:1, e:['Patterns are not code you import.','Correct! You learn them, then apply them to your own designs.','Frameworks give you code; patterns sit above that.','Not at all.']}
+];
+$('#quickQuiz').innerHTML = QUICK.map((q, i) => mkQuiz(q, i, 'k', false)).join('');
+$('#masterQuiz').innerHTML = MASTER.map((q, i) => mkQuiz(q, i, 'm', true)).join('');
+let score = 0, answered = 0;
+document.addEventListener('click', e => {
+  const b = e.target.closest('.quiz-option'); if (!b || b.disabled) return;
+  const card = b.closest('.quiz-card'), id = card.dataset.q, isM = id[0] === 'm';
+  const q = (isM ? MASTER : QUICK)[+id.slice(1)], j = +b.dataset.j;
+  card.querySelectorAll('.quiz-option').forEach(o => { o.disabled = true; if (+o.dataset.j === q.a) o.classList.add('correct'); });
+  if (j !== q.a) b.classList.add('wrong');
+  const ex = card.querySelector('.quiz-explanation'); ex.textContent = q.e[j]; ex.style.display = 'block';
+  if (isM) { answered++; if (j === q.a) score++; $('#score').textContent = `Score: ${score} / ${MASTER.length}` + (answered === MASTER.length ? (score === MASTER.length ? ' · perfect!' : ' · review the sections you missed') : ''); }
+});
+
+/* ---------- Animation ---------- */
+const svg = $('#animSvg');
+const BOX = {client:[20,40], context:[195,40], strategy:[370,40], concrete:[545,40]};
+const W = 155, H = 74;
+const LABELS = {
+  story: {client:['Traveller','needs the airport'], context:['Trip planner','has a transport'], strategy:['Transport','getThere()'], concrete:['Taxi','door to door']},
+  structure: {client:['MiniDuckSimulator','the client'], context:['ModelDuck','flyBehavior field'], strategy:['FlyBehavior','fly()'], concrete:['FlyNoWay','"I can\'t fly"']}
+};
+const ROLES = {client:'Client', context:'Context', strategy:'Strategy', concrete:'ConcreteStrategy'};
+const cx = k => BOX[k][0] + W / 2, mid = BOX.client[1] + H / 2;
+const EDGES = {
+  create: `M${cx('client')} ${BOX.client[1]} C ${cx('client')} -10, ${cx('concrete')} -10, ${cx('concrete')} ${BOX.concrete[1]}`,
+  call: `M${BOX.client[0] + W} ${mid} L${BOX.context[0]} ${mid}`,
+  deleg: `M${BOX.context[0] + W} ${mid} L${BOX.strategy[0]} ${mid}`,
+  impl: `M${BOX.strategy[0] + W} ${mid} L${BOX.concrete[0]} ${mid}`
+};
+svg.innerHTML = `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--muted)"/></marker></defs>` +
+  Object.entries(EDGES).map(([k, d]) => `<path class="anim-edge" id="e-${k}" d="${d}" marker-end="url(#ah)"/>`).join('') +
+  Object.entries(BOX).map(([k, [x, y]]) => `<g><rect class="anim-box" id="b-${k}" x="${x}" y="${y}" width="${W}" height="${H}" rx="12"/>
+    <text class="anim-role" x="${x + 12}" y="${y + 19}">${ROLES[k]}</text>
+    <text class="anim-label" id="l-${k}" x="${x + 12}" y="${y + 42}"></text>
+    <text class="anim-sub" id="s-${k}" x="${x + 12}" y="${y + 60}"></text></g>`).join('') +
+  `<g class="anim-packet" id="pkt"><circle r="7"/><text id="pktTxt" y="-12" text-anchor="middle"></text></g>`;
+const setLabels = (mode, over) => Object.keys(BOX).forEach(k => {
+  const v = (over && over[k]) || LABELS[mode][k];
+  $('#l-' + k).textContent = v[0]; $('#s-' + k).textContent = v[1];
+});
+const STEPS = {
+  story: [
+    {box:['client','context'], edge:'call', pkt:'go()', phase:'Ask', title:'The traveller asks the planner to get there', cap:'The traveller only talks to the trip planner. It doesn\'t drive the taxi itself.', code:'trip.go();'},
+    {box:['context','strategy'], edge:'deleg', pkt:'getThere()', phase:'Delegate', title:'The planner delegates to its transport', cap:'The planner holds "a transport", not "a taxi". It calls the one method every transport has.', code:'transport.getThere();'},
+    {box:['strategy','concrete'], edge:'impl', pkt:'Taxi', made:['concrete'], phase:'Run', title:'The taxi does it its own way', cap:'Door to door, but stuck in traffic. The planner never needed to know the details.', code:'// Taxi.getThere(): 55 minutes in traffic'},
+    {box:['client','concrete'], edge:'create', pkt:'new Train', swap:['Train','fast, fixed route'], phase:'Swap', title:'Traffic report: switch to the train', cap:'The traveller picks another member of the same family. Nothing about the planner changes.', code:'trip.setTransport(new Train());'},
+    {box:['context','strategy','concrete'], edge:'impl', pkt:'Train', made:['concrete'], phase:'Run again', title:'Same call, new behavior', cap:'The planner makes the exact same call and gets a different algorithm. That\'s the pattern.', code:'trip.go();   // Train.getThere(): 25 minutes'}
+  ],
+  structure: [
+    {box:['client','context'], edge:'call', pkt:'performFly()', phase:'Ask', title:'Client calls performFly()', cap:'MiniDuckSimulator asks the ModelDuck to fly. The duck has no fly() method of its own.', code:'model.performFly();'},
+    {box:['context','strategy'], edge:'deleg', pkt:'fly()', phase:'Delegate', title:'The duck delegates to its FlyBehavior', cap:'performFly() calls flyBehavior.fly(). The field is typed as the interface, not a class.', code:'flyBehavior.fly();'},
+    {box:['strategy','concrete'], edge:'impl', pkt:'FlyNoWay', made:['concrete'], phase:'Run', title:'FlyNoWay runs', cap:'The ModelDuck constructor assigned FlyNoWay, so the duck stays on the ground.', code:'// prints: I can\'t fly'},
+    {box:['client','concrete'], edge:'create', pkt:'new', swap:['FlyRocketPowered','"with a rocket!"'], phase:'Swap', title:'Client sets a new behavior at runtime', cap:'A new FlyRocketPowered object goes into the duck through the setter. No Duck class is edited.', code:'model.setFlyBehavior(new FlyRocketPowered());'},
+    {box:['context','strategy','concrete'], edge:'impl', pkt:'rocket', made:['concrete'], phase:'Run again', title:'Same performFly(), new behavior', cap:'The duck runs the same code path and now flies with a rocket.', code:'model.performFly();   // I\'m flying with a rocket!'}
+  ]
+};
+let mode = 'story', step = -1, timer = null, playing = false, swapped = null;
+const pkt = $('#pkt');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dots = () => { $('#animDots').innerHTML = STEPS[mode].map((_, i) => `<span class="${i <= step ? 'on' : ''}"></span>`).join(''); };
+const movePacket = (edge, label) => {
+  const p = $('#e-' + edge), len = p.getTotalLength();
+  $('#pktTxt').textContent = label; pkt.style.opacity = 1;
+  const t0 = performance.now(), dur = reduce ? 1 : 900;
+  const tick = now => {
+    const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    const pt = p.getPointAtLength(len * e);
+    pkt.setAttribute('transform', `translate(${pt.x},${pt.y})`);
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+};
+const render = () => {
+  const s = STEPS[mode][step];
+  document.querySelectorAll('.anim-box').forEach(b => b.classList.remove('active', 'made'));
+  document.querySelectorAll('.anim-edge').forEach(e => e.classList.remove('flash'));
+  if (s.swap) swapped = s.swap;
+  setLabels(mode, swapped ? {concrete: swapped} : null);
+  (s.made || []).forEach(m => $('#b-' + m).classList.add('made'));
+  s.box.forEach(b => $('#b-' + b).classList.add('active'));
+  $('#e-' + s.edge).classList.add('flash');
+  if (s.phase === 'Run again') { $('#e-call').classList.add('flash'); $('#e-deleg').classList.add('flash'); }
+  movePacket(s.edge, s.pkt);
+  $('#animPhase').textContent = s.phase;
+  $('#animNum').textContent = `Step ${step + 1} of ${STEPS[mode].length}`;
+  $('#animTitle').textContent = s.title;
+  $('#animCap').textContent = s.cap;
+  $('#animCode').textContent = 'In code: ' + s.code;
+  dots();
+};
+const reset = () => {
+  clearInterval(timer); playing = false; step = -1; swapped = null; pkt.style.opacity = 0;
+  document.querySelectorAll('.anim-box').forEach(b => b.classList.remove('active', 'made'));
+  document.querySelectorAll('.anim-edge').forEach(e => e.classList.remove('flash'));
+  $('#animPhase').textContent = 'Ready'; $('#animNum').textContent = '';
+  $('#animTitle').textContent = 'See it in action';
+  $('#animCap').textContent = 'Press Play. Watch the highlighted box, read the role labels, then the "In code" line.';
+  $('#animCode').textContent = '';
+  $('#animPlay').style.display = ''; $('#animPause').style.display = 'none'; $('#animReplay').style.display = 'none';
+  setLabels(mode); dots();
+};
+const finish = () => { clearInterval(timer); playing = false; $('#animPause').style.display = 'none'; $('#animReplay').style.display = ''; $('#animPlay').style.display = 'none'; };
+const advance = () => {
+  if (step >= STEPS[mode].length - 1) return finish();
+  step++; render();
+  if (step === STEPS[mode].length - 1) finish();
+};
+const play = () => {
+  playing = true; $('#animPlay').style.display = 'none'; $('#animPause').style.display = ''; $('#animPause').textContent = '❚❚ Pause'; $('#animPause').setAttribute('aria-pressed', 'false');
+  if (step < 0) advance();
+  clearInterval(timer); timer = setInterval(advance, 2800);
+};
+$('#animPlay').addEventListener('click', play);
+$('#animPause').addEventListener('click', () => {
+  if (playing) { clearInterval(timer); playing = false; $('#animPause').textContent = '▶ Resume'; $('#animPause').setAttribute('aria-pressed', 'true'); }
+  else play();
+});
+$('#animReplay').addEventListener('click', () => { reset(); play(); });
+$('#animMode').addEventListener('change', e => { mode = e.target.value; reset(); });
+reset();
+
+/* ---------- Duck pond lab ---------- */
+const FLY = {
+  FlyWithWings: {say: 'I\'m flying!!', cls: 'fly'},
+  FlyNoWay: {say: 'I can\'t fly', cls: ''},
+  FlyRocketPowered: {say: 'I\'m flying with a rocket!', cls: 'rocket'}
+};
+const QUACK = {Quack: 'Quack', Squeak: 'Squeak', MuteQuack: '<< Silence >>'};
+const DUCKS = {
+  MallardDuck: {fly:'FlyWithWings', quack:'Quack', display:'I\'m a real Mallard duck', c:{body:'#8b6b4a', wing:'#6b5236', head:'#2f7d4a', beak:'#f0a020'}},
+  RedheadDuck: {fly:'FlyWithWings', quack:'Quack', display:'I\'m a real Redhead duck', c:{body:'#9aa0a8', wing:'#6f757e', head:'#b2452e', beak:'#4b5563'}},
+  RubberDuck: {fly:'FlyNoWay', quack:'Squeak', display:'I\'m a rubber duckie', c:{body:'#f5c518', wing:'#e0ab00', head:'#f5c518', beak:'#ff7a1a'}},
+  DecoyDuck: {fly:'FlyNoWay', quack:'MuteQuack', display:'I\'m a duck Decoy', c:{body:'#a0703c', wing:'#7a5228', head:'#8a5e30', beak:'#5b3a1a'}},
+  ModelDuck: {fly:'FlyNoWay', quack:'Quack', display:'I\'m a model duck', c:{body:'#7b8496', wing:'#5b6476', head:'#5b6476', beak:'#d0d4dc'}}
+};
+const opts = o => Object.keys(o).map(k => `<option value="${k}">new ${k}()</option>`).join('');
+$('#duckSel').innerHTML = opts(DUCKS); $('#flySel').innerHTML = opts(FLY); $('#quackSel').innerHTML = opts(QUACK);
+const duck = {type: 'MallardDuck', fly: 'FlyWithWings', quack: 'Quack'};
+const out = [];
+const log = (t, cls = '') => {
+  out.push(`<div class="${cls}">${esc(t)}</div>`); if (out.length > 120) out.shift();
+  const c = $('#console'); c.innerHTML = out.join(''); c.scrollTop = c.scrollHeight;
+};
+const dsvg = $('#duckSvg'), bubble = $('#bubble');
+let bt = null, ft = null;
+const say = t => { bubble.textContent = t; bubble.classList.add('show'); clearTimeout(bt); bt = setTimeout(() => bubble.classList.remove('show'), 1600); };
+const drawCompose = () => {
+  $('#compose').innerHTML = `<b>${duck.type}</b> duck<br>&nbsp; flyBehavior&nbsp;&nbsp; → <i>${duck.fly}</i><br>&nbsp; quackBehavior → <i>${duck.quack}</i>`;
+  $('#pondTag').textContent = duck.type;
+  $('#flySel').value = duck.fly; $('#quackSel').value = duck.quack;
+};
+const paintDuck = () => {
+  const c = DUCKS[duck.type].c;
+  $('#dBody').setAttribute('fill', c.body); $('#dWing').setAttribute('fill', c.wing); $('#dTail').setAttribute('fill', c.wing);
+  $('#dHead').setAttribute('fill', c.head); $('#dBeak').setAttribute('fill', c.beak);
+};
+const newDuck = t => {
+  Object.assign(duck, {type: t, fly: DUCKS[t].fly, quack: DUCKS[t].quack});
+  dsvg.className.baseVal = ''; paintDuck(); drawCompose();
+  log(`> Duck duck = new ${t}();   // constructor sets ${duck.fly}, ${duck.quack}`, 'm');
+};
+$('#duckSel').addEventListener('change', e => newDuck(e.target.value));
+$('#flySel').addEventListener('change', e => { duck.fly = e.target.value; drawCompose(); log(`> duck.setFlyBehavior(new ${duck.fly}());`, 'u'); });
+$('#quackSel').addEventListener('change', e => { duck.quack = e.target.value; drawCompose(); log(`> duck.setQuackBehavior(new ${duck.quack}());`, 'u'); });
+$('#bFly').addEventListener('click', () => {
+  const f = FLY[duck.fly];
+  log(`> duck.performFly()  → ${duck.fly}.fly()`, 'm'); log(f.say); say(f.say);
+  dsvg.className.baseVal = ''; void dsvg.getBoundingClientRect();
+  dsvg.className.baseVal = f.cls; clearTimeout(ft); ft = setTimeout(() => dsvg.className.baseVal = '', 2200);
+});
+$('#bQuack').addEventListener('click', () => { const q = QUACK[duck.quack]; log(`> duck.performQuack()  → ${duck.quack}.quack()`, 'm'); log(q); say(q); });
+$('#bSwim').addEventListener('click', () => {
+  log('> duck.swim()   // inherited from Duck', 'm'); log('All ducks float, even decoys!');
+  dsvg.className.baseVal = ''; void dsvg.getBoundingClientRect(); dsvg.className.baseVal = 'swim';
+});
+$('#bDisplay').addEventListener('click', () => { const d = DUCKS[duck.type].display; log(`> duck.display()   // ${duck.type} overrides it`, 'm'); log(d); say(d); });
+paintDuck(); drawCompose();
+log('> Duck duck = new MallardDuck();   // constructor sets FlyWithWings, Quack', 'm');
+
+addEventListener('claude:export', e => e.detail?.setRows?.('#masterQuiz', MASTER.map((q, i) => ({Question: `${i + 1}. ${q.q}`, Answer: q.o[q.a], Why: q.e[q.a]}))));
+}
+</script>
+</body>
+</html>
